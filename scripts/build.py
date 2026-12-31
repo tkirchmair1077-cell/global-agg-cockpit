@@ -221,7 +221,6 @@ def build_index(tiles: dict, fields: list[dict], build_date: date, generated_at:
     coming_cards = []
     for fid, title, blurb in (
         ("p1_term_premium", "P1 · Term premium", "US ACM and Kim-Wright 10Y term premium, level and 3-month change. Slot reserved. No number is shown."),
-        ("p2_fx_valuation", "P2 · FX valuation", "BIS REER and OECD PPP misalignment, z-score per currency. Slot reserved. No number is shown."),
         ("p3_curve_percentiles", "P3 · Curve percentiles", "2s10s, 5s30s, 10s30s and 2s5s10s fly percentiles for five markets. Slot reserved. No number is shown."),
     ):
         tile = t(fid)
@@ -279,6 +278,17 @@ def build_index(tiles: dict, fields: list[dict], build_date: date, generated_at:
             )
         )
 
+    val_rows = []
+    for ccy in ("USD", "EUR", "JPY", "GBP", "CHF", "AUD", "NZD", "CAD", "NOK", "SEK"):
+        low = ccy.lower()
+        val_rows.append(
+            "<tr>"
+            f"<td>{ccy}</td>"
+            f"{tile_cell(t(f'fxval_{low}_composite_chf'), build_date)}"
+            f"{tile_cell(t(f'fxval_{low}_composite_usd'), build_date)}"
+            "</tr>"
+        )
+
     credit_rows = []
     for fid, seg, oid, score_id in (
         ("credit_usd_ig", "USD IG", "oas_usd_ig", "score_credit_usd_ig"),
@@ -294,7 +304,7 @@ def build_index(tiles: dict, fields: list[dict], build_date: date, generated_at:
         )
 
     body = f"""
-<div class="note"><strong>Read this first.</strong> This is the P0 foundation of the public cockpit. Market levels below are wired to public sources and carry value, unit, as-of date, source, confidence (V / U / d) and owner desk. Composite scores are <strong>n/a</strong>: they are not computed in P0, and the v3 mockup example scores are not shipped. Missing data is n/a and is never imputed. A value older than its max-age shows a <span class="stale">STALE</span> badge. P1–P3 tiles are marked COMING and contain no numbers. ICE, Bloomberg and ISM data are excluded.</div>
+<div class="note"><strong>Read this first.</strong> Market levels are wired to public sources and carry value, unit, as-of date, source, confidence (V / U / d) and owner desk. Decision scores are <strong>n/a</strong>: they are not computed yet. Missing data is n/a and is never imputed. A value older than its max-age shows a <span class="stale">STALE</span> badge. P1 and P3 tiles are marked COMING and contain no numbers. P2 FX valuation is live. ICE, Bloomberg and ISM data are excluded.</div>
 
 <section id="scorecard">
 <h2>1 · Decision summary</h2>
@@ -302,7 +312,7 @@ def build_index(tiles: dict, fields: list[dict], build_date: date, generated_at:
 <div class="stances">
 <div class="st"><div class="lbl">Duration</div><div class="val"><a href="#duration">n/a</a></div><div class="det">Scores not computed in P0. Live 10Y yields are in the duration table.</div><div class="why"><a href="reasoning/duration_us.html">Why? US duration</a></div></div>
 <div class="st"><div class="lbl">Curve</div><div class="val"><a href="#curve">n/a</a></div><div class="det">Live slopes where public curves exist. Percentiles are P3 COMING.</div><div class="why"><a href="reasoning/curve_us.html">Why? US curve</a></div></div>
-<div class="st"><div class="lbl">FX &amp; hedging</div><div class="val"><a href="#fx">n/a</a></div><div class="det">Base currency CHF. Live spots vs CHF. Valuation is P2 COMING.</div><div class="why"><a href="reasoning/fx_usd.html">Why? USD</a></div></div>
+<div class="st"><div class="lbl">FX &amp; hedging</div><div class="val"><a href="#fx">n/a</a></div><div class="det">Base currency CHF. Live spots vs CHF. Valuation composite z is live: positive = rich.</div><div class="why"><a href="reasoning/fx_valuation.html">Why? FX valuation</a></div></div>
 <div class="st"><div class="lbl">Govt vs Credit</div><div class="val"><a href="#credit">n/a</a></div><div class="det">OAS is licensed (ICE) and is not shown. Credit stays n/a.</div><div class="why"><a href="reasoning/credit_usd_ig.html">Why? USD IG</a></div></div>
 <div class="st" style="grid-column:1/-1;border-top-color:#7a8696"><div class="lbl">Risk &amp; regime overlay</div><div class="val"><a href="#risk">n/a</a></div><div class="det">Published FCI uses licensed inputs and is not copied here.</div><div class="why"><a href="reasoning/risk_overlay.html">Why? Risk overlay</a></div></div>
 </div>
@@ -310,7 +320,7 @@ def build_index(tiles: dict, fields: list[dict], build_date: date, generated_at:
 
 <section id="coming">
 <h2>2 · Upcoming tiles</h2>
-<p class="small muted">These slots are reserved for the next projects. They stay empty until those projects land.</p>
+<p class="small muted">P1 and P3 stay empty until those projects land. P2 FX valuation is in the FX section.</p>
 <div class="coming-grid">
 {''.join(coming_cards)}
 </div>
@@ -346,6 +356,15 @@ def build_index(tiles: dict, fields: list[dict], build_date: date, generated_at:
 <tbody>
 {''.join(fx_rows)}
 </tbody></table></div>
+
+<h3 id="fxval">5a · FX valuation, composite z</h3>
+<p class="small muted">Positive = rich (overvalued); negative = cheap (undervalued). Composite = equal-weight average of relative BIS REER z and OECD PPP z vs the same base. PPP z uses 5 annual points (2020–2024) and is indicative only. REER through November 2026; PPP 2024; spot 30 December 2026. <a href="reasoning/fx_valuation.html">Why? FX valuation</a></p>
+<div class="scroll" data-field="p2_fx_valuation"><table>
+<thead><tr><th>Currency</th><th class="num">Composite z vs CHF</th><th class="num">Composite z vs USD</th></tr></thead>
+<tbody>
+{''.join(val_rows)}
+</tbody></table></div>
+<p class="meta">Sources: BIS effective exchange rates WS_EER; OECD PPP DSD_PPP@DF_PPP; ECB euro reference rates. Attribution is on the FX valuation reasoning page.</p>
 </section>
 
 <section id="credit">
@@ -374,7 +393,7 @@ def build_index(tiles: dict, fields: list[dict], build_date: date, generated_at:
 <li>Missing data is n/a. It is never imputed, interpolated or filled from the mockup.</li>
 <li>Rates and FX max-age is 7 days. A live value older than its max-age must show a STALE badge.</li>
 <li>Every cockpit field links to an existing reasoning page.</li>
-<li>P1, P2 and P3 tiles stay COMING until those projects publish real numbers.</li>
+<li>P1 and P3 tiles stay COMING until those projects publish real numbers. P2 FX valuation is live.</li>
 </ol>
 <p class="legend small"><span><span class="conf conf-V">V</span> verified</span><span><span class="conf conf-U">U</span> unverified</span><span><span class="conf conf-d">d</span> derived</span><span><span class="stale">STALE</span> past max-age</span><span><span class="coming">COMING</span> later project</span><span><span class="na">n/a</span> missing</span></p>
 </section>
@@ -493,8 +512,8 @@ REASONING_PAGES = {
         "file": "fx_usd.html",
         "title": "Reasoning: USD vs CHF",
         "heading": "USD vs CHF",
-        "badge": "SCORE n/a · P2 VALUATION COMING",
-        "tiles": ["usdchf", "score_fx_usd", "p2_fx_valuation"],
+        "badge": "SCORE n/a · VALUATION LIVE",
+        "tiles": ["usdchf", "fxval_usd_composite_chf", "fxval_usd_composite_usd", "score_fx_usd"],
         "links": [("https://fred.stlouisfed.org/series/DEXSZUS", "FRED DEXSZUS")],
     },
     "fx_eur": {
@@ -502,7 +521,7 @@ REASONING_PAGES = {
         "title": "Reasoning: EUR vs CHF",
         "heading": "EUR vs CHF",
         "badge": "SCORE n/a · P0 STUB",
-        "tiles": ["eurusd", "usdchf", "eurchf", "score_fx_eur", "p2_fx_valuation"],
+        "tiles": ["eurusd", "usdchf", "eurchf", "fxval_eur_composite_chf", "fxval_eur_composite_usd", "score_fx_eur"],
         "links": [("https://fred.stlouisfed.org/series/DEXUSEU", "FRED DEXUSEU")],
     },
     "fx_gbp": {
@@ -510,7 +529,7 @@ REASONING_PAGES = {
         "title": "Reasoning: GBP vs CHF",
         "heading": "GBP vs CHF",
         "badge": "SCORE n/a · P0 STUB",
-        "tiles": ["gbpusd", "usdchf", "gbpchf", "score_fx_gbp"],
+        "tiles": ["gbpusd", "usdchf", "gbpchf", "fxval_gbp_composite_chf", "fxval_gbp_composite_usd", "score_fx_gbp"],
         "links": [("https://fred.stlouisfed.org/series/DEXUSUK", "FRED DEXUSUK")],
     },
     "fx_jpy": {
@@ -518,7 +537,7 @@ REASONING_PAGES = {
         "title": "Reasoning: JPY vs CHF",
         "heading": "JPY vs CHF",
         "badge": "SCORE n/a · P0 STUB",
-        "tiles": ["usdjpy", "usdchf", "chfjpy", "score_fx_jpy"],
+        "tiles": ["usdjpy", "usdchf", "chfjpy", "fxval_jpy_composite_chf", "fxval_jpy_composite_usd", "score_fx_jpy"],
         "links": [("https://fred.stlouisfed.org/series/DEXJPUS", "FRED DEXJPUS")],
     },
     "credit_usd_ig": {
@@ -571,11 +590,15 @@ REASONING_PAGES = {
     },
     "fx_valuation": {
         "file": "fx_valuation.html",
-        "title": "Reasoning: FX valuation (P2 coming)",
-        "heading": "FX valuation",
-        "badge": "COMING · P2",
+        "title": "Reasoning: FX valuation",
+        "heading": "FX valuation: G10 z-scores vs CHF and vs USD",
+        "badge": "P2 · POSITIVE = RICH · PPP z INDICATIVE",
         "tiles": ["p2_fx_valuation"],
-        "links": [("https://data.bis.org/topics/EER", "BIS effective exchange rates")],
+        "links": [
+            ("https://data.bis.org/topics/EER", "BIS effective exchange rates"),
+            ("https://www.oecd.org/en/data/datasets/purchasing-power-parities.html", "OECD purchasing power parities"),
+            ("https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html", "ECB euro reference rates"),
+        ],
     },
     "curve_percentiles": {
         "file": "curve_percentiles.html",
@@ -594,6 +617,47 @@ REASONING_PAGES = {
         "links": [],
     },
 }
+
+
+def fx_valuation_table(tiles: dict, build_date: date) -> str:
+    rows = []
+    for ccy in ("USD", "EUR", "JPY", "GBP", "CHF", "AUD", "NZD", "CAD", "NOK", "SEK"):
+        low = ccy.lower()
+        rows.append(
+            "<tr>"
+            f"<td>{ccy}</td>"
+            f"{tile_cell(tiles[f'fxval_{low}_reer_z'], build_date)}"
+            f"{tile_cell(tiles[f'fxval_{low}_reer_rel_chf'], build_date)}"
+            f"{tile_cell(tiles[f'fxval_{low}_reer_rel_usd'], build_date)}"
+            f"{tile_cell(tiles[f'fxval_{low}_ppp_mis_usd'], build_date)}"
+            f"{tile_cell(tiles[f'fxval_{low}_ppp_mis_chf'], build_date)}"
+            f"{tile_cell(tiles[f'fxval_{low}_ppp_z_usd'], build_date)}"
+            f"{tile_cell(tiles[f'fxval_{low}_ppp_z_chf'], build_date)}"
+            f"{tile_cell(tiles[f'fxval_{low}_composite_chf'], build_date)}"
+            f"{tile_cell(tiles[f'fxval_{low}_composite_usd'], build_date)}"
+            "</tr>"
+        )
+    return (
+        '<div class="scroll valtbl"><table>'
+        "<thead><tr><th>Ccy</th><th>REER z</th><th>REER rel. vs CHF</th><th>REER rel. vs USD</th>"
+        "<th>PPP mis. vs USD</th><th>PPP mis. vs CHF</th><th>PPP z vs USD</th><th>PPP z vs CHF</th>"
+        "<th>Composite vs CHF</th><th>Composite vs USD</th></tr></thead>"
+        f"<tbody>{''.join(rows)}</tbody></table></div>"
+    )
+
+
+def fx_valuation_reasoning(tiles: dict, build_date: date) -> str:
+    return """<div class="card">
+<p>Positive = rich (overvalued); negative = cheap (undervalued).</p>
+<p>BIS REER is the monthly real broad index, CPI-based. REER z = (ln latest − mean ln REER) / sample standard deviation, January 1995 to November 2026 (383 months). Relative z vs a base = REER z(currency) − REER z(base): a difference of multilateral z-scores, not a bilateral real rate. EUR = euro area.</p>
+<p>OECD PPP is GDP PPP, national currency per USD, latest 2024. Misalignment = (PPP / spot − 1) × 100; spot = ECB reference rates, 30 December 2026, crossed via EUR. Vs CHF, PPP and spot are crossed via USD. PPP z compares the current misalignment with the 2020–2024 annual misalignments. Only five years are published.</p>
+<p>The spec defines no composite, so the composite is the equal-weight average of the relative REER z and the PPP z vs the same base. n/a components are excluded, never filled.</p>
+<p><strong>Vs CHF:</strong> cheapest JPY (−2.33), then EUR (−2.02) and SEK (−1.94). Richest is USD (+0.31); GBP (−0.37) is the least cheap of the rest.</p>
+<p><strong>Vs USD:</strong> cheapest CAD (−2.44), then JPY (−2.43) and NZD (−2.09). Richest non-USD currency is CHF (−0.33), then GBP (−0.70).</p>
+<p>JPY, CAD, SEK, NZD and EUR are cheap on both anchors. NOK is cheap on REER but near its PPP norm. GBP is near fair value.</p>
+<p>PPP is a slow anchor: 2024 PPP against December 2026 spot. PPP z rests on n=5 annual observations (2020–2024), so it is indicative only. The current point uses 2024 PPP against the 30 Dec 2026 spot, while the history uses same-year PPP against the annual-average spot, so the two are timed differently. REER is multilateral, so relative REER z is not a bilateral valuation. Lags differ: REER November 2026, spot 30 December 2026, PPP 2024. A currency against itself is an identity: PPP z is n/a (zero dispersion).</p>
+<p>Sources: BIS, effective exchange rates, dataset WS_EER, monthly real broad REER (CPI-based), bulk download, file dated 22 Dec 2026, retrieved 31 Dec 2026. OECD, purchasing power parities, dataset DSD_PPP@DF_PPP, retrieved 31 Dec 2026. ECB, euro foreign exchange reference rates, retrieved 31 Dec 2026. Labels: V verified, d derived, U unavailable (n/a).</p>
+</div>"""
 
 
 def reasoning_text(page_id: str, tiles: dict, build_date: date) -> str:
@@ -625,7 +689,9 @@ def reasoning_text(page_id: str, tiles: dict, build_date: date) -> str:
         bits.append("<p>Term premium is a P1 tile and is shown as COMING, with no ACM or Kim-Wright number filled in. Taken together, the live inputs describe the level of US rates. They do not yet add up to a published duration stance.</p>")
         bits.append("</div>")
         return "".join(bits)
-    if page_id in ("term_premium", "fx_valuation", "curve_percentiles"):
+    if page_id == "fx_valuation":
+        return fx_valuation_reasoning(tiles, build_date)
+    if page_id in ("term_premium", "curve_percentiles"):
         proj = {"term_premium": "P1", "fx_valuation": "P2", "curve_percentiles": "P3"}[page_id]
         return f'<div class="card"><p>This tile is reserved for {proj}. The page exists so the cockpit link resolves. No placeholder number is shown.</p></div>'
     if page_id.startswith("credit_") or page_id == "risk_overlay":
@@ -641,8 +707,16 @@ def build_reasoning(page_id: str, spec: dict, tiles: dict, history: list[dict], 
         '<div class="note">Every number on this page follows the data contract. '
         "Missing data is n/a. Coming tiles have no numbers. Confidence labels: V verified, U unverified, d derived.</div>"
     )
-    numbers = numbers_table(tiles, spec["tiles"], build_date) if spec["tiles"] else '<p class="muted">No numeric tiles on this page.</p>'
-    chart = ust_chart(history) if spec.get("chart") else '<p class="muted">No chart on this P0 page.</p>'
+    if page_id == "fx_valuation":
+        numbers = fx_valuation_table(tiles, build_date)
+    else:
+        numbers = numbers_table(tiles, spec["tiles"], build_date) if spec["tiles"] else '<p class="muted">No numeric tiles on this page.</p>'
+    if spec.get("chart"):
+        chart = ust_chart(history)
+    elif page_id == "fx_valuation":
+        chart = '<p class="muted">No chart. The valuation table above is the reading.</p>'
+    else:
+        chart = '<p class="muted">No chart on this page.</p>'
     score = numbers_table(tiles, [tid for tid in spec["tiles"] if tid.startswith("score_")], build_date) if any(tid.startswith("score_") for tid in spec["tiles"]) else '<p>Score: <span class="na">n/a</span>. P0 does not compute composite scores.</p>'
     links = spec.get("links") or []
     link_html = "<ul class=\"small\">" + "".join(f'<li><a href="{esc(h)}">{esc(lab)}</a></li>' for h, lab in links)

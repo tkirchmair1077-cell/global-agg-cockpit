@@ -27,7 +27,8 @@ Every tile carries `value`, `unit`, `as_of`, `source`, `source_url`, `confidence
 
 - Missing data is `null` and rendered as **n/a**. Values are never imputed.
 - Rates and FX max-age is 7 days. A live value older than its max-age must show a **STALE** badge.
-- P1 term premium, P2 FX valuation and P3 curve percentiles are **COMING** and contain no numbers.
+- P1 term premium and P3 curve percentiles are **COMING** and contain no numbers.
+- P2 FX valuation is live: G10 composite z vs CHF and vs USD, positive = rich. PPP z uses 5 annual points and is indicative.
 - This public repo uses no ICE, Bloomberg or ISM data and no secrets.
 
 ## Build

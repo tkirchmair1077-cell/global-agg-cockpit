@@ -57,6 +57,21 @@ footer{margin-top:34px;border-top:1px solid var(--line);padding-top:12px;color:v
 .legend span{margin-right:10px;white-space:nowrap}
 @media (max-width:480px){.stances{grid-template-columns:1fr}h1{font-size:23px}}
 @media (max-width:760px){
+.valtbl table{min-width:0;display:block}
+.valtbl thead{display:none}
+.valtbl tbody,.valtbl tr,.valtbl td{display:block}
+.valtbl tr{padding:8px 10px;border-bottom:1px solid var(--line)}
+.valtbl td{border:none;padding:2px 0;text-align:left!important;white-space:normal!important}
+.valtbl td:first-child{font-weight:650;color:var(--navy);font-size:18px}
+.valtbl td:nth-child(2)::before{content:"REER z: ";font-weight:600}
+.valtbl td:nth-child(3)::before{content:"REER rel. vs CHF: ";font-weight:600}
+.valtbl td:nth-child(4)::before{content:"REER rel. vs USD: ";font-weight:600}
+.valtbl td:nth-child(5)::before{content:"PPP mis. vs USD: ";font-weight:600}
+.valtbl td:nth-child(6)::before{content:"PPP mis. vs CHF: ";font-weight:600}
+.valtbl td:nth-child(7)::before{content:"PPP z vs USD: ";font-weight:600}
+.valtbl td:nth-child(8)::before{content:"PPP z vs CHF: ";font-weight:600}
+.valtbl td:nth-child(9)::before{content:"Composite vs CHF: ";font-weight:600}
+.valtbl td:nth-child(10)::before{content:"Composite vs USD: ";font-weight:600}
 .stacktbl table{min-width:0;display:block}
 .stacktbl thead{display:none}
 .stacktbl tbody,.stacktbl tr,.stacktbl td{display:block}

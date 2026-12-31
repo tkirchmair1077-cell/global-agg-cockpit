@@ -1,0 +1,1481 @@
+{
+  "meta": {
+    "project": "Global Agg Cockpit P2 - FX valuation (BIS REER and OECD PPP)",
+    "generated_at": "2026-12-31T08:09:18+01:00",
+    "sign_convention": "positive = rich / overvalued, negative = cheap / undervalued",
+    "labels": {
+      "V": "verified from source download",
+      "d": "derived from V inputs",
+      "U": "unavailable, shown as n/a with reason"
+    },
+    "reer_window": "1995-01 to 2026-11, monthly, log REER, sample std (ddof=1)",
+    "reer_relative_method": "relative z vs base = REER z(currency) - REER z(base)",
+    "ppp_latest_year": "2024",
+    "ppp_z_window": "2020 to 2024 annual misalignments (5 obs), sample std (ddof=1); current misalignment uses latest spot vs latest PPP",
+    "ppp_z_caveat": "PPP z rests on n=5 annual observations (2020-2024, 4 degrees of freedom): indicative only. The current point uses 2024 PPP against the 30 Dec 2026 spot, while the history uses same-year PPP against the annual-average spot, so the timing of the current point and the history differs.",
+    "attribution": {
+      "BIS": "Bank for International Settlements (BIS), effective exchange rates, dataset WS_EER, monthly real broad REER (CPI-based, broad basket); bulk download WS_EER_csv_flat.zip, file dated 22 Dec 2026; retrieved 31 Dec 2026",
+      "OECD": "OECD, purchasing power parities, dataset DSD_PPP@DF_PPP (v1.0 for 2020-2021, v1.1 for 2022-2024), GDP PPP, national currency per USD; retrieved 31 Dec 2026",
+      "ECB": "European Central Bank (ECB), euro foreign exchange reference rates, dataset EXR (D.<CCY>.EUR.SP00.A); retrieved 31 Dec 2026"
+    },
+    "ppp_cross_method": "vs CHF via USD: PPP(c per CHF) = PPP(c per USD) / PPP(CHF per USD); spot likewise",
+    "composite_method": "equal-weight average of available full-precision z components (relative REER z and PPP z) vs the base, rounded to 4 dp after averaging; spec defines no composite; n/a components excluded, never filled",
+    "composite_as_of": "both input dates are given: REER month and spot date",
+    "eur_mapping": "EUR = BIS euro area (XM) REER and OECD euro area (EA20) PPP",
+    "spot_latest_date": "2026-12-30",
+    "reer_latest_month": "2026-11",
+    "ecb_holiday_rows_skipped": 558,
+    "sources": {
+      "bis": {
+        "source": "BIS effective exchange rates, WS_EER bulk flat CSV (data.bis.org/static/bulk/WS_EER_csv_flat.zip), monthly real broad (M.R.B), CPI-based, index 2020=100",
+        "fetched_at": "2026-12-31T07:34:13+01:00",
+        "latest_observation": "2026-11",
+        "file_in_zip_dated": "2026-12-22 05:32",
+        "api_attempts": [
+          {
+            "url": "https://stats.bis.org/api/v1/data/WS_EER/M.R.B.US+XM+JP+GB+CH+AU+NZ+CA+NO+SE/all?format=csv",
+            "http_status": 503,
+            "result": "Application is not available",
+            "saved": "bis_api_v1_503.html",
+            "attempted_at": "2026-12-31T07:34:14+01:00"
+          },
+          {
+            "url": "https://stats.bis.org/api/v2/data/dataflow/BIS/WS_EER/1.0/M.R.B.US?format=csv",
+            "http_status": 503,
+            "result": "Application is not available",
+            "saved": "bis_api_v2_503.html",
+            "attempted_at": "2026-12-31T07:34:14+01:00"
+          },
+          {
+            "url": "https://data.bis.org/static/bulk/WS_EER_csv_flat.zip",
+            "http_status": 200,
+            "result": "bulk CSV used"
+          }
+        ]
+      },
+      "oecd_ppp": {
+        "source": "OECD PPP dataset DSD_PPP@DF_PPP (sdmx.oecd.org), GDP (A0), national currency per USD (XDC_USD, base USA), annual; v1.0 for 2020-2021, v1.1 for 2022-2024",
+        "fetched_at": "2026-12-31T07:34:56+01:00",
+        "latest_observation": "2024"
+      },
+      "ecb": {
+        "source": "ECB euro reference rates EXR D.<CCY>.EUR.SP00.A (data-api.ecb.europa.eu), daily",
+        "fetched_at": "2026-12-31T07:34:44+01:00",
+        "latest_observation": "2026-12-30"
+      }
+    },
+    "ranking_composite_vs_chf_cheap_to_rich": [
+      [
+        "JPY",
+        -2.3289
+      ],
+      [
+        "EUR",
+        -2.0227
+      ],
+      [
+        "SEK",
+        -1.9434
+      ],
+      [
+        "NZD",
+        -1.9101
+      ],
+      [
+        "CAD",
+        -1.7924
+      ],
+      [
+        "NOK",
+        -1.0612
+      ],
+      [
+        "AUD",
+        -0.7101
+      ],
+      [
+        "GBP",
+        -0.3654
+      ],
+      [
+        "CHF",
+        0.0
+      ],
+      [
+        "USD",
+        0.3079
+      ]
+    ],
+    "ranking_composite_vs_usd_cheap_to_rich": [
+      [
+        "CAD",
+        -2.4397
+      ],
+      [
+        "JPY",
+        -2.4336
+      ],
+      [
+        "NZD",
+        -2.092
+      ],
+      [
+        "SEK",
+        -1.9814
+      ],
+      [
+        "EUR",
+        -1.4059
+      ],
+      [
+        "NOK",
+        -1.3491
+      ],
+      [
+        "AUD",
+        -0.9084
+      ],
+      [
+        "GBP",
+        -0.701
+      ],
+      [
+        "CHF",
+        -0.3344
+      ],
+      [
+        "USD",
+        0.0
+      ]
+    ]
+  },
+  "currencies": [
+    {
+      "currency": "USD",
+      "reer_latest": {
+        "value": 109.43,
+        "label": "V",
+        "as_of": "2026-11",
+        "source": "BIS effective exchange rates, WS_EER bulk flat CSV (data.bis.org/static/bulk/WS_EER_csv_flat.zip), monthly real broad (M.R.B), CPI-based, index 2020=100",
+        "fetched_at": "2026-12-31T07:34:13+01:00",
+        "bis_area": "US"
+      },
+      "reer_z": {
+        "value": 1.5196,
+        "label": "d",
+        "as_of": "2026-11",
+        "source": "BIS effective exchange rates, WS_EER bulk flat CSV (data.bis.org/static/bulk/WS_EER_csv_flat.zip), monthly real broad (M.R.B), CPI-based, index 2020=100",
+        "window": "1995-01 to 2026-11",
+        "n_obs": 383,
+        "method": "(ln REER latest - mean ln REER) / sample std ln REER"
+      },
+      "reer_rel_z_vs_chf": {
+        "value": 0.6506,
+        "label": "d",
+        "as_of": "2026-11",
+        "source": "BIS effective exchange rates, WS_EER bulk flat CSV (data.bis.org/static/bulk/WS_EER_csv_flat.zip), monthly real broad (M.R.B), CPI-based, index 2020=100",
+        "method": "REER z(USD) - REER z(CHF); difference of multilateral REER z-scores, not a bilateral REER"
+      },
+      "reer_rel_z_vs_usd": {
+        "value": 0.0,
+        "label": "d",
+        "as_of": "2026-11",
+        "source": "BIS effective exchange rates, WS_EER bulk flat CSV (data.bis.org/static/bulk/WS_EER_csv_flat.zip), monthly real broad (M.R.B), CPI-based, index 2020=100",
+        "method": "REER z(USD) - REER z(USD); difference of multilateral REER z-scores, not a bilateral REER"
+      },
+      "spot_per_usd": {
+        "value": 1.0,
+        "label": "d",
+        "as_of": "2026-12-30",
+        "source": "ECB euro reference rates EXR D.<CCY>.EUR.SP00.A (data-api.ecb.europa.eu), daily",
+        "note": "identity, USD per USD"
+      },
+      "ppp_gdp_per_usd": {
+        "value": 1.0,
+        "label": "V",
+        "as_of": "2024",
+        "source": "OECD PPP dataset DSD_PPP@DF_PPP (sdmx.oecd.org), GDP (A0), national currency per USD (XDC_USD, base USA), annual; v1.0 for 2020-2021, v1.1 for 2022-2024",
+        "fetched_at": "2026-12-31T07:34:56+01:00"
+      },
+      "ppp_misalignment_pct_vs_usd": {
+        "value": 0.0,
+        "label": "d",
+        "as_of": "2026-12-30",
+        "source": "OECD PPP dataset DSD_PPP@DF_PPP (sdmx.oecd.org), GDP (A0), national currency per USD (XDC_USD, base USA), annual; v1.0 for 2020-2021, v1.1 for 2022-2024; ECB euro reference rates EXR D.<CCY>.EUR.SP00.A (data-api.ecb.europa.eu), daily",
+        "note": "identity: USD against itself"
+      },
+      "ppp_z_vs_usd": {
+        "value": null,
+        "label": "U",
+        "as_of": null,
+        "source": "OECD PPP dataset DSD_PPP@DF_PPP (sdmx.oecd.org), GDP (A0), national currency per USD (XDC_USD, base USA), annual; v1.0 for 2020-2021, v1.1 for 2022-2024",
+        "display": "n/a",
+        "reason": "identity series: USD vs USD misalignment is 0 in every year, std = 0, z undefined",
+        "caveat": "PPP z rests on n=5 annual observations (2020-2024, 4 degrees of freedom): indicative only. The current point uses 2024 PPP against the 30 Dec 2026 spot, while the history uses same-year PPP against the annual-average spot, so the timing of the current point and the history differs."
+      },
+      "ppp_misalignment_pct_vs_chf": {
+        "value": -8.42,
+        "label": "d",
+        "as_of": "2026-12-30",
+        "source": "OECD PPP dataset DSD_PPP@DF_PPP (sdmx.oecd.org), GDP (A0), national currency per USD (XDC_USD, base USA), annual; v1.0 for 2020-2021, v1.1 for 2022-2024; ECB euro reference rates EXR D.<CCY>.EUR.SP00.A (data-api.ecb.europa.eu), daily",
+        "ppp_year": "2024",
+        "method": "(PPP 2024 / spot 2026-12-30 - 1) x 100, both in units of USD per CHF; positive = USD rich vs CHF",
+        "ppp_cross": 1.053741,
+        "spot_cross": 1.150597
+      },
+      "ppp_z_vs_chf": {
+        "value": -0.0348,
+        "label": "d",
+        "as_of": "2026-12-30",
+        "source": "OECD PPP dataset DSD_PPP@DF_PPP (sdmx.oecd.org), GDP (A0), national currency per USD (XDC_USD, base USA), annual; v1.0 for 2020-2021, v1.1 for 2022-2024; ECB euro reference rates EXR D.<CCY>.EUR.SP00.A (data-api.ecb.europa.eu), daily",
+        "caveat": "PPP z rests on n=5 annual observations (2020-2024, 4 degrees of freedom): indicative only. The current point uses 2024 PPP against the 30 Dec 2026 spot, while the history uses same-year PPP against the annual-average spot, so the timing of the current point and the history differs.",
+        "window": "2020 to 2024 annual (5 obs)",
+        "method": "(current misalignment - mean of annual misalignments) / sample std; annual misalignment = same-year PPP vs annual average ECB spot",
+        "history": {
+          "2020": -14.69,
+          "2021": -13.74,
+          "2022": 0.01,
+          "2023": -5.37,
+          "2024": -7.24
+        },
+        "hist_mean": -8.21,
+        "hist_sd": 6.11
+      },
+      "composite_vs_chf": {
+        "value": 0.3079,
+        "label": "d",
+        "as_of": "REER 2026-11; spot 2026-12-30",
+        "source": "derived: equal-weight average of available z components",
+        "components_used": [
+          "reer_rel_z",
+          "ppp_z"
+        ],
+        "components_missing": [],
+        "reer_as_of": "2026-11",
+        "spot_as_of": "2026-12-30",
+        "ppp_year": "2024",
+        "rounding": "mean of full-precision components, rounded to 4 dp"
+      },
+      "composite_vs_usd": {
+        "value": 0.0,
+        "label": "d",
+        "as_of": "REER 2026-11; spot 2026-12-30",
+        "source": "derived: equal-weight average of available z components",
+        "components_used": [
+          "reer_rel_z"
+        ],
+        "components_missing": [
+          "ppp_z"
+        ],
+        "reer_as_of": "2026-11",
+        "spot_as_of": "2026-12-30",
+        "ppp_year": "2024",
+        "rounding": "mean of full-precision components, rounded to 4 dp"
+      }
+    },
+    {
+      "currency": "EUR",
+      "reer_latest": {
+        "value": 100.6,
+        "label": "V",
+        "as_of": "2026-11",
+        "source": "BIS effective exchange rates, WS_EER bulk flat CSV (data.bis.org/static/bulk/WS_EER_csv_flat.zip), monthly real broad (M.R.B), CPI-based, index 2020=100",
+        "fetched_at": "2026-12-31T07:34:13+01:00",
+        "bis_area": "XM"
+      },
+      "reer_z": {
+        "value": -0.4938,
+        "label": "d",
+        "as_of": "2026-11",
+        "source": "BIS effective exchange rates, WS_EER bulk flat CSV (data.bis.org/static/bulk/WS_EER_csv_flat.zip), monthly real broad (M.R.B), CPI-based, index 2020=100",
+        "window": "1995-01 to 2026-11",
+        "n_obs": 383,
+        "method": "(ln REER latest - mean ln REER) / sample std ln REER"
+      },
+      "reer_rel_z_vs_chf": {
+        "value": -1.3627,
+        "label": "d",
+        "as_of": "2026-11",
+        "source": "BIS effective exchange rates, WS_EER bulk flat CSV (data.bis.org/static/bulk/WS_EER_csv_flat.zip), monthly real broad (M.R.B), CPI-based, index 2020=100",
+        "method": "REER z(EUR) - REER z(CHF); difference of multilateral REER z-scores, not a bilateral REER"
+      },
+      "reer_rel_z_vs_usd": {
+        "value": -2.0133,
+        "label": "d",
+        "as_of": "2026-11",
+        "source": "BIS effective exchange rates, WS_EER bulk flat CSV (data.bis.org/static/bulk/WS_EER_csv_flat.zip), monthly real broad (M.R.B), CPI-based, index 2020=100",
+        "method": "REER z(EUR) - REER z(USD); difference of multilateral REER z-scores, not a bilateral REER"
+      },
+      "spot_per_usd": {
+        "value": 0.943663,
+        "label": "d",
+        "as_of": "2026-12-30",
+        "source": "ECB euro reference rates EXR D.<CCY>.EUR.SP00.A (data-api.ecb.europa.eu), daily",
+        "fetched_at": "2026-12-31T07:34:44+01:00",
+        "note": "EUR per USD = 1 / (USD per EUR)"
+      },
+      "ppp_gdp_per_usd": {
+        "value": 0.653,
+        "label": "V",
+        "as_of": "2024",
+        "source": "OECD PPP dataset DSD_PPP@DF_PPP (sdmx.oecd.org), GDP (A0), national currency per USD (XDC_USD, base USA), annual; v1.0 for 2020-2021, v1.1 for 2022-2024",
+        "fetched_at": "2026-12-31T07:34:56+01:00"
+      },
+      "ppp_misalignment_pct_vs_usd": {
+        "value": -30.8,
+        "label": "d",
+        "as_of": "2026-12-30",
+        "source": "OECD PPP dataset DSD_PPP@DF_PPP (sdmx.oecd.org), GDP (A0), national currency per USD (XDC_USD, base USA), annual; v1.0 for 2020-2021, v1.1 for 2022-2024; ECB euro reference rates EXR D.<CCY>.EUR.SP00.A (data-api.ecb.europa.eu), daily",
+        "ppp_year": "2024",
+        "method": "(PPP 2024 / spot 2026-12-30 - 1) x 100, both in units of EUR per USD; positive = EUR rich vs USD",
+        "ppp_cross": 0.653,
+        "spot_cross": 0.943663
+      },
+      "ppp_z_vs_usd": {
+        "value": -0.7985,
+        "label": "d",
+        "as_of": "2026-12-30",
+        "source": "OECD PPP dataset DSD_PPP@DF_PPP (sdmx.oecd.org), GDP (A0), national currency per USD (XDC_USD, base USA), annual; v1.0 for 2020-2021, v1.1 for 2022-2024; ECB euro reference rates EXR D.<CCY>.EUR.SP00.A (data-api.ecb.europa.eu), daily",
+        "caveat": "PPP z rests on n=5 annual observations (2020-2024, 4 degrees of freedom): indicative only. The current point uses 2024 PPP against the 30 Dec 2026 spot, while the history uses same-year PPP against the annual-average spot, so the timing of the current point and the history differs.",
+        "window": "2020 to 2024 annual (5 obs)",
+        "method": "(current misalignment - mean of annual misalignments) / sample std; annual misalignment = same-year PPP vs annual average ECB spot",
+        "history": {
+          "2020": -23.13,
+          "2021": -20.8,
+          "2022": -32.13,
+          "2023": -29.52,
+          "2024": -29.34
+        },
+        "hist_mean": -26.98,
+        "hist_sd": 4.78
+      },
+      "ppp_misalignment_pct_vs_chf": {
+        "value": -36.63,
+        "label": "d",
+        "as_of": "2026-12-30",
+        "source": "OECD PPP dataset DSD_PPP@DF_PPP (sdmx.oecd.org), GDP (A0), national currency per USD (XDC_USD, base USA), annual; v1.0 for 2020-2021, v1.1 for 2022-2024; ECB euro reference rates EXR D.<CCY>.EUR.SP00.A (data-api.ecb.europa.eu), daily",
+        "ppp_year": "2024",
+        "method": "(PPP 2024 / spot 2026-12-30 - 1) x 100, both in units of EUR per CHF; positive = EUR rich vs CHF",
+        "ppp_cross": 0.688093,
+        "spot_cross": 1.085776
+      },
+      "ppp_z_vs_chf": {
+        "value": -2.6827,
+        "label": "d",
+        "as_of": "2026-12-30",
+        "source": "OECD PPP dataset DSD_PPP@DF_PPP (sdmx.oecd.org), GDP (A0), national currency per USD (XDC_USD, base USA), annual; v1.0 for 2020-2021, v1.1 for 2022-2024; ECB euro reference rates EXR D.<CCY>.EUR.SP00.A (data-api.ecb.europa.eu), daily",
+        "caveat": "PPP z rests on n=5 annual observations (2020-2024, 4 degrees of freedom): indicative only. The current point uses 2024 PPP against the 30 Dec 2026 spot, while the history uses same-year PPP against the annual-average spot, so the timing of the current point and the history differs.",
+        "window": "2020 to 2024 annual (5 obs)",
+        "method": "(current misalignment - mean of annual misalignments) / sample std; annual misalignment = same-year PPP vs annual average ECB spot",
+        "history": {
+          "2020": -34.42,
+          "2021": -31.69,
+          "2022": -32.12,
+          "2023": -33.3,
+          "2024": -34.45
+        },
+        "hist_mean": -33.2,
+        "hist_sd": 1.28
+      },
+      "composite_vs_chf": {
+        "value": -2.0227,
+        "label": "d",
+        "as_of": "REER 2026-11; spot 2026-12-30",
+        "source": "derived: equal-weight average of available z components",
+        "components_used": [
+          "reer_rel_z",
+          "ppp_z"
+        ],
+        "components_missing": [],
+        "reer_as_of": "2026-11",
+        "spot_as_of": "2026-12-30",
+        "ppp_year": "2024",
+        "rounding": "mean of full-precision components, rounded to 4 dp"
+      },
+      "composite_vs_usd": {
+        "value": -1.4059,
+        "label": "d",
+        "as_of": "REER 2026-11; spot 2026-12-30",
+        "source": "derived: equal-weight average of available z components",
+        "components_used": [
+          "reer_rel_z",
+          "ppp_z"
+        ],
+        "components_missing": [],
+        "reer_as_of": "2026-11",
+        "spot_as_of": "2026-12-30",
+        "ppp_year": "2024",
+        "rounding": "mean of full-precision components, rounded to 4 dp"
+      }
+    },
+    {
+      "currency": "JPY",
+      "reer_latest": {
+        "value": 67.18,
+        "label": "V",
+        "as_of": "2026-11",
+        "source": "BIS effective exchange rates, WS_EER bulk flat CSV (data.bis.org/static/bulk/WS_EER_csv_flat.zip), monthly real broad (M.R.B), CPI-based, index 2020=100",
+        "fetched_at": "2026-12-31T07:34:13+01:00",
+        "bis_area": "JP"
+      },
+      "reer_z": {
+        "value": -2.0217,
+        "label": "d",
+        "as_of": "2026-11",
+        "source": "BIS effective exchange rates, WS_EER bulk flat CSV (data.bis.org/static/bulk/WS_EER_csv_flat.zip), monthly real broad (M.R.B), CPI-based, index 2020=100",
+        "window": "1995-01 to 2026-11",
+        "n_obs": 383,
+        "method": "(ln REER latest - mean ln REER) / sample std ln REER"
+      },
+      "reer_rel_z_vs_chf": {
+        "value": -2.8906,
+        "label": "d",
+        "as_of": "2026-11",
+        "source": "BIS effective exchange rates, WS_EER bulk flat CSV (data.bis.org/static/bulk/WS_EER_csv_flat.zip), monthly real broad (M.R.B), CPI-based, index 2020=100",
+        "method": "REER z(JPY) - REER z(CHF); difference of multilateral REER z-scores, not a bilateral REER"
+      },
+      "reer_rel_z_vs_usd": {
+        "value": -3.5413,
+        "label": "d",
+        "as_of": "2026-11",
+        "source": "BIS effective exchange rates, WS_EER bulk flat CSV (data.bis.org/static/bulk/WS_EER_csv_flat.zip), monthly real broad (M.R.B), CPI-based, index 2020=100",
+        "method": "REER z(JPY) - REER z(USD); difference of multilateral REER z-scores, not a bilateral REER"
+      },
+      "spot_per_usd": {
+        "value": 162.52713,
+        "label": "d",
+        "as_of": "2026-12-30",
+        "source": "ECB euro reference rates EXR D.<CCY>.EUR.SP00.A (data-api.ecb.europa.eu), daily",
+        "fetched_at": "2026-12-31T07:34:44+01:00",
+        "note": "cross via EUR: (CCY per EUR) / (USD per EUR)"
+      },
+      "ppp_gdp_per_usd": {
+        "value": 94.5,
+        "label": "V",
+        "as_of": "2024",
+        "source": "OECD PPP dataset DSD_PPP@DF_PPP (sdmx.oecd.org), GDP (A0), national currency per USD (XDC_USD, base USA), annual; v1.0 for 2020-2021, v1.1 for 2022-2024",
+        "fetched_at": "2026-12-31T07:34:56+01:00"
+      },
+      "ppp_misalignment_pct_vs_usd": {
+        "value": -41.86,
+        "label": "d",
+        "as_of": "2026-12-30",
+        "source": "OECD PPP dataset DSD_PPP@DF_PPP (sdmx.oecd.org), GDP (A0), national currency per USD (XDC_USD, base USA), annual; v1.0 for 2020-2021, v1.1 for 2022-2024; ECB euro reference rates EXR D.<CCY>.EUR.SP00.A (data-api.ecb.europa.eu), daily",
+        "ppp_year": "2024",
+        "method": "(PPP 2024 / spot 2026-12-30 - 1) x 100, both in units of JPY per USD; positive = JPY rich vs USD",
+        "ppp_cross": 94.5,
+        "spot_cross": 162.52713
+      },
+      "ppp_z_vs_usd": {
+        "value": -1.326,
+        "label": "d",
+        "as_of": "2026-12-30",
+        "source": "OECD PPP dataset DSD_PPP@DF_PPP (sdmx.oecd.org), GDP (A0), national currency per USD (XDC_USD, base USA), annual; v1.0 for 2020-2021, v1.1 for 2022-2024; ECB euro reference rates EXR D.<CCY>.EUR.SP00.A (data-api.ecb.europa.eu), daily",
+        "caveat": "PPP z rests on n=5 annual observations (2020-2024, 4 degrees of freedom): indicative only. The current point uses 2024 PPP against the 30 Dec 2026 spot, while the history uses same-year PPP against the annual-average spot, so the timing of the current point and the history differs.",
+        "window": "2020 to 2024 annual (5 obs)",
+        "method": "(current misalignment - mean of annual misalignments) / sample std; annual misalignment = same-year PPP vs annual average ECB spot",
+        "history": {
+          "2020": -5.38,
+          "2021": -9.71,
+          "2022": -27.86,
+          "2023": -33.28,
+          "2024": -37.6
+        },
+        "hist_mean": -22.77,
+        "hist_sd": 14.4
+      },
+      "ppp_misalignment_pct_vs_chf": {
+        "value": -46.75,
+        "label": "d",
+        "as_of": "2026-12-30",
+        "source": "OECD PPP dataset DSD_PPP@DF_PPP (sdmx.oecd.org), GDP (A0), national currency per USD (XDC_USD, base USA), annual; v1.0 for 2020-2021, v1.1 for 2022-2024; ECB euro reference rates EXR D.<CCY>.EUR.SP00.A (data-api.ecb.europa.eu), daily",
+        "ppp_year": "2024",
+        "method": "(PPP 2024 / spot 2026-12-30 - 1) x 100, both in units of JPY per CHF; positive = JPY rich vs CHF",
+        "ppp_cross": 99.578504,
+        "spot_cross": 187.003257
+      },
+      "ppp_z_vs_chf": {
+        "value": -1.7671,
+        "label": "d",
+        "as_of": "2026-12-30",
+        "source": "OECD PPP dataset DSD_PPP@DF_PPP (sdmx.oecd.org), GDP (A0), national currency per USD (XDC_USD, base USA), annual; v1.0 for 2020-2021, v1.1 for 2022-2024; ECB euro reference rates EXR D.<CCY>.EUR.SP00.A (data-api.ecb.europa.eu), daily",
+        "caveat": "PPP z rests on n=5 annual observations (2020-2024, 4 degrees of freedom): indicative only. The current point uses 2024 PPP against the 30 Dec 2026 spot, while the history uses same-year PPP against the annual-average spot, so the timing of the current point and the history differs.",
+        "window": "2020 to 2024 annual (5 obs)",
+        "method": "(current misalignment - mean of annual misalignments) / sample std; annual misalignment = same-year PPP vs annual average ECB spot",
+        "history": {
+          "2020": -19.28,
+          "2021": -22.12,
+          "2022": -27.85,
+          "2023": -36.86,
+          "2024": -42.11
+        },
+        "hist_mean": -29.65,
+        "hist_sd": 9.68
+      },
+      "composite_vs_chf": {
+        "value": -2.3289,
+        "label": "d",
+        "as_of": "REER 2026-11; spot 2026-12-30",
+        "source": "derived: equal-weight average of available z components",
+        "components_used": [
+          "reer_rel_z",
+          "ppp_z"
+        ],
+        "components_missing": [],
+        "reer_as_of": "2026-11",
+        "spot_as_of": "2026-12-30",
+        "ppp_year": "2024",
+        "rounding": "mean of full-precision components, rounded to 4 dp"
+      },
+      "composite_vs_usd": {
+        "value": -2.4336,
+        "label": "d",
+        "as_of": "REER 2026-11; spot 2026-12-30",
+        "source": "derived: equal-weight average of available z components",
+        "components_used": [
+          "reer_rel_z",
+          "ppp_z"
+        ],
+        "components_missing": [],
+        "reer_as_of": "2026-11",
+        "spot_as_of": "2026-12-30",
+        "ppp_year": "2024",
+        "rounding": "mean of full-precision components, rounded to 4 dp"
+      }
+    },
+    {
+      "currency": "GBP",
+      "reer_latest": {
+        "value": 113.35,
+        "label": "V",
+        "as_of": "2026-11",
+        "source": "BIS effective exchange rates, WS_EER bulk flat CSV (data.bis.org/static/bulk/WS_EER_csv_flat.zip), monthly real broad (M.R.B), CPI-based, index 2020=100",
+        "fetched_at": "2026-12-31T07:34:13+01:00",
+        "bis_area": "GB"
+      },
+      "reer_z": {
+        "value": 0.0839,
+        "label": "d",
+        "as_of": "2026-11",
+        "source": "BIS effective exchange rates, WS_EER bulk flat CSV (data.bis.org/static/bulk/WS_EER_csv_flat.zip), monthly real broad (M.R.B), CPI-based, index 2020=100",
+        "window": "1995-01 to 2026-11",
+        "n_obs": 383,
+        "method": "(ln REER latest - mean ln REER) / sample std ln REER"
+      },
+      "reer_rel_z_vs_chf": {
+        "value": -0.785,
+        "label": "d",
+        "as_of": "2026-11",
+        "source": "BIS effective exchange rates, WS_EER bulk flat CSV (data.bis.org/static/bulk/WS_EER_csv_flat.zip), monthly real broad (M.R.B), CPI-based, index 2020=100",
+        "method": "REER z(GBP) - REER z(CHF); difference of multilateral REER z-scores, not a bilateral REER"
+      },
+      "reer_rel_z_vs_usd": {
+        "value": -1.4357,
+        "label": "d",
+        "as_of": "2026-11",
+        "source": "BIS effective exchange rates, WS_EER bulk flat CSV (data.bis.org/static/bulk/WS_EER_csv_flat.zip), monthly real broad (M.R.B), CPI-based, index 2020=100",
+        "method": "REER z(GBP) - REER z(USD); difference of multilateral REER z-scores, not a bilateral REER"
+      },
+      "spot_per_usd": {
+        "value": 0.787468,
+        "label": "d",
+        "as_of": "2026-12-30",
+        "source": "ECB euro reference rates EXR D.<CCY>.EUR.SP00.A (data-api.ecb.europa.eu), daily",
+        "fetched_at": "2026-12-31T07:34:44+01:00",
+        "note": "cross via EUR: (CCY per EUR) / (USD per EUR)"
+      },
+      "ppp_gdp_per_usd": {
+        "value": 0.664,
+        "label": "V",
+        "as_of": "2024",
+        "source": "OECD PPP dataset DSD_PPP@DF_PPP (sdmx.oecd.org), GDP (A0), national currency per USD (XDC_USD, base USA), annual; v1.0 for 2020-2021, v1.1 for 2022-2024",
+        "fetched_at": "2026-12-31T07:34:56+01:00"
+      },
+      "ppp_misalignment_pct_vs_usd": {
+        "value": -15.68,
+        "label": "d",
+        "as_of": "2026-12-30",
+        "source": "OECD PPP dataset DSD_PPP@DF_PPP (sdmx.oecd.org), GDP (A0), national currency per USD (XDC_USD, base USA), annual; v1.0 for 2020-2021, v1.1 for 2022-2024; ECB euro reference rates EXR D.<CCY>.EUR.SP00.A (data-api.ecb.europa.eu), daily",
+        "ppp_year": "2024",
+        "method": "(PPP 2024 / spot 2026-12-30 - 1) x 100, both in units of GBP per USD; positive = GBP rich vs USD",
+        "ppp_cross": 0.664,
+        "spot_cross": 0.787468
+      },
+      "ppp_z_vs_usd": {
+        "value": 0.0336,
+        "label": "d",
+        "as_of": "2026-12-30",
+        "source": "OECD PPP dataset DSD_PPP@DF_PPP (sdmx.oecd.org), GDP (A0), national currency per USD (XDC_USD, base USA), annual; v1.0 for 2020-2021, v1.1 for 2022-2024; ECB euro reference rates EXR D.<CCY>.EUR.SP00.A (data-api.ecb.europa.eu), daily",
+        "caveat": "PPP z rests on n=5 annual observations (2020-2024, 4 degrees of freedom): indicative only. The current point uses 2024 PPP against the 30 Dec 2026 spot, while the history uses same-year PPP against the annual-average spot, so the timing of the current point and the history differs.",
+        "window": "2020 to 2024 annual (5 obs)",
+        "method": "(current misalignment - mean of annual misalignments) / sample std; annual misalignment = same-year PPP vs annual average ECB spot",
+        "history": {
+          "2020": -16.24,
+          "2021": -7.98,
+          "2022": -22.06,
+          "2023": -17.85,
+          "2024": -15.13
+        },
+        "hist_mean": -15.85,
+        "hist_sd": 5.13
+      },
+      "ppp_misalignment_pct_vs_chf": {
+        "value": -22.78,
+        "label": "d",
+        "as_of": "2026-12-30",
+        "source": "OECD PPP dataset DSD_PPP@DF_PPP (sdmx.oecd.org), GDP (A0), national currency per USD (XDC_USD, base USA), annual; v1.0 for 2020-2021, v1.1 for 2022-2024; ECB euro reference rates EXR D.<CCY>.EUR.SP00.A (data-api.ecb.europa.eu), daily",
+        "ppp_year": "2024",
+        "method": "(PPP 2024 / spot 2026-12-30 - 1) x 100, both in units of GBP per CHF; positive = GBP rich vs CHF",
+        "ppp_cross": 0.699684,
+        "spot_cross": 0.906059
+      },
+      "ppp_z_vs_chf": {
+        "value": 0.0542,
+        "label": "d",
+        "as_of": "2026-12-30",
+        "source": "OECD PPP dataset DSD_PPP@DF_PPP (sdmx.oecd.org), GDP (A0), national currency per USD (XDC_USD, base USA), annual; v1.0 for 2020-2021, v1.1 for 2022-2024; ECB euro reference rates EXR D.<CCY>.EUR.SP00.A (data-api.ecb.europa.eu), daily",
+        "caveat": "PPP z rests on n=5 annual observations (2020-2024, 4 degrees of freedom): indicative only. The current point uses 2024 PPP against the 30 Dec 2026 spot, while the history uses same-year PPP against the annual-average spot, so the timing of the current point and the history differs.",
+        "window": "2020 to 2024 annual (5 obs)",
+        "method": "(current misalignment - mean of annual misalignments) / sample std; annual misalignment = same-year PPP vs annual average ECB spot",
+        "history": {
+          "2020": -28.55,
+          "2021": -20.63,
+          "2022": -22.05,
+          "2023": -22.26,
+          "2024": -21.27
+        },
+        "hist_mean": -22.95,
+        "hist_sd": 3.2
+      },
+      "composite_vs_chf": {
+        "value": -0.3654,
+        "label": "d",
+        "as_of": "REER 2026-11; spot 2026-12-30",
+        "source": "derived: equal-weight average of available z components",
+        "components_used": [
+          "reer_rel_z",
+          "ppp_z"
+        ],
+        "components_missing": [],
+        "reer_as_of": "2026-11",
+        "spot_as_of": "2026-12-30",
+        "ppp_year": "2024",
+        "rounding": "mean of full-precision components, rounded to 4 dp"
+      },
+      "composite_vs_usd": {
+        "value": -0.701,
+        "label": "d",
+        "as_of": "REER 2026-11; spot 2026-12-30",
+        "source": "derived: equal-weight average of available z components",
+        "components_used": [
+          "reer_rel_z",
+          "ppp_z"
+        ],
+        "components_missing": [],
+        "reer_as_of": "2026-11",
+        "spot_as_of": "2026-12-30",
+        "ppp_year": "2024",
+        "rounding": "mean of full-precision components, rounded to 4 dp"
+      }
+    },
+    {
+      "currency": "CHF",
+      "reer_latest": {
+        "value": 99.3,
+        "label": "V",
+        "as_of": "2026-11",
+        "source": "BIS effective exchange rates, WS_EER bulk flat CSV (data.bis.org/static/bulk/WS_EER_csv_flat.zip), monthly real broad (M.R.B), CPI-based, index 2020=100",
+        "fetched_at": "2026-12-31T07:34:13+01:00",
+        "bis_area": "CH"
+      },
+      "reer_z": {
+        "value": 0.869,
+        "label": "d",
+        "as_of": "2026-11",
+        "source": "BIS effective exchange rates, WS_EER bulk flat CSV (data.bis.org/static/bulk/WS_EER_csv_flat.zip), monthly real broad (M.R.B), CPI-based, index 2020=100",
+        "window": "1995-01 to 2026-11",
+        "n_obs": 383,
+        "method": "(ln REER latest - mean ln REER) / sample std ln REER"
+      },
+      "reer_rel_z_vs_chf": {
+        "value": 0.0,
+        "label": "d",
+        "as_of": "2026-11",
+        "source": "BIS effective exchange rates, WS_EER bulk flat CSV (data.bis.org/static/bulk/WS_EER_csv_flat.zip), monthly real broad (M.R.B), CPI-based, index 2020=100",
+        "method": "REER z(CHF) - REER z(CHF); difference of multilateral REER z-scores, not a bilateral REER"
+      },
+      "reer_rel_z_vs_usd": {
+        "value": -0.6506,
+        "label": "d",
+        "as_of": "2026-11",
+        "source": "BIS effective exchange rates, WS_EER bulk flat CSV (data.bis.org/static/bulk/WS_EER_csv_flat.zip), monthly real broad (M.R.B), CPI-based, index 2020=100",
+        "method": "REER z(CHF) - REER z(USD); difference of multilateral REER z-scores, not a bilateral REER"
+      },
+      "spot_per_usd": {
+        "value": 0.869114,
+        "label": "d",
+        "as_of": "2026-12-30",
+        "source": "ECB euro reference rates EXR D.<CCY>.EUR.SP00.A (data-api.ecb.europa.eu), daily",
+        "fetched_at": "2026-12-31T07:34:44+01:00",
+        "note": "cross via EUR: (CCY per EUR) / (USD per EUR)"
+      },
+      "ppp_gdp_per_usd": {
+        "value": 0.949,
+        "label": "V",
+        "as_of": "2024",
+        "source": "OECD PPP dataset DSD_PPP@DF_PPP (sdmx.oecd.org), GDP (A0), national currency per USD (XDC_USD, base USA), annual; v1.0 for 2020-2021, v1.1 for 2022-2024",
+        "fetched_at": "2026-12-31T07:34:56+01:00"
+      },
+      "ppp_misalignment_pct_vs_usd": {
+        "value": 9.19,
+        "label": "d",
+        "as_of": "2026-12-30",
+        "source": "OECD PPP dataset DSD_PPP@DF_PPP (sdmx.oecd.org), GDP (A0), national currency per USD (XDC_USD, base USA), annual; v1.0 for 2020-2021, v1.1 for 2022-2024; ECB euro reference rates EXR D.<CCY>.EUR.SP00.A (data-api.ecb.europa.eu), daily",
+        "ppp_year": "2024",
+        "method": "(PPP 2024 / spot 2026-12-30 - 1) x 100, both in units of CHF per USD; positive = CHF rich vs USD",
+        "ppp_cross": 0.949,
+        "spot_cross": 0.869114
+      },
+      "ppp_z_vs_usd": {
+        "value": -0.0182,
+        "label": "d",
+        "as_of": "2026-12-30",
+        "source": "OECD PPP dataset DSD_PPP@DF_PPP (sdmx.oecd.org), GDP (A0), national currency per USD (XDC_USD, base USA), annual; v1.0 for 2020-2021, v1.1 for 2022-2024; ECB euro reference rates EXR D.<CCY>.EUR.SP00.A (data-api.ecb.europa.eu), daily",
+        "caveat": "PPP z rests on n=5 annual observations (2020-2024, 4 degrees of freedom): indicative only. The current point uses 2024 PPP against the 30 Dec 2026 spot, while the history uses same-year PPP against the annual-average spot, so the timing of the current point and the history differs.",
+        "window": "2020 to 2024 annual (5 obs)",
+        "method": "(current misalignment - mean of annual misalignments) / sample std; annual misalignment = same-year PPP vs annual average ECB spot",
+        "history": {
+          "2020": 17.22,
+          "2021": 15.93,
+          "2022": -0.01,
+          "2023": 5.68,
+          "2024": 7.8
+        },
+        "hist_mean": 9.32,
+        "hist_sd": 7.23
+      },
+      "ppp_misalignment_pct_vs_chf": {
+        "value": 0.0,
+        "label": "d",
+        "as_of": "2026-12-30",
+        "source": "OECD PPP dataset DSD_PPP@DF_PPP (sdmx.oecd.org), GDP (A0), national currency per USD (XDC_USD, base USA), annual; v1.0 for 2020-2021, v1.1 for 2022-2024; ECB euro reference rates EXR D.<CCY>.EUR.SP00.A (data-api.ecb.europa.eu), daily",
+        "note": "identity: CHF against itself"
+      },
+      "ppp_z_vs_chf": {
+        "value": null,
+        "label": "U",
+        "as_of": null,
+        "source": "OECD PPP dataset DSD_PPP@DF_PPP (sdmx.oecd.org), GDP (A0), national currency per USD (XDC_USD, base USA), annual; v1.0 for 2020-2021, v1.1 for 2022-2024",
+        "display": "n/a",
+        "reason": "identity series: CHF vs CHF misalignment is 0 in every year, std = 0, z undefined",
+        "caveat": "PPP z rests on n=5 annual observations (2020-2024, 4 degrees of freedom): indicative only. The current point uses 2024 PPP against the 30 Dec 2026 spot, while the history uses same-year PPP against the annual-average spot, so the timing of the current point and the history differs."
+      },
+      "composite_vs_chf": {
+        "value": 0.0,
+        "label": "d",
+        "as_of": "REER 2026-11; spot 2026-12-30",
+        "source": "derived: equal-weight average of available z components",
+        "components_used": [
+          "reer_rel_z"
+        ],
+        "components_missing": [
+          "ppp_z"
+        ],
+        "reer_as_of": "2026-11",
+        "spot_as_of": "2026-12-30",
+        "ppp_year": "2024",
+        "rounding": "mean of full-precision components, rounded to 4 dp"
+      },
+      "composite_vs_usd": {
+        "value": -0.3344,
+        "label": "d",
+        "as_of": "REER 2026-11; spot 2026-12-30",
+        "source": "derived: equal-weight average of available z components",
+        "components_used": [
+          "reer_rel_z",
+          "ppp_z"
+        ],
+        "components_missing": [],
+        "reer_as_of": "2026-11",
+        "spot_as_of": "2026-12-30",
+        "ppp_year": "2024",
+        "rounding": "mean of full-precision components, rounded to 4 dp"
+      }
+    },
+    {
+      "currency": "AUD",
+      "reer_latest": {
+        "value": 112.85,
+        "label": "V",
+        "as_of": "2026-11",
+        "source": "BIS effective exchange rates, WS_EER bulk flat CSV (data.bis.org/static/bulk/WS_EER_csv_flat.zip), monthly real broad (M.R.B), CPI-based, index 2020=100",
+        "fetched_at": "2026-12-31T07:34:13+01:00",
+        "bis_area": "AU"
+      },
+      "reer_z": {
+        "value": 0.735,
+        "label": "d",
+        "as_of": "2026-11",
+        "source": "BIS effective exchange rates, WS_EER bulk flat CSV (data.bis.org/static/bulk/WS_EER_csv_flat.zip), monthly real broad (M.R.B), CPI-based, index 2020=100",
+        "window": "1995-01 to 2026-11",
+        "n_obs": 383,
+        "method": "(ln REER latest - mean ln REER) / sample std ln REER"
+      },
+      "reer_rel_z_vs_chf": {
+        "value": -0.1339,
+        "label": "d",
+        "as_of": "2026-11",
+        "source": "BIS effective exchange rates, WS_EER bulk flat CSV (data.bis.org/static/bulk/WS_EER_csv_flat.zip), monthly real broad (M.R.B), CPI-based, index 2020=100",
+        "method": "REER z(AUD) - REER z(CHF); difference of multilateral REER z-scores, not a bilateral REER"
+      },
+      "reer_rel_z_vs_usd": {
+        "value": -0.7846,
+        "label": "d",
+        "as_of": "2026-11",
+        "source": "BIS effective exchange rates, WS_EER bulk flat CSV (data.bis.org/static/bulk/WS_EER_csv_flat.zip), monthly real broad (M.R.B), CPI-based, index 2020=100",
+        "method": "REER z(AUD) - REER z(USD); difference of multilateral REER z-scores, not a bilateral REER"
+      },
+      "spot_per_usd": {
+        "value": 1.544777,
+        "label": "d",
+        "as_of": "2026-12-30",
+        "source": "ECB euro reference rates EXR D.<CCY>.EUR.SP00.A (data-api.ecb.europa.eu), daily",
+        "fetched_at": "2026-12-31T07:34:44+01:00",
+        "note": "cross via EUR: (CCY per EUR) / (USD per EUR)"
+      },
+      "ppp_gdp_per_usd": {
+        "value": 1.37,
+        "label": "V",
+        "as_of": "2024",
+        "source": "OECD PPP dataset DSD_PPP@DF_PPP (sdmx.oecd.org), GDP (A0), national currency per USD (XDC_USD, base USA), annual; v1.0 for 2020-2021, v1.1 for 2022-2024",
+        "fetched_at": "2026-12-31T07:34:56+01:00"
+      },
+      "ppp_misalignment_pct_vs_usd": {
+        "value": -11.31,
+        "label": "d",
+        "as_of": "2026-12-30",
+        "source": "OECD PPP dataset DSD_PPP@DF_PPP (sdmx.oecd.org), GDP (A0), national currency per USD (XDC_USD, base USA), annual; v1.0 for 2020-2021, v1.1 for 2022-2024; ECB euro reference rates EXR D.<CCY>.EUR.SP00.A (data-api.ecb.europa.eu), daily",
+        "ppp_year": "2024",
+        "method": "(PPP 2024 / spot 2026-12-30 - 1) x 100, both in units of AUD per USD; positive = AUD rich vs USD",
+        "ppp_cross": 1.37,
+        "spot_cross": 1.544777
+      },
+      "ppp_z_vs_usd": {
+        "value": -1.0321,
+        "label": "d",
+        "as_of": "2026-12-30",
+        "source": "OECD PPP dataset DSD_PPP@DF_PPP (sdmx.oecd.org), GDP (A0), national currency per USD (XDC_USD, base USA), annual; v1.0 for 2020-2021, v1.1 for 2022-2024; ECB euro reference rates EXR D.<CCY>.EUR.SP00.A (data-api.ecb.europa.eu), daily",
+        "caveat": "PPP z rests on n=5 annual observations (2020-2024, 4 degrees of freedom): indicative only. The current point uses 2024 PPP against the 30 Dec 2026 spot, while the history uses same-year PPP against the annual-average spot, so the timing of the current point and the history differs.",
+        "window": "2020 to 2024 annual (5 obs)",
+        "method": "(current misalignment - mean of annual misalignments) / sample std; annual misalignment = same-year PPP vs annual average ECB spot",
+        "history": {
+          "2020": -1.51,
+          "2021": 5.07,
+          "2022": -5.74,
+          "2023": -11.06,
+          "2024": -9.59
+        },
+        "hist_mean": -4.57,
+        "hist_sd": 6.54
+      },
+      "ppp_misalignment_pct_vs_chf": {
+        "value": -18.78,
+        "label": "d",
+        "as_of": "2026-12-30",
+        "source": "OECD PPP dataset DSD_PPP@DF_PPP (sdmx.oecd.org), GDP (A0), national currency per USD (XDC_USD, base USA), annual; v1.0 for 2020-2021, v1.1 for 2022-2024; ECB euro reference rates EXR D.<CCY>.EUR.SP00.A (data-api.ecb.europa.eu), daily",
+        "ppp_year": "2024",
+        "method": "(PPP 2024 / spot 2026-12-30 - 1) x 100, both in units of AUD per CHF; positive = AUD rich vs CHF",
+        "ppp_cross": 1.443625,
+        "spot_cross": 1.777416
+      },
+      "ppp_z_vs_chf": {
+        "value": -1.2863,
+        "label": "d",
+        "as_of": "2026-12-30",
+        "source": "OECD PPP dataset DSD_PPP@DF_PPP (sdmx.oecd.org), GDP (A0), national currency per USD (XDC_USD, base USA), annual; v1.0 for 2020-2021, v1.1 for 2022-2024; ECB euro reference rates EXR D.<CCY>.EUR.SP00.A (data-api.ecb.europa.eu), daily",
+        "caveat": "PPP z rests on n=5 annual observations (2020-2024, 4 degrees of freedom): indicative only. The current point uses 2024 PPP against the 30 Dec 2026 spot, while the history uses same-year PPP against the annual-average spot, so the timing of the current point and the history differs.",
+        "window": "2020 to 2024 annual (5 obs)",
+        "method": "(current misalignment - mean of annual misalignments) / sample std; annual misalignment = same-year PPP vs annual average ECB spot",
+        "history": {
+          "2020": -15.98,
+          "2021": -9.37,
+          "2022": -5.73,
+          "2023": -15.84,
+          "2024": -16.13
+        },
+        "hist_mean": -12.61,
+        "hist_sd": 4.8
+      },
+      "composite_vs_chf": {
+        "value": -0.7101,
+        "label": "d",
+        "as_of": "REER 2026-11; spot 2026-12-30",
+        "source": "derived: equal-weight average of available z components",
+        "components_used": [
+          "reer_rel_z",
+          "ppp_z"
+        ],
+        "components_missing": [],
+        "reer_as_of": "2026-11",
+        "spot_as_of": "2026-12-30",
+        "ppp_year": "2024",
+        "rounding": "mean of full-precision components, rounded to 4 dp"
+      },
+      "composite_vs_usd": {
+        "value": -0.9084,
+        "label": "d",
+        "as_of": "REER 2026-11; spot 2026-12-30",
+        "source": "derived: equal-weight average of available z components",
+        "components_used": [
+          "reer_rel_z",
+          "ppp_z"
+        ],
+        "components_missing": [],
+        "reer_as_of": "2026-11",
+        "spot_as_of": "2026-12-30",
+        "ppp_year": "2024",
+        "rounding": "mean of full-precision components, rounded to 4 dp"
+      }
+    },
+    {
+      "currency": "NZD",
+      "reer_latest": {
+        "value": 97.1,
+        "label": "V",
+        "as_of": "2026-11",
+        "source": "BIS effective exchange rates, WS_EER bulk flat CSV (data.bis.org/static/bulk/WS_EER_csv_flat.zip), monthly real broad (M.R.B), CPI-based, index 2020=100",
+        "fetched_at": "2026-12-31T07:34:13+01:00",
+        "bis_area": "NZ"
+      },
+      "reer_z": {
+        "value": -0.2166,
+        "label": "d",
+        "as_of": "2026-11",
+        "source": "BIS effective exchange rates, WS_EER bulk flat CSV (data.bis.org/static/bulk/WS_EER_csv_flat.zip), monthly real broad (M.R.B), CPI-based, index 2020=100",
+        "window": "1995-01 to 2026-11",
+        "n_obs": 383,
+        "method": "(ln REER latest - mean ln REER) / sample std ln REER"
+      },
+      "reer_rel_z_vs_chf": {
+        "value": -1.0856,
+        "label": "d",
+        "as_of": "2026-11",
+        "source": "BIS effective exchange rates, WS_EER bulk flat CSV (data.bis.org/static/bulk/WS_EER_csv_flat.zip), monthly real broad (M.R.B), CPI-based, index 2020=100",
+        "method": "REER z(NZD) - REER z(CHF); difference of multilateral REER z-scores, not a bilateral REER"
+      },
+      "reer_rel_z_vs_usd": {
+        "value": -1.7362,
+        "label": "d",
+        "as_of": "2026-11",
+        "source": "BIS effective exchange rates, WS_EER bulk flat CSV (data.bis.org/static/bulk/WS_EER_csv_flat.zip), monthly real broad (M.R.B), CPI-based, index 2020=100",
+        "method": "REER z(NZD) - REER z(USD); difference of multilateral REER z-scores, not a bilateral REER"
+      },
+      "spot_per_usd": {
+        "value": 1.869303,
+        "label": "d",
+        "as_of": "2026-12-30",
+        "source": "ECB euro reference rates EXR D.<CCY>.EUR.SP00.A (data-api.ecb.europa.eu), daily",
+        "fetched_at": "2026-12-31T07:34:44+01:00",
+        "note": "cross via EUR: (CCY per EUR) / (USD per EUR)"
+      },
+      "ppp_gdp_per_usd": {
+        "value": 1.46,
+        "label": "V",
+        "as_of": "2024",
+        "source": "OECD PPP dataset DSD_PPP@DF_PPP (sdmx.oecd.org), GDP (A0), national currency per USD (XDC_USD, base USA), annual; v1.0 for 2020-2021, v1.1 for 2022-2024",
+        "fetched_at": "2026-12-31T07:34:56+01:00"
+      },
+      "ppp_misalignment_pct_vs_usd": {
+        "value": -21.9,
+        "label": "d",
+        "as_of": "2026-12-30",
+        "source": "OECD PPP dataset DSD_PPP@DF_PPP (sdmx.oecd.org), GDP (A0), national currency per USD (XDC_USD, base USA), annual; v1.0 for 2020-2021, v1.1 for 2022-2024; ECB euro reference rates EXR D.<CCY>.EUR.SP00.A (data-api.ecb.europa.eu), daily",
+        "ppp_year": "2024",
+        "method": "(PPP 2024 / spot 2026-12-30 - 1) x 100, both in units of NZD per USD; positive = NZD rich vs USD",
+        "ppp_cross": 1.46,
+        "spot_cross": 1.869303
+      },
+      "ppp_z_vs_usd": {
+        "value": -2.4477,
+        "label": "d",
+        "as_of": "2026-12-30",
+        "source": "OECD PPP dataset DSD_PPP@DF_PPP (sdmx.oecd.org), GDP (A0), national currency per USD (XDC_USD, base USA), annual; v1.0 for 2020-2021, v1.1 for 2022-2024; ECB euro reference rates EXR D.<CCY>.EUR.SP00.A (data-api.ecb.europa.eu), daily",
+        "caveat": "PPP z rests on n=5 annual observations (2020-2024, 4 degrees of freedom): indicative only. The current point uses 2024 PPP against the 30 Dec 2026 spot, while the history uses same-year PPP against the annual-average spot, so the timing of the current point and the history differs.",
+        "window": "2020 to 2024 annual (5 obs)",
+        "method": "(current misalignment - mean of annual misalignments) / sample std; annual misalignment = same-year PPP vs annual average ECB spot",
+        "history": {
+          "2020": -7.8,
+          "2021": 3.21,
+          "2022": -9.42,
+          "2023": -10.43,
+          "2024": -11.65
+        },
+        "hist_mean": -7.22,
+        "hist_sd": 6.0
+      },
+      "ppp_misalignment_pct_vs_chf": {
+        "value": -28.47,
+        "label": "d",
+        "as_of": "2026-12-30",
+        "source": "OECD PPP dataset DSD_PPP@DF_PPP (sdmx.oecd.org), GDP (A0), national currency per USD (XDC_USD, base USA), annual; v1.0 for 2020-2021, v1.1 for 2022-2024; ECB euro reference rates EXR D.<CCY>.EUR.SP00.A (data-api.ecb.europa.eu), daily",
+        "ppp_year": "2024",
+        "method": "(PPP 2024 / spot 2026-12-30 - 1) x 100, both in units of NZD per CHF; positive = NZD rich vs CHF",
+        "ppp_cross": 1.538462,
+        "spot_cross": 2.150814
+      },
+      "ppp_z_vs_chf": {
+        "value": -2.7346,
+        "label": "d",
+        "as_of": "2026-12-30",
+        "source": "OECD PPP dataset DSD_PPP@DF_PPP (sdmx.oecd.org), GDP (A0), national currency per USD (XDC_USD, base USA), annual; v1.0 for 2020-2021, v1.1 for 2022-2024; ECB euro reference rates EXR D.<CCY>.EUR.SP00.A (data-api.ecb.europa.eu), daily",
+        "caveat": "PPP z rests on n=5 annual observations (2020-2024, 4 degrees of freedom): indicative only. The current point uses 2024 PPP against the 30 Dec 2026 spot, while the history uses same-year PPP against the annual-average spot, so the timing of the current point and the history differs.",
+        "window": "2020 to 2024 annual (5 obs)",
+        "method": "(current misalignment - mean of annual misalignments) / sample std; annual misalignment = same-year PPP vs annual average ECB spot",
+        "history": {
+          "2020": -21.34,
+          "2021": -10.97,
+          "2022": -9.4,
+          "2023": -15.24,
+          "2024": -18.04
+        },
+        "hist_mean": -15.0,
+        "hist_sd": 4.93
+      },
+      "composite_vs_chf": {
+        "value": -1.9101,
+        "label": "d",
+        "as_of": "REER 2026-11; spot 2026-12-30",
+        "source": "derived: equal-weight average of available z components",
+        "components_used": [
+          "reer_rel_z",
+          "ppp_z"
+        ],
+        "components_missing": [],
+        "reer_as_of": "2026-11",
+        "spot_as_of": "2026-12-30",
+        "ppp_year": "2024",
+        "rounding": "mean of full-precision components, rounded to 4 dp"
+      },
+      "composite_vs_usd": {
+        "value": -2.092,
+        "label": "d",
+        "as_of": "REER 2026-11; spot 2026-12-30",
+        "source": "derived: equal-weight average of available z components",
+        "components_used": [
+          "reer_rel_z",
+          "ppp_z"
+        ],
+        "components_missing": [],
+        "reer_as_of": "2026-11",
+        "spot_as_of": "2026-12-30",
+        "ppp_year": "2024",
+        "rounding": "mean of full-precision components, rounded to 4 dp"
+      }
+    },
+    {
+      "currency": "CAD",
+      "reer_latest": {
+        "value": 94.63,
+        "label": "V",
+        "as_of": "2026-11",
+        "source": "BIS effective exchange rates, WS_EER bulk flat CSV (data.bis.org/static/bulk/WS_EER_csv_flat.zip), monthly real broad (M.R.B), CPI-based, index 2020=100",
+        "fetched_at": "2026-12-31T07:34:13+01:00",
+        "bis_area": "CA"
+      },
+      "reer_z": {
+        "value": -1.0949,
+        "label": "d",
+        "as_of": "2026-11",
+        "source": "BIS effective exchange rates, WS_EER bulk flat CSV (data.bis.org/static/bulk/WS_EER_csv_flat.zip), monthly real broad (M.R.B), CPI-based, index 2020=100",
+        "window": "1995-01 to 2026-11",
+        "n_obs": 383,
+        "method": "(ln REER latest - mean ln REER) / sample std ln REER"
+      },
+      "reer_rel_z_vs_chf": {
+        "value": -1.9638,
+        "label": "d",
+        "as_of": "2026-11",
+        "source": "BIS effective exchange rates, WS_EER bulk flat CSV (data.bis.org/static/bulk/WS_EER_csv_flat.zip), monthly real broad (M.R.B), CPI-based, index 2020=100",
+        "method": "REER z(CAD) - REER z(CHF); difference of multilateral REER z-scores, not a bilateral REER"
+      },
+      "reer_rel_z_vs_usd": {
+        "value": -2.6144,
+        "label": "d",
+        "as_of": "2026-11",
+        "source": "BIS effective exchange rates, WS_EER bulk flat CSV (data.bis.org/static/bulk/WS_EER_csv_flat.zip), monthly real broad (M.R.B), CPI-based, index 2020=100",
+        "method": "REER z(CAD) - REER z(USD); difference of multilateral REER z-scores, not a bilateral REER"
+      },
+      "spot_per_usd": {
+        "value": 1.444088,
+        "label": "d",
+        "as_of": "2026-12-30",
+        "source": "ECB euro reference rates EXR D.<CCY>.EUR.SP00.A (data-api.ecb.europa.eu), daily",
+        "fetched_at": "2026-12-31T07:34:44+01:00",
+        "note": "cross via EUR: (CCY per EUR) / (USD per EUR)"
+      },
+      "ppp_gdp_per_usd": {
+        "value": 1.15,
+        "label": "V",
+        "as_of": "2024",
+        "source": "OECD PPP dataset DSD_PPP@DF_PPP (sdmx.oecd.org), GDP (A0), national currency per USD (XDC_USD, base USA), annual; v1.0 for 2020-2021, v1.1 for 2022-2024",
+        "fetched_at": "2026-12-31T07:34:56+01:00"
+      },
+      "ppp_misalignment_pct_vs_usd": {
+        "value": -20.36,
+        "label": "d",
+        "as_of": "2026-12-30",
+        "source": "OECD PPP dataset DSD_PPP@DF_PPP (sdmx.oecd.org), GDP (A0), national currency per USD (XDC_USD, base USA), annual; v1.0 for 2020-2021, v1.1 for 2022-2024; ECB euro reference rates EXR D.<CCY>.EUR.SP00.A (data-api.ecb.europa.eu), daily",
+        "ppp_year": "2024",
+        "method": "(PPP 2024 / spot 2026-12-30 - 1) x 100, both in units of CAD per USD; positive = CAD rich vs USD",
+        "ppp_cross": 1.15,
+        "spot_cross": 1.444088
+      },
+      "ppp_z_vs_usd": {
+        "value": -2.2649,
+        "label": "d",
+        "as_of": "2026-12-30",
+        "source": "OECD PPP dataset DSD_PPP@DF_PPP (sdmx.oecd.org), GDP (A0), national currency per USD (XDC_USD, base USA), annual; v1.0 for 2020-2021, v1.1 for 2022-2024; ECB euro reference rates EXR D.<CCY>.EUR.SP00.A (data-api.ecb.europa.eu), daily",
+        "caveat": "PPP z rests on n=5 annual observations (2020-2024, 4 degrees of freedom): indicative only. The current point uses 2024 PPP against the 30 Dec 2026 spot, while the history uses same-year PPP against the annual-average spot, so the timing of the current point and the history differs.",
+        "window": "2020 to 2024 annual (5 obs)",
+        "method": "(current misalignment - mean of annual misalignments) / sample std; annual misalignment = same-year PPP vs annual average ECB spot",
+        "history": {
+          "2020": -10.49,
+          "2021": -7.48,
+          "2022": -11.66,
+          "2023": -15.55,
+          "2024": -16.03
+        },
+        "hist_mean": -12.24,
+        "hist_sd": 3.59
+      },
+      "ppp_misalignment_pct_vs_chf": {
+        "value": -27.07,
+        "label": "d",
+        "as_of": "2026-12-30",
+        "source": "OECD PPP dataset DSD_PPP@DF_PPP (sdmx.oecd.org), GDP (A0), national currency per USD (XDC_USD, base USA), annual; v1.0 for 2020-2021, v1.1 for 2022-2024; ECB euro reference rates EXR D.<CCY>.EUR.SP00.A (data-api.ecb.europa.eu), daily",
+        "ppp_year": "2024",
+        "method": "(PPP 2024 / spot 2026-12-30 - 1) x 100, both in units of CAD per CHF; positive = CAD rich vs CHF",
+        "ppp_cross": 1.211802,
+        "spot_cross": 1.661564
+      },
+      "ppp_z_vs_chf": {
+        "value": -1.6209,
+        "label": "d",
+        "as_of": "2026-12-30",
+        "source": "OECD PPP dataset DSD_PPP@DF_PPP (sdmx.oecd.org), GDP (A0), national currency per USD (XDC_USD, base USA), annual; v1.0 for 2020-2021, v1.1 for 2022-2024; ECB euro reference rates EXR D.<CCY>.EUR.SP00.A (data-api.ecb.europa.eu), daily",
+        "caveat": "PPP z rests on n=5 annual observations (2020-2024, 4 degrees of freedom): indicative only. The current point uses 2024 PPP against the 30 Dec 2026 spot, while the history uses same-year PPP against the annual-average spot, so the timing of the current point and the history differs.",
+        "window": "2020 to 2024 annual (5 obs)",
+        "method": "(current misalignment - mean of annual misalignments) / sample std; annual misalignment = same-year PPP vs annual average ECB spot",
+        "history": {
+          "2020": -23.64,
+          "2021": -20.19,
+          "2022": -11.65,
+          "2023": -20.09,
+          "2024": -22.11
+        },
+        "hist_mean": -19.54,
+        "hist_sd": 4.65
+      },
+      "composite_vs_chf": {
+        "value": -1.7924,
+        "label": "d",
+        "as_of": "REER 2026-11; spot 2026-12-30",
+        "source": "derived: equal-weight average of available z components",
+        "components_used": [
+          "reer_rel_z",
+          "ppp_z"
+        ],
+        "components_missing": [],
+        "reer_as_of": "2026-11",
+        "spot_as_of": "2026-12-30",
+        "ppp_year": "2024",
+        "rounding": "mean of full-precision components, rounded to 4 dp"
+      },
+      "composite_vs_usd": {
+        "value": -2.4397,
+        "label": "d",
+        "as_of": "REER 2026-11; spot 2026-12-30",
+        "source": "derived: equal-weight average of available z components",
+        "components_used": [
+          "reer_rel_z",
+          "ppp_z"
+        ],
+        "components_missing": [],
+        "reer_as_of": "2026-11",
+        "spot_as_of": "2026-12-30",
+        "ppp_year": "2024",
+        "rounding": "mean of full-precision components, rounded to 4 dp"
+      }
+    },
+    {
+      "currency": "NOK",
+      "reer_latest": {
+        "value": 103.71,
+        "label": "V",
+        "as_of": "2026-11",
+        "source": "BIS effective exchange rates, WS_EER bulk flat CSV (data.bis.org/static/bulk/WS_EER_csv_flat.zip), monthly real broad (M.R.B), CPI-based, index 2020=100",
+        "fetched_at": "2026-12-31T07:34:13+01:00",
+        "bis_area": "NO"
+      },
+      "reer_z": {
+        "value": -1.036,
+        "label": "d",
+        "as_of": "2026-11",
+        "source": "BIS effective exchange rates, WS_EER bulk flat CSV (data.bis.org/static/bulk/WS_EER_csv_flat.zip), monthly real broad (M.R.B), CPI-based, index 2020=100",
+        "window": "1995-01 to 2026-11",
+        "n_obs": 383,
+        "method": "(ln REER latest - mean ln REER) / sample std ln REER"
+      },
+      "reer_rel_z_vs_chf": {
+        "value": -1.9049,
+        "label": "d",
+        "as_of": "2026-11",
+        "source": "BIS effective exchange rates, WS_EER bulk flat CSV (data.bis.org/static/bulk/WS_EER_csv_flat.zip), monthly real broad (M.R.B), CPI-based, index 2020=100",
+        "method": "REER z(NOK) - REER z(CHF); difference of multilateral REER z-scores, not a bilateral REER"
+      },
+      "reer_rel_z_vs_usd": {
+        "value": -2.5556,
+        "label": "d",
+        "as_of": "2026-11",
+        "source": "BIS effective exchange rates, WS_EER bulk flat CSV (data.bis.org/static/bulk/WS_EER_csv_flat.zip), monthly real broad (M.R.B), CPI-based, index 2020=100",
+        "method": "REER z(NOK) - REER z(USD); difference of multilateral REER z-scores, not a bilateral REER"
+      },
+      "spot_per_usd": {
+        "value": 10.024063,
+        "label": "d",
+        "as_of": "2026-12-30",
+        "source": "ECB euro reference rates EXR D.<CCY>.EUR.SP00.A (data-api.ecb.europa.eu), daily",
+        "fetched_at": "2026-12-31T07:34:44+01:00",
+        "note": "cross via EUR: (CCY per EUR) / (USD per EUR)"
+      },
+      "ppp_gdp_per_usd": {
+        "value": 9.14,
+        "label": "V",
+        "as_of": "2024",
+        "source": "OECD PPP dataset DSD_PPP@DF_PPP (sdmx.oecd.org), GDP (A0), national currency per USD (XDC_USD, base USA), annual; v1.0 for 2020-2021, v1.1 for 2022-2024",
+        "fetched_at": "2026-12-31T07:34:56+01:00"
+      },
+      "ppp_misalignment_pct_vs_usd": {
+        "value": -8.82,
+        "label": "d",
+        "as_of": "2026-12-30",
+        "source": "OECD PPP dataset DSD_PPP@DF_PPP (sdmx.oecd.org), GDP (A0), national currency per USD (XDC_USD, base USA), annual; v1.0 for 2020-2021, v1.1 for 2022-2024; ECB euro reference rates EXR D.<CCY>.EUR.SP00.A (data-api.ecb.europa.eu), daily",
+        "ppp_year": "2024",
+        "method": "(PPP 2024 / spot 2026-12-30 - 1) x 100, both in units of NOK per USD; positive = NOK rich vs USD",
+        "ppp_cross": 9.14,
+        "spot_cross": 10.024063
+      },
+      "ppp_z_vs_usd": {
+        "value": -0.1426,
+        "label": "d",
+        "as_of": "2026-12-30",
+        "source": "OECD PPP dataset DSD_PPP@DF_PPP (sdmx.oecd.org), GDP (A0), national currency per USD (XDC_USD, base USA), annual; v1.0 for 2020-2021, v1.1 for 2022-2024; ECB euro reference rates EXR D.<CCY>.EUR.SP00.A (data-api.ecb.europa.eu), daily",
+        "caveat": "PPP z rests on n=5 annual observations (2020-2024, 4 degrees of freedom): indicative only. The current point uses 2024 PPP against the 30 Dec 2026 spot, while the history uses same-year PPP against the annual-average spot, so the timing of the current point and the history differs.",
+        "window": "2020 to 2024 annual (5 obs)",
+        "method": "(current misalignment - mean of annual misalignments) / sample std; annual misalignment = same-year PPP vs annual average ECB spot",
+        "history": {
+          "2020": 1.98,
+          "2021": 4.46,
+          "2022": -13.0,
+          "2023": -15.6,
+          "2024": -14.95
+        },
+        "hist_mean": -7.42,
+        "hist_sd": 9.8
+      },
+      "ppp_misalignment_pct_vs_chf": {
+        "value": -16.49,
+        "label": "d",
+        "as_of": "2026-12-30",
+        "source": "OECD PPP dataset DSD_PPP@DF_PPP (sdmx.oecd.org), GDP (A0), national currency per USD (XDC_USD, base USA), annual; v1.0 for 2020-2021, v1.1 for 2022-2024; ECB euro reference rates EXR D.<CCY>.EUR.SP00.A (data-api.ecb.europa.eu), daily",
+        "ppp_year": "2024",
+        "method": "(PPP 2024 / spot 2026-12-30 - 1) x 100, both in units of NOK per CHF; positive = NOK rich vs CHF",
+        "ppp_cross": 9.631191,
+        "spot_cross": 11.533659
+      },
+      "ppp_z_vs_chf": {
+        "value": -0.2176,
+        "label": "d",
+        "as_of": "2026-12-30",
+        "source": "OECD PPP dataset DSD_PPP@DF_PPP (sdmx.oecd.org), GDP (A0), national currency per USD (XDC_USD, base USA), annual; v1.0 for 2020-2021, v1.1 for 2022-2024; ECB euro reference rates EXR D.<CCY>.EUR.SP00.A (data-api.ecb.europa.eu), daily",
+        "caveat": "PPP z rests on n=5 annual observations (2020-2024, 4 degrees of freedom): indicative only. The current point uses 2024 PPP against the 30 Dec 2026 spot, while the history uses same-year PPP against the annual-average spot, so the timing of the current point and the history differs.",
+        "window": "2020 to 2024 annual (5 obs)",
+        "method": "(current misalignment - mean of annual misalignments) / sample std; annual misalignment = same-year PPP vs annual average ECB spot",
+        "history": {
+          "2020": -13.0,
+          "2021": -9.9,
+          "2022": -12.98,
+          "2023": -20.13,
+          "2024": -21.1
+        },
+        "hist_mean": -15.42,
+        "hist_sd": 4.92
+      },
+      "composite_vs_chf": {
+        "value": -1.0612,
+        "label": "d",
+        "as_of": "REER 2026-11; spot 2026-12-30",
+        "source": "derived: equal-weight average of available z components",
+        "components_used": [
+          "reer_rel_z",
+          "ppp_z"
+        ],
+        "components_missing": [],
+        "reer_as_of": "2026-11",
+        "spot_as_of": "2026-12-30",
+        "ppp_year": "2024",
+        "rounding": "mean of full-precision components, rounded to 4 dp"
+      },
+      "composite_vs_usd": {
+        "value": -1.3491,
+        "label": "d",
+        "as_of": "REER 2026-11; spot 2026-12-30",
+        "source": "derived: equal-weight average of available z components",
+        "components_used": [
+          "reer_rel_z",
+          "ppp_z"
+        ],
+        "components_missing": [],
+        "reer_as_of": "2026-11",
+        "spot_as_of": "2026-12-30",
+        "ppp_year": "2024",
+        "rounding": "mean of full-precision components, rounded to 4 dp"
+      }
+    },
+    {
+      "currency": "SEK",
+      "reer_latest": {
+        "value": 93.81,
+        "label": "V",
+        "as_of": "2026-11",
+        "source": "BIS effective exchange rates, WS_EER bulk flat CSV (data.bis.org/static/bulk/WS_EER_csv_flat.zip), monthly real broad (M.R.B), CPI-based, index 2020=100",
+        "fetched_at": "2026-12-31T07:34:13+01:00",
+        "bis_area": "SE"
+      },
+      "reer_z": {
+        "value": -1.6265,
+        "label": "d",
+        "as_of": "2026-11",
+        "source": "BIS effective exchange rates, WS_EER bulk flat CSV (data.bis.org/static/bulk/WS_EER_csv_flat.zip), monthly real broad (M.R.B), CPI-based, index 2020=100",
+        "window": "1995-01 to 2026-11",
+        "n_obs": 383,
+        "method": "(ln REER latest - mean ln REER) / sample std ln REER"
+      },
+      "reer_rel_z_vs_chf": {
+        "value": -2.4954,
+        "label": "d",
+        "as_of": "2026-11",
+        "source": "BIS effective exchange rates, WS_EER bulk flat CSV (data.bis.org/static/bulk/WS_EER_csv_flat.zip), monthly real broad (M.R.B), CPI-based, index 2020=100",
+        "method": "REER z(SEK) - REER z(CHF); difference of multilateral REER z-scores, not a bilateral REER"
+      },
+      "reer_rel_z_vs_usd": {
+        "value": -3.1461,
+        "label": "d",
+        "as_of": "2026-11",
+        "source": "BIS effective exchange rates, WS_EER bulk flat CSV (data.bis.org/static/bulk/WS_EER_csv_flat.zip), monthly real broad (M.R.B), CPI-based, index 2020=100",
+        "method": "REER z(SEK) - REER z(USD); difference of multilateral REER z-scores, not a bilateral REER"
+      },
+      "spot_per_usd": {
+        "value": 10.599698,
+        "label": "d",
+        "as_of": "2026-12-30",
+        "source": "ECB euro reference rates EXR D.<CCY>.EUR.SP00.A (data-api.ecb.europa.eu), daily",
+        "fetched_at": "2026-12-31T07:34:44+01:00",
+        "note": "cross via EUR: (CCY per EUR) / (USD per EUR)"
+      },
+      "ppp_gdp_per_usd": {
+        "value": 8.49,
+        "label": "V",
+        "as_of": "2024",
+        "source": "OECD PPP dataset DSD_PPP@DF_PPP (sdmx.oecd.org), GDP (A0), national currency per USD (XDC_USD, base USA), annual; v1.0 for 2020-2021, v1.1 for 2022-2024",
+        "fetched_at": "2026-12-31T07:34:56+01:00"
+      },
+      "ppp_misalignment_pct_vs_usd": {
+        "value": -19.9,
+        "label": "d",
+        "as_of": "2026-12-30",
+        "source": "OECD PPP dataset DSD_PPP@DF_PPP (sdmx.oecd.org), GDP (A0), national currency per USD (XDC_USD, base USA), annual; v1.0 for 2020-2021, v1.1 for 2022-2024; ECB euro reference rates EXR D.<CCY>.EUR.SP00.A (data-api.ecb.europa.eu), daily",
+        "ppp_year": "2024",
+        "method": "(PPP 2024 / spot 2026-12-30 - 1) x 100, both in units of SEK per USD; positive = SEK rich vs USD",
+        "ppp_cross": 8.49,
+        "spot_cross": 10.599698
+      },
+      "ppp_z_vs_usd": {
+        "value": -0.8167,
+        "label": "d",
+        "as_of": "2026-12-30",
+        "source": "OECD PPP dataset DSD_PPP@DF_PPP (sdmx.oecd.org), GDP (A0), national currency per USD (XDC_USD, base USA), annual; v1.0 for 2020-2021, v1.1 for 2022-2024; ECB euro reference rates EXR D.<CCY>.EUR.SP00.A (data-api.ecb.europa.eu), daily",
+        "caveat": "PPP z rests on n=5 annual observations (2020-2024, 4 degrees of freedom): indicative only. The current point uses 2024 PPP against the 30 Dec 2026 spot, while the history uses same-year PPP against the annual-average spot, so the timing of the current point and the history differs.",
+        "window": "2020 to 2024 annual (5 obs)",
+        "method": "(current misalignment - mean of annual misalignments) / sample std; annual misalignment = same-year PPP vs annual average ECB spot",
+        "history": {
+          "2020": -8.26,
+          "2021": -2.61,
+          "2022": -17.61,
+          "2023": -19.76,
+          "2024": -19.65
+        },
+        "hist_mean": -13.58,
+        "hist_sd": 7.74
+      },
+      "ppp_misalignment_pct_vs_chf": {
+        "value": -26.65,
+        "label": "d",
+        "as_of": "2026-12-30",
+        "source": "OECD PPP dataset DSD_PPP@DF_PPP (sdmx.oecd.org), GDP (A0), national currency per USD (XDC_USD, base USA), annual; v1.0 for 2020-2021, v1.1 for 2022-2024; ECB euro reference rates EXR D.<CCY>.EUR.SP00.A (data-api.ecb.europa.eu), daily",
+        "ppp_year": "2024",
+        "method": "(PPP 2024 / spot 2026-12-30 - 1) x 100, both in units of SEK per CHF; positive = SEK rich vs CHF",
+        "ppp_cross": 8.946259,
+        "spot_cross": 12.195983
+      },
+      "ppp_z_vs_chf": {
+        "value": -1.3914,
+        "label": "d",
+        "as_of": "2026-12-30",
+        "source": "OECD PPP dataset DSD_PPP@DF_PPP (sdmx.oecd.org), GDP (A0), national currency per USD (XDC_USD, base USA), annual; v1.0 for 2020-2021, v1.1 for 2022-2024; ECB euro reference rates EXR D.<CCY>.EUR.SP00.A (data-api.ecb.europa.eu), daily",
+        "caveat": "PPP z rests on n=5 annual observations (2020-2024, 4 degrees of freedom): indicative only. The current point uses 2024 PPP against the 30 Dec 2026 spot, while the history uses same-year PPP against the annual-average spot, so the timing of the current point and the history differs.",
+        "window": "2020 to 2024 annual (5 obs)",
+        "method": "(current misalignment - mean of annual misalignments) / sample std; annual misalignment = same-year PPP vs annual average ECB spot",
+        "history": {
+          "2020": -21.74,
+          "2021": -16.0,
+          "2022": -17.6,
+          "2023": -24.07,
+          "2024": -25.46
+        },
+        "hist_mean": -20.97,
+        "hist_sd": 4.08
+      },
+      "composite_vs_chf": {
+        "value": -1.9434,
+        "label": "d",
+        "as_of": "REER 2026-11; spot 2026-12-30",
+        "source": "derived: equal-weight average of available z components",
+        "components_used": [
+          "reer_rel_z",
+          "ppp_z"
+        ],
+        "components_missing": [],
+        "reer_as_of": "2026-11",
+        "spot_as_of": "2026-12-30",
+        "ppp_year": "2024",
+        "rounding": "mean of full-precision components, rounded to 4 dp"
+      },
+      "composite_vs_usd": {
+        "value": -1.9814,
+        "label": "d",
+        "as_of": "REER 2026-11; spot 2026-12-30",
+        "source": "derived: equal-weight average of available z components",
+        "components_used": [
+          "reer_rel_z",
+          "ppp_z"
+        ],
+        "components_missing": [],
+        "reer_as_of": "2026-11",
+        "spot_as_of": "2026-12-30",
+        "ppp_year": "2024",
+        "rounding": "mean of full-precision components, rounded to 4 dp"
+      }
+    }
+  ]
+}
