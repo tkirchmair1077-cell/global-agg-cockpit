@@ -1,0 +1,29 @@
+{
+  "schema_version": "1.0",
+  "description": "Every cockpit field that a manager can act on, and the reasoning page it must link to.",
+  "fields": [
+    { "id": "duration_us", "label": "US duration", "section": "duration", "reasoning": "reasoning/duration_us.html" },
+    { "id": "duration_ea", "label": "Euro area duration", "section": "duration", "reasoning": "reasoning/duration_ea.html" },
+    { "id": "duration_uk", "label": "UK duration", "section": "duration", "reasoning": "reasoning/duration_uk.html" },
+    { "id": "duration_jp", "label": "Japan duration", "section": "duration", "reasoning": "reasoning/duration_jp.html" },
+    { "id": "duration_ch", "label": "Switzerland duration", "section": "duration", "reasoning": "reasoning/duration_ch.html" },
+    { "id": "curve_us", "label": "US 2s10s", "section": "curve", "reasoning": "reasoning/curve_us.html" },
+    { "id": "curve_ea", "label": "Euro area 2s10s", "section": "curve", "reasoning": "reasoning/curve_ea.html" },
+    { "id": "curve_uk", "label": "UK curve", "section": "curve", "reasoning": "reasoning/curve_uk.html" },
+    { "id": "curve_jp", "label": "Japan 2s10s", "section": "curve", "reasoning": "reasoning/curve_jp.html" },
+    { "id": "curve_ch", "label": "Switzerland 2s10s", "section": "curve", "reasoning": "reasoning/curve_ch.html" },
+    { "id": "fx_usd", "label": "USD vs CHF", "section": "fx", "reasoning": "reasoning/fx_usd.html" },
+    { "id": "fx_eur", "label": "EUR vs CHF", "section": "fx", "reasoning": "reasoning/fx_eur.html" },
+    { "id": "fx_gbp", "label": "GBP vs CHF", "section": "fx", "reasoning": "reasoning/fx_gbp.html" },
+    { "id": "fx_jpy", "label": "JPY vs CHF", "section": "fx", "reasoning": "reasoning/fx_jpy.html" },
+    { "id": "credit_usd_ig", "label": "USD IG vs governments", "section": "credit", "reasoning": "reasoning/credit_usd_ig.html" },
+    { "id": "credit_usd_hy", "label": "USD HY vs governments", "section": "credit", "reasoning": "reasoning/credit_usd_hy.html" },
+    { "id": "credit_eur_ig", "label": "EUR IG vs governments", "section": "credit", "reasoning": "reasoning/credit_eur_ig.html" },
+    { "id": "credit_eur_hy", "label": "EUR HY vs governments", "section": "credit", "reasoning": "reasoning/credit_eur_hy.html" },
+    { "id": "risk_overlay", "label": "Risk and regime overlay", "section": "risk", "reasoning": "reasoning/risk_overlay.html" },
+    { "id": "p1_term_premium", "label": "P1 term premium", "section": "coming", "reasoning": "reasoning/term_premium.html" },
+    { "id": "p2_fx_valuation", "label": "P2 FX valuation", "section": "coming", "reasoning": "reasoning/fx_valuation.html" },
+    { "id": "p3_curve_percentiles", "label": "P3 curve percentiles", "section": "coming", "reasoning": "reasoning/curve_percentiles.html" },
+    { "id": "trade_ideas", "label": "Trade ideas tracker", "section": "ideas", "reasoning": "reasoning/trade_ideas.html" }
+  ]
+}

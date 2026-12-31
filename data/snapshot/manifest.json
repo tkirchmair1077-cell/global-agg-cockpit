@@ -1,0 +1,149 @@
+{
+  "fetched_at": "2026-12-31T06:59:30.513226+00:00",
+  "files": [
+    {
+      "url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2026/all?type=daily_treasury_yield_curve&field_tdr_date_value=2026&page&_format=csv",
+      "file": "data/snapshot/treasury_par_2026.csv",
+      "sha256": "db998b511ab50d8193a9b992c840b936eed09f12ddb7d4d0bf1e340caa9f534c",
+      "bytes": 20279
+    },
+    {
+      "url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2026/all?type=daily_treasury_real_yield_curve&field_tdr_date_value=2026&page&_format=csv",
+      "file": "data/snapshot/treasury_real_2026.csv",
+      "sha256": "aad3443dc7664c1bd3006bada3b93372a3ada00b2a43b9e4708770d361927387",
+      "bytes": 9006
+    },
+    {
+      "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=T10Y2Y",
+      "file": "data/snapshot/fred_T10Y2Y.csv",
+      "sha256": "c8f5e421bf6923cef3a48f144efb038da6e1ec12bbfb7423e5c4160f88d6d9d9",
+      "bytes": 211001
+    },
+    {
+      "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=T10Y3M",
+      "file": "data/snapshot/fred_T10Y3M.csv",
+      "sha256": "fa5fd1e994cfd18c86eb74bd7f5428d106a8507fdb1afff6e3c89b42d7d16130",
+      "bytes": 187109
+    },
+    {
+      "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=DFEDTARU",
+      "file": "data/snapshot/fred_DFEDTARU.csv",
+      "sha256": "999bc828111f51eefd8a2b8c24f61d60c61eb63b585d15b90224477256f77eda",
+      "bytes": 105450
+    },
+    {
+      "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=DFEDTARL",
+      "file": "data/snapshot/fred_DFEDTARL.csv",
+      "sha256": "048eeae2c4c1552dd84bec0ef386a654d94d96b5b3792e7b870d177c09ec06d0",
+      "bytes": 105450
+    },
+    {
+      "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=UNRATE",
+      "file": "data/snapshot/fred_UNRATE.csv",
+      "sha256": "2e01edb288c3e74a52da35706133d763ec6b488b56d5edb51a0ef57fa01e7754",
+      "bytes": 14241
+    },
+    {
+      "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=PCEPILFE",
+      "file": "data/snapshot/fred_PCEPILFE.csv",
+      "sha256": "e8b5ba0481501457dc1d8a71d7f0781acf1bba38f8ace473bdf7955bf1ca733d",
+      "bytes": 14809
+    },
+    {
+      "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=GDPNOW",
+      "file": "data/snapshot/fred_GDPNOW.csv",
+      "sha256": "63cad2a6df15dd60275daa97e09ed7095562b3db835fb421689f2613c3851e46",
+      "bytes": 1146
+    },
+    {
+      "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=DEXUSEU",
+      "file": "data/snapshot/fred_DEXUSEU.csv",
+      "sha256": "7001d84ba01ef4879b36cb99282bdf13277230a082e7bfce3e59839b74ff67a9",
+      "bytes": 129709
+    },
+    {
+      "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=DEXUSUK",
+      "file": "data/snapshot/fred_DEXUSUK.csv",
+      "sha256": "192f89ac5f3e6bf7f327ba5dc919976f74fd1e2685aeb090f20ba3b621c8d5c0",
+      "bytes": 259495
+    },
+    {
+      "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=DEXJPUS",
+      "file": "data/snapshot/fred_DEXJPUS.csv",
+      "sha256": "effc335a691b7a37747ebe8f900a31539f977f1a8e75cd89921aad59b04c2461",
+      "bytes": 257945
+    },
+    {
+      "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=DEXSZUS",
+      "file": "data/snapshot/fred_DEXSZUS.csv",
+      "sha256": "c8a36dd7f71104dec4561568b453284206ba243afb7eaafff5dec0d9fa6637a6",
+      "bytes": 259495
+    },
+    {
+      "url": "https://data-api.ecb.europa.eu/service/data/YC/B.U2.EUR.4F.G_N_A.SV_C_YM.SR_10Y?format=csvdata&lastNObservations=10",
+      "file": "data/snapshot/ea_10y.csv",
+      "sha256": "2618905aec1dee8f837e1da0628982e33c28f18bd5568e81974f86172ce6b4c1",
+      "bytes": 6007
+    },
+    {
+      "url": "https://data-api.ecb.europa.eu/service/data/YC/B.U2.EUR.4F.G_N_A.SV_C_YM.SR_2Y?format=csvdata&lastNObservations=10",
+      "file": "data/snapshot/ea_2y.csv",
+      "sha256": "0ae18c1220c17902e8e49e5d901582265e69bc4be823a32265756089f9d0cf13",
+      "bytes": 5967
+    },
+    {
+      "url": "https://data-api.ecb.europa.eu/service/data/YC/B.U2.EUR.4F.G_N_A.SV_C_YM.SR_3M?format=csvdata&lastNObservations=10",
+      "file": "data/snapshot/ea_3m.csv",
+      "sha256": "a58a9ad30c9c93afbb50e1d6c03b036bba380f870debc0f06d7367f2fa9e03b8",
+      "bytes": 5988
+    },
+    {
+      "url": "https://data-api.ecb.europa.eu/service/data/FM/B.U2.EUR.4F.KR.DFR.LEV?format=csvdata&lastNObservations=5",
+      "file": "data/snapshot/ecb_dfr.csv",
+      "sha256": "64c2b5e183287f5ec0d34629381713c65adf74b2b993b449870cf6baaf4e9680",
+      "bytes": 1934
+    },
+    {
+      "url": "https://www.bankofengland.co.uk/boeapps/database/_iadb-fromshowcolumns.asp?csv.x=yes&Datefrom=01/Jan/2026&Dateto=31/Dec/2026&SeriesCodes=IUDMNPY&CSVF=TN&UsingCodes=Y&VPD=Y&VFD=N",
+      "file": "data/snapshot/boe_IUDMNPY.csv",
+      "sha256": "652b7b6f2cfd489d383e31aeebfb91d888315f8053f2ebd9b28ece6080c10dd4",
+      "bytes": 4873
+    },
+    {
+      "url": "https://www.bankofengland.co.uk/boeapps/database/_iadb-fromshowcolumns.asp?csv.x=yes&Datefrom=01/Jan/2026&Dateto=31/Dec/2026&SeriesCodes=IUDSNPY&CSVF=TN&UsingCodes=Y&VPD=Y&VFD=N",
+      "file": "data/snapshot/boe_IUDSNPY.csv",
+      "sha256": "7d4db6427dfbb9234380c9ac4175939bb2781c2b81ec7c076b5933c56e8bf755",
+      "bytes": 4885
+    },
+    {
+      "url": "https://www.bankofengland.co.uk/boeapps/database/_iadb-fromshowcolumns.asp?csv.x=yes&Datefrom=01/Jan/2026&Dateto=31/Dec/2026&SeriesCodes=IUDBEDR&CSVF=TN&UsingCodes=Y&VPD=Y&VFD=N",
+      "file": "data/snapshot/boe_IUDBEDR.csv",
+      "sha256": "7423d4a1a824ceb3d38fa9da9d62315b61e2bff0b12b1d4f7bb38baab733ff2f",
+      "bytes": 4421
+    },
+    {
+      "url": "https://www.mof.go.jp/english/policy/jgbs/reference/interest_rate/jgbcme.csv",
+      "file": "data/snapshot/mof_jgb.csv",
+      "sha256": "166877f5c89305d085ebe8c013376e86904088c85938d2165d8544e84308a965",
+      "bytes": 2146
+    },
+    {
+      "url": "https://data.snb.ch/api/warehouse/cube/SNB1A.SNB.NSS.KZS.EID/data/csv/en?dimSel=LAUFZEIT(J02M0,J10M0),ZEITPUNKT(A1100),frequency(P1D_L),AGGREGATIONSMETHODE(ZZ)&fromDate=2026-12-01&toDate=2026-12-31",
+      "file": "data/snapshot/snb_confederation.csv",
+      "sha256": "8df2745de6f408059ef59527b96b957361429cc34c5afe8a8bd15877972e9312",
+      "bytes": 2260
+    },
+    {
+      "url": "https://data.snb.ch/api/cube/snboffzisa/data/csv/en?fromDate=2026-01-01",
+      "file": "data/snapshot/snb_policy.csv",
+      "sha256": "7e66c3b7fb09bbf7983dbaed6e6227f249e5b4df18837553a1d495235e3ce0c1",
+      "bytes": 2041
+    },
+    {
+      "url": "https://www.atlantafed.org/research-and-data/data/gdpnow",
+      "file": "data/snapshot/atlantafed_gdpnow_extract.txt",
+      "sha256": "d1ec2b03e3f9d82b258135867b4f0597b80d8ecbd859e7c176aa005247e2574e",
+      "bytes": 160
+    }
+  ]
+}
