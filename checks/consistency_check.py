@@ -108,8 +108,34 @@ def main() -> int:
         else:
             tile["_stale"] = False
 
-    # Coming P1-P3 must exist and carry no numbers
-    for tid, project in (("p1_term_premium", "P1"), ("p2_fx_valuation", "P2"), ("p3_curve_percentiles", "P3")):
+    # Audited P2 files must stay byte-identical to the passed package
+    expected_p2 = {
+        "table.json": "af52a13c3cfc6ae516471346d9c24ad44d6b41d10d09b6cabf347b00e33f0c46",
+        "table.csv": "545a49afa649dd4ae1f66d57cc5ecde421951b5c5ddbb7fbabfce9a6c4081619",
+        "writeup.md": "dd3e699a701b997e52eafad4f379b92832ac9fa80fc77d0c78f03a0d4a1bb60c",
+    }
+    import hashlib
+    for name, expected in expected_p2.items():
+        path = DATA / "p2_fx_valuation" / name
+        if not path.exists():
+            fail(errors, f"missing audited P2 file {name}")
+            continue
+        got = hashlib.sha256(path.read_bytes()).hexdigest()
+        if got != expected:
+            fail(errors, f"P2 {name} sha256 {got} != audited {expected}")
+
+    p2 = tiles.get("p2_fx_valuation")
+    if not p2 or p2.get("status") != "live" or p2.get("value") is None:
+        fail(errors, "p2_fx_valuation must be live")
+    for ccy in ("usd", "eur", "jpy", "gbp", "chf", "aud", "nzd", "cad", "nok", "sek"):
+        for base in ("chf", "usd"):
+            tid = f"fxval_{ccy}_composite_{base}"
+            tile = tiles.get(tid)
+            if not tile or tile.get("status") != "live" or tile.get("confidence") != "d":
+                fail(errors, f"{tid} must be a live derived composite")
+
+    # Coming P1 and P3 must exist and carry no numbers
+    for tid, project in (("p1_term_premium", "P1"), ("p3_curve_percentiles", "P3")):
         tile = tiles.get(tid)
         if not tile:
             fail(errors, f"missing coming tile {tid}")
@@ -149,7 +175,7 @@ def main() -> int:
                 fail(errors, f"cockpit field {fid} does not link to {field['reasoning']}")
             if not reasoning.exists():
                 fail(errors, f"reasoning page missing for {fid}: {field['reasoning']}")
-        for needle in ("COMING", "p1_term_premium", "p2_fx_valuation", "p3_curve_percentiles"):
+        for needle in ("COMING", "p1_term_premium", "p2_fx_valuation", "p3_curve_percentiles", "Composite z vs CHF", "Composite z vs USD"):
             if needle not in index_text:
                 fail(errors, f"index.html missing coming marker {needle}")
         # Coming cards must not contain a numeric market print

@@ -844,6 +844,8 @@ def main() -> None:
     (DATA / "tiles.json").write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
     (SNAP / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
     print(f"wrote {len(tiles)} tiles, build_date={BUILD_DATE.isoformat()}")
+    import runpy
+    runpy.run_path(str(Path(__file__).with_name("ingest_p2.py")), run_name="__main__")
 
 
 if __name__ == "__main__":

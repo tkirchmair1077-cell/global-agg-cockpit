@@ -1,0 +1,6 @@
+Attribution for table.csv (companion note)
+BIS: Bank for International Settlements (BIS), effective exchange rates, dataset WS_EER, monthly real broad REER (CPI-based, broad basket); bulk download WS_EER_csv_flat.zip, file dated 22 Dec 2026; retrieved 31 Dec 2026
+OECD: OECD, purchasing power parities, dataset DSD_PPP@DF_PPP (v1.0 for 2020-2021, v1.1 for 2022-2024), GDP PPP, national currency per USD; retrieved 31 Dec 2026
+ECB: European Central Bank (ECB), euro foreign exchange reference rates, dataset EXR (D.<CCY>.EUR.SP00.A); retrieved 31 Dec 2026
+PPP z caveat: PPP z rests on n=5 annual observations (2020-2024, 4 degrees of freedom): indicative only. The current point uses 2024 PPP against the 30 Dec 2026 spot, while the history uses same-year PPP against the annual-average spot, so the timing of the current point and the history differs.
+Composite as_of columns give both input dates: REER month and spot date.

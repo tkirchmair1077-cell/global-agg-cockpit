@@ -6,7 +6,9 @@
     "credit_market_days": 5,
     "monthly_macro_days": 75,
     "gdpnow_days": 21,
-    "policy_rate_days": 45
+    "policy_rate_days": 45,
+    "fx_valuation_reer_days": 45,
+    "fx_valuation_ppp_days": 400
   },
   "excluded_licensed": ["ICE BofA OAS", "Bloomberg", "ISM"],
   "sources": [
