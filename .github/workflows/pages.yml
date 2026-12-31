@@ -29,9 +29,13 @@ jobs:
         run: pip install -r requirements.txt
       - name: Consistency check
         run: python checks/consistency_check.py
+      - name: Stage site without the unlinked reasoning template
+        run: |
+          mkdir -p _site
+          rsync -a --exclude '.git' --exclude '_site' --exclude 'reasoning/template.html' ./ _site/
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: .
+          path: _site
       - id: deployment
         uses: actions/deploy-pages@v4
