@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://tkirchmair1077-cell.github.io/global-agg-cockpit/data/schema/tiles.schema.json",
+  "title": "Cockpit tiles file",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "generated_at", "build_date", "tiles"],
+  "properties": {
+    "schema_version": { "type": "string" },
+    "generated_at": { "type": "string" },
+    "build_date": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+    "notes": { "type": "string" },
+    "tiles": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": { "$ref": "tile.schema.json" }
+    }
+  }
+}

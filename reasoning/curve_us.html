@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reasoning: US curve</title>
+<link rel="stylesheet" href="../assets/cockpit.css">
+</head>
+<body>
+<nav class="topnav" aria-label="Site"><div class="wrap"><a href="../index.html">Cockpit</a><a href="curve_us.html" class="cur" aria-current="page">This page</a><a href="../index.html#duration">Duration</a><a href="../index.html#curve">Curve</a><a href="../index.html#fx">FX</a><a href="../index.html#credit">Credit</a><a href="../index.html#risk">Risk</a><a href="../index.html#ideas">Ideas</a><a href="duration_us.html">US duration</a></div></nav>
+<header class="top"><div class="wrap">
+<div class="kicker">Global Agg Cockpit · reasoning page</div>
+<h1>US curve</h1>
+<div class="sub">P0 · built 2026-12-31 · public sources only</div>
+<span class="draft">SCORE n/a · P3 PERCENTILES COMING</span>
+</div></header>
+<div class="wrap">
+<a class="back" href="../index.html">← Back to the cockpit</a>
+<div class="note">Every number on this page follows the data contract. Missing data is n/a. Coming tiles have no numbers. Confidence labels: V verified, U unverified, d derived.</div>
+<section id="numbers">
+<h2>1 · Latest numbers</h2>
+<div class="scroll stacktbl"><table><thead><tr><th>Input</th><th class="num">Value</th><th>Data date</th><th>Source</th><th>Owner</th></tr></thead><tbody><tr><td>US 2Y Treasury par yield</td><td class="num live" data-tile="ust_2y" data-status="live" data-stale="0">4.83%<span class="conf conf-V">V</span><div class="meta">as of 2026-12-30 · US Treasury Daily Treasury Par Yield Curve · Fed Staff Desk</div></td><td>2026-12-30</td><td><a href="https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_yield_curve">US Treasury Daily Treasury Par Yield Curve</a></td><td>Fed Staff Desk</td></tr><tr><td>US 10Y Treasury par yield</td><td class="num live" data-tile="ust_10y" data-status="live" data-stale="0">5.06%<span class="conf conf-V">V</span><div class="meta">as of 2026-12-30 · US Treasury Daily Treasury Par Yield Curve · Fed Staff Desk</div></td><td>2026-12-30</td><td><a href="https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_yield_curve">US Treasury Daily Treasury Par Yield Curve</a></td><td>Fed Staff Desk</td></tr><tr><td>US 30Y Treasury par yield</td><td class="num live" data-tile="ust_30y" data-status="live" data-stale="0">5.47%<span class="conf conf-V">V</span><div class="meta">as of 2026-12-30 · US Treasury Daily Treasury Par Yield Curve · Fed Staff Desk</div></td><td>2026-12-30</td><td><a href="https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_yield_curve">US Treasury Daily Treasury Par Yield Curve</a></td><td>Fed Staff Desk</td></tr><tr><td>US 2s10s slope</td><td class="num live" data-tile="us_2s10s" data-status="live" data-stale="0">0.23 pp<span class="conf conf-d">d</span><div class="meta">as of 2026-12-30 · Derived from US Treasury 10Y and 2Y par yields, same date · Rates Strategist</div></td><td>2026-12-30</td><td><a href="https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_yield_curve">Derived from US Treasury 10Y and 2Y par yields, same date</a></td><td>Rates Strategist</td></tr><tr><td>US 10Y minus 2Y (FRED T10Y2Y)</td><td class="num live" data-tile="fred_t10y2y" data-status="live" data-stale="0">0.23 pp<span class="conf conf-V">V</span><div class="meta">as of 2026-12-30 · FRED T10Y2Y · Fed Staff Desk</div></td><td>2026-12-30</td><td><a href="https://fred.stlouisfed.org/series/T10Y2Y">FRED T10Y2Y</a></td><td>Fed Staff Desk</td></tr><tr><td>US 10Y minus 3M (FRED T10Y3M)</td><td class="num live" data-tile="fred_t10y3m" data-status="live" data-stale="0">0.60 pp<span class="conf conf-V">V</span><div class="meta">as of 2026-12-30 · FRED T10Y3M · Fed Staff Desk</div></td><td>2026-12-30</td><td><a href="https://fred.stlouisfed.org/series/T10Y3M">FRED T10Y3M</a></td><td>Fed Staff Desk</td></tr><tr><td>US curve composite score</td><td class="num" data-tile="score_curve_us" data-status="missing" data-stale="0"><span class="na">n/a</span><span class="conf conf-U">U</span><div class="meta">as of n/a · Not computed in P0 · Rates Strategist</div><div class="meta">P0 ships the foundation only. Composite scores are not computed and mockup example scores are not used.</div></td><td>n/a</td><td>Not computed in P0</td><td>Rates Strategist</td></tr><tr><td>Curve slope and fly percentiles, five markets</td><td class="num" data-tile="p3_curve_percentiles" data-status="coming" data-stale="0"><span class="coming">COMING</span><span class="conf conf-U">U</span><span class="coming">P3</span><div class="meta">as of n/a · P3 not built · Rates Strategist</div><div class="meta">Curve percentile tile is scheduled for P3. No placeholder number is shown.</div></td><td>n/a</td><td>P3 not built</td><td>Rates Strategist</td></tr></tbody></table></div>
+</section>
+<section id="chart">
+<h2>2 · Chart</h2>
+<p class="muted">No chart on this P0 page.</p>
+</section>
+<section id="reasoning">
+<h2>3 · Reasoning</h2>
+<div class="card"><p>P0 stub. Live public inputs for this field are in the table above. The composite score is n/a because P0 does not compute scores. A full write-up is P4.</p></div>
+</section>
+<section id="score">
+<h2>4 · Score and drivers</h2>
+<div class="scroll stacktbl"><table><thead><tr><th>Input</th><th class="num">Value</th><th>Data date</th><th>Source</th><th>Owner</th></tr></thead><tbody><tr><td>US curve composite score</td><td class="num" data-tile="score_curve_us" data-status="missing" data-stale="0"><span class="na">n/a</span><span class="conf conf-U">U</span><div class="meta">as of n/a · Not computed in P0 · Rates Strategist</div><div class="meta">P0 ships the foundation only. Composite scores are not computed and mockup example scores are not used.</div></td><td>n/a</td><td>Not computed in P0</td><td>Rates Strategist</td></tr></tbody></table></div>
+</section>
+<section id="links">
+<h2>5 · Detail pages</h2>
+<ul class="small"><li><a href="https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_yield_curve">US Treasury</a></li><li><a href="../index.html">Cockpit</a></li></ul>
+</section>
+<footer>
+Reasoning page · US curve · data generated 2026-12-31T06:59:37+00:00 · research only, not investment advice.
+</footer>
+</div>
+</body>
+</html>

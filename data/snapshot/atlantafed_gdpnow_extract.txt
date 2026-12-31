@@ -1,0 +1,3 @@
+url: https://www.atlantafed.org/research-and-data/data/gdpnow
+updated: 2026-12-23
+sha256_html: 44d83c162abbd9a99a52168061962138bd792fc328bff91220cffa14aeb0451f
