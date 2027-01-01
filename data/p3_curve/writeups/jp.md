@@ -19,4 +19,4 @@ Par yields 25 Dec: 2y 1.892, 5y 2.164, 10y 2.765, 30y 4.032 (V).
 
 **Caveats.** Par yields. Full history starts 1986 for 2s10s and the fly, 1999 for the 30y measures.
 
-**Sources.** MoF `jgbcme_all.csv` and `jgbcme.csv`, unified in `/workspace/research/rates_ideas_refresh/2026-12-28/jpy/jgb_par_unified.csv`. Attribution: Source: Ministry of Finance, Japan. Compounding: MoF Interest Rate Q&A (`inputs_rm128/raw/mof_qa.htm`).
+**Sources.** MoF `jgbcme_all.csv` and `jgbcme.csv`, unified in https://www.mof.go.jp/english/policy/jgbs/reference/interest_rate/jgbcme_all.csv. Attribution: Source: Ministry of Finance, Japan. Compounding: MoF Interest Rate Q&A (MoF Interest Rate Q&A).

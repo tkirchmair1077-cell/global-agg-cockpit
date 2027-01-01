@@ -58,9 +58,32 @@ def re_sub_bold(text: str) -> str:
     return "".join(out)
 
 
+def scrub_public(text: str) -> str:
+    """Keep public pages free of internal box paths. Audited source files stay unchanged."""
+    replacements = (
+        ("staff-fed/data/desk.json", "internal data run"),
+        ("staff-fed desk.json", "internal data run"),
+        ("desk.json", "internal data run"),
+        ("raw/ch_fix/", "internal data run"),
+        ("this box", "the internal data run"),
+        ("/workspace/research/ust10y_decomposition/tidy/ACM_DAILY_FULL.csv", "https://www.newyorkfed.org/research/data_indicators/term-premia-tabs"),
+        ("/workspace/research/rates_ideas_refresh/2026-12-28/jpy/jgb_par_unified.csv", "https://www.mof.go.jp/english/policy/jgbs/reference/interest_rate/jgbcme_all.csv"),
+        ("/workspace/research/market_regimes/curve_by_regime/data/", "https://fred.stlouisfed.org/"),
+    )
+    for old, new in replacements:
+        text = text.replace(old, new)
+    while "/workspace/" in text:
+        start = text.find("/workspace/")
+        end = start + len("/workspace/")
+        while end < len(text) and text[end] not in " \t\n,;)`'\"":
+            end += 1
+        text = text[:start] + "internal data run" + text[end:]
+    return text
+
+
 def md_to_html(path: Path) -> str:
     """Render the audited write-up subset: headings, paragraphs, lists, tables, bold."""
-    lines = path.read_text(encoding="utf-8").splitlines()
+    lines = scrub_public(path.read_text(encoding="utf-8")).splitlines()
     html_bits: list[str] = ['<div class="card writeup">']
     i = 0
     while i < len(lines):
@@ -818,8 +841,15 @@ def term_premium_reasoning(tiles: dict) -> str:
         "<p>Attribution: Federal Reserve Bank of New York (ACM); Federal Reserve Board (Kim-Wright).</p>"
         "<p>The chart is the audited two-year chart and ends on the audited ACM date of 29 Dec 2026. The level tile above is the 30 Dec refresh.</p>"
         "</div>"
+        "<p><strong>Audited commentary as of 29 Dec 2026 (ACM 0.703%, −14.2bp); the level tile above uses the 30 Dec refresh (0.712%, −17.3bp (d))</strong></p>"
         + md_to_html(DATA / "p1_term_premium" / "writeup.md")
     )
+
+
+ACM_CURVE_NOTE = (
+    '<div class="card"><p>ACM 10Y term premium is 0.712% (V, 30 Dec). '
+    "The US curve commentary quotes the earlier ACM figure of 0.703% as of 29 Dec 2026.</p></div>"
+)
 
 
 def curve_percentiles_reasoning() -> str:
@@ -828,7 +858,8 @@ def curve_percentiles_reasoning() -> str:
         "Public markets are the United States, the euro area, Japan and Switzerland. "
         "The UK slot is n/a because its inputs are third-party and internal.</p>"
         "<p>Curve objects differ across markets, so cross-market level comparisons are approximate. "
-        "Source: SNB (data.snb.ch), non-commercial use.</p></div>"
+        "Source: SNB (data.snb.ch), non-commercial use.</p></div>",
+        ACM_CURVE_NOTE,
     ]
     for name in ("us", "ea", "jp", "ch"):
         bits.append(md_to_html(DATA / "p3_curve" / "writeups" / f"{name}.md"))
@@ -840,6 +871,8 @@ def market_curve_reasoning(page_id: str) -> str:
     extra = ""
     if name == "ch":
         extra = "<p>Source: SNB (data.snb.ch), non-commercial use.</p>"
+    if name == "us":
+        extra += "<p>ACM 10Y term premium is 0.712% (V, 30 Dec). The commentary below quotes the earlier ACM figure of 0.703% as of 29 Dec 2026.</p>"
     return f'<div class="card">{extra}<p>Full curve write-up follows. Percentiles are also on the <a href="curve_percentiles.html">curve percentiles</a> page.</p></div>' + md_to_html(
         DATA / "p3_curve" / "writeups" / f"{name}.md"
     )

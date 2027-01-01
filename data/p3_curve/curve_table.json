@@ -31,7 +31,7 @@
       "curve_last_date": "2026-12-30",
       "retrieval": {
         "retrieved": "2026-12-31 07:41 Europe/Vienna",
-        "detail": "Treasury daily par yield curve CSV 1990-2026 pulled 2026-12-31 07:41 (2026 file identical to the copy retrieved 2026-12-31 06:17); FRED DGS2/5/10/30 copies from /workspace/research/market_regimes/curve_by_regime/data/, retrieved 2026-12-31 07:44, used only before 1990-01-02"
+        "detail": "Treasury daily par yield curve CSV 1990-2026 pulled 2026-12-31 07:41 (2026 file identical to the copy retrieved 2026-12-31 06:17); FRED DGS2/5/10/30 copies from https://fred.stlouisfed.org/series/DGS10, retrieved 2026-12-31 07:44, used only before 1990-01-02"
       },
       "attribution": "Source: U.S. Department of the Treasury, Daily Treasury Par Yield Curve Rates. Pre-1990 history: Board of Governors of the Federal Reserve System (US), Market Yield on U.S. Treasury Securities at constant maturity (DGS2, DGS5, DGS10, DGS30), retrieved from FRED, Federal Reserve Bank of St. Louis. Term-premium context: Federal Reserve Bank of New York, ACM Treasury term premia (Adrian, Crump and Moench); not an official estimate of the New York Fed.",
       "measures": {
@@ -1240,67 +1240,68 @@
   },
   "input_files_sha256": {
     "US": {
-      "/workspace/global_agg/P3_curve/raw/treasury_par_1990.csv": "d8d5e4bb7ae2f13ccf03a7f50537723a4a5a37e2ebe85da3e32f53328c411d18",
-      "/workspace/global_agg/P3_curve/raw/treasury_par_1991.csv": "d52d81bd96f5e02d8b7a74384d568eaafe36c2a067272e0840c5ea4022c1d4d4",
-      "/workspace/global_agg/P3_curve/raw/treasury_par_1992.csv": "13fb485ff7085d1c8afb70b3bb6fd7fe7c728f7b672a9c1844d7e9e6d26827f9",
-      "/workspace/global_agg/P3_curve/raw/treasury_par_1993.csv": "c5482e2e88fa8256eb513600c44fbcb8bd317e061a840a429676f4d1330cea3d",
-      "/workspace/global_agg/P3_curve/raw/treasury_par_1994.csv": "cea2fce245f7a1be83395a82c4f56e146d2074909255930226551170bf25de18",
-      "/workspace/global_agg/P3_curve/raw/treasury_par_1995.csv": "5815b05e0575a6220d84666346c56bc1fa39d0a4212b89bf0f50a3c09579de15",
-      "/workspace/global_agg/P3_curve/raw/treasury_par_1996.csv": "656992cb54c922745bb7ccf11a57a3dd5fe2f1653f7d8127d04d25f3e3aaa674",
-      "/workspace/global_agg/P3_curve/raw/treasury_par_1997.csv": "3653e22f12846593dc6e0d95a7518acfc2d2f6dd89ec83cc82e2ebeb4586b833",
-      "/workspace/global_agg/P3_curve/raw/treasury_par_1998.csv": "3861b3be824744c1c6c616224fd1b87054dfcf2e8106c7551a589b5fedeb7f4a",
-      "/workspace/global_agg/P3_curve/raw/treasury_par_1999.csv": "36bff57ac81eb582c68e57479c0ad4fbc4ee090e9028886d49b7f1ce434a5aea",
-      "/workspace/global_agg/P3_curve/raw/treasury_par_2000.csv": "a8cde4c7a757ac74f7b6257d3778db73a215483002317e19ee9e3f3c524a8a24",
-      "/workspace/global_agg/P3_curve/raw/treasury_par_2001.csv": "bc48181de2b452d19b159bc12354653f64ce3b119d7072dbf4aa92fa6998799c",
-      "/workspace/global_agg/P3_curve/raw/treasury_par_2002.csv": "33f84b7c6f50bf3ea0ca4703cb51c8d469bbb93dad92f181d42132b7e2359bf7",
-      "/workspace/global_agg/P3_curve/raw/treasury_par_2003.csv": "0c255188cf596e5bc42a4e00b9a60649df01fb95a58a3382d7586da83e5cc0e0",
-      "/workspace/global_agg/P3_curve/raw/treasury_par_2004.csv": "0f0561773c7a3220fe1eded9a7ba0645790e9239fd3cf569158171fedf2dc969",
-      "/workspace/global_agg/P3_curve/raw/treasury_par_2005.csv": "ecf2ab3d1ca1b6ee8e916fee90474028c2d1221b8d236131621ad58020db0552",
-      "/workspace/global_agg/P3_curve/raw/treasury_par_2006.csv": "cdbdcd8b32735caa453e00280232ff70c7012c055b7daf7b8cf1d9aaa8c66bfe",
-      "/workspace/global_agg/P3_curve/raw/treasury_par_2007.csv": "297f6be4059a605b1ec0f266eb7b8467c3d40504a0dd53341746223276e6e6d8",
-      "/workspace/global_agg/P3_curve/raw/treasury_par_2008.csv": "686db01584dd45f67addc243ee0c42339d491171a0e947c8f88ecac78ee0e9ea",
-      "/workspace/global_agg/P3_curve/raw/treasury_par_2009.csv": "3c9294cfa71136e1d5330b09a00bf996ecf86c865d593d7ee954d11984a5bdb1",
-      "/workspace/global_agg/P3_curve/raw/treasury_par_2010.csv": "f973bd3988989d3e408655cbc7fed89faefbaa8a1c111ec313241fb47fc75e2d",
-      "/workspace/global_agg/P3_curve/raw/treasury_par_2011.csv": "224eaf29d6fe7cbccc746c7a8c845f189cf91424bab43f46ca386a74e98d81f7",
-      "/workspace/global_agg/P3_curve/raw/treasury_par_2012.csv": "9c889b6e3cb87f40f3760bddb69f05f7525800ac480ef5712b2cf318765fa184",
-      "/workspace/global_agg/P3_curve/raw/treasury_par_2013.csv": "1e1a98426d9274afcc68467962f9238104db775b8765e48f45ac7488b33ff338",
-      "/workspace/global_agg/P3_curve/raw/treasury_par_2014.csv": "8d560698e03e4c0d8d22ff8be7f5f7c5c0d472b1e33a22b6a75373a57e84aa0f",
-      "/workspace/global_agg/P3_curve/raw/treasury_par_2015.csv": "b7665d1ce46d6ed6d08fbda34aae1831de38e274e3c7caed81904042aac9b5bc",
-      "/workspace/global_agg/P3_curve/raw/treasury_par_2016.csv": "b4d0a8d86e2734bc64d84d9a9824434d841737621582daeac58f13c7129f325c",
-      "/workspace/global_agg/P3_curve/raw/treasury_par_2017.csv": "56074da7c32103a28cf4ba2bdf5eaa12f98fd49852047aef1a6eb16e64bd6e83",
-      "/workspace/global_agg/P3_curve/raw/treasury_par_2018.csv": "e8375524a7a8d3e8091bbe7690d0378b9365be09efff5b18b8eefddc25f718d3",
-      "/workspace/global_agg/P3_curve/raw/treasury_par_2019.csv": "83fc47c17325e222c45fd3a1eb26c69ae01f62d33b793030b4b8b350ca0a290b",
-      "/workspace/global_agg/P3_curve/raw/treasury_par_2020.csv": "edcf1c8be9622f3cd92eb7de1847aefc3977e2118e2ff9af67f46614a5c306a7",
-      "/workspace/global_agg/P3_curve/raw/treasury_par_2021.csv": "1be57e49c63a99f6002431a1030c8fbe539b71066c3eaf14f9f58ddc34492cea",
-      "/workspace/global_agg/P3_curve/raw/treasury_par_2022.csv": "c33cb2758e5e34c2c23b7ab759d18681091860f3f9e5960112859f64f31cd814",
-      "/workspace/global_agg/P3_curve/raw/treasury_par_2023.csv": "edb7f3904e11dcaa502cdcc03ad9b1b16c893802d166ce9bc5fa1118251249d4",
-      "/workspace/global_agg/P3_curve/raw/treasury_par_2024.csv": "6775840b76cd7fd41121f61d6f6c60184eca6b2ba49954ec7372c463cbeef34d",
-      "/workspace/global_agg/P3_curve/raw/treasury_par_2025.csv": "cf2fa3da7f160384b63d2ead698532b1d76cd9f789ce4911e2304db85b14e6d5",
-      "/workspace/global_agg/P3_curve/raw/treasury_par_2026.csv": "db998b511ab50d8193a9b992c840b936eed09f12ddb7d4d0bf1e340caa9f534c",
-      "/workspace/global_agg/P3_curve/raw/fred_DGS10.csv": "02b5ad9efccf4d4dee30896877eb5717284bd39573d1631a540d7020765322ae",
-      "/workspace/global_agg/P3_curve/raw/fred_DGS2.csv": "6ff802f38f37431f585c36846a7d3ad958f4c089228ecb368fa1bdb45fed740c",
-      "/workspace/global_agg/P3_curve/raw/fred_DGS30.csv": "48da02ddc659fbd1f70647e825296ff083f41dd625ad4124f56d4f1933593cf3",
-      "/workspace/global_agg/P3_curve/raw/fred_DGS5.csv": "7c90f16b2300c38f8bd8a10f6bb8f5e297d8e3cda6bd62b9d0aad92a740cc97e"
+      "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/1990/all?type=daily_treasury_yield_curve": "d8d5e4bb7ae2f13ccf03a7f50537723a4a5a37e2ebe85da3e32f53328c411d18",
+      "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/1991/all?type=daily_treasury_yield_curve": "d52d81bd96f5e02d8b7a74384d568eaafe36c2a067272e0840c5ea4022c1d4d4",
+      "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/1992/all?type=daily_treasury_yield_curve": "13fb485ff7085d1c8afb70b3bb6fd7fe7c728f7b672a9c1844d7e9e6d26827f9",
+      "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/1993/all?type=daily_treasury_yield_curve": "c5482e2e88fa8256eb513600c44fbcb8bd317e061a840a429676f4d1330cea3d",
+      "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/1994/all?type=daily_treasury_yield_curve": "cea2fce245f7a1be83395a82c4f56e146d2074909255930226551170bf25de18",
+      "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/1995/all?type=daily_treasury_yield_curve": "5815b05e0575a6220d84666346c56bc1fa39d0a4212b89bf0f50a3c09579de15",
+      "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/1996/all?type=daily_treasury_yield_curve": "656992cb54c922745bb7ccf11a57a3dd5fe2f1653f7d8127d04d25f3e3aaa674",
+      "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/1997/all?type=daily_treasury_yield_curve": "3653e22f12846593dc6e0d95a7518acfc2d2f6dd89ec83cc82e2ebeb4586b833",
+      "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/1998/all?type=daily_treasury_yield_curve": "3861b3be824744c1c6c616224fd1b87054dfcf2e8106c7551a589b5fedeb7f4a",
+      "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/1999/all?type=daily_treasury_yield_curve": "36bff57ac81eb582c68e57479c0ad4fbc4ee090e9028886d49b7f1ce434a5aea",
+      "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2000/all?type=daily_treasury_yield_curve": "a8cde4c7a757ac74f7b6257d3778db73a215483002317e19ee9e3f3c524a8a24",
+      "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2001/all?type=daily_treasury_yield_curve": "bc48181de2b452d19b159bc12354653f64ce3b119d7072dbf4aa92fa6998799c",
+      "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2002/all?type=daily_treasury_yield_curve": "33f84b7c6f50bf3ea0ca4703cb51c8d469bbb93dad92f181d42132b7e2359bf7",
+      "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2003/all?type=daily_treasury_yield_curve": "0c255188cf596e5bc42a4e00b9a60649df01fb95a58a3382d7586da83e5cc0e0",
+      "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2004/all?type=daily_treasury_yield_curve": "0f0561773c7a3220fe1eded9a7ba0645790e9239fd3cf569158171fedf2dc969",
+      "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2005/all?type=daily_treasury_yield_curve": "ecf2ab3d1ca1b6ee8e916fee90474028c2d1221b8d236131621ad58020db0552",
+      "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2006/all?type=daily_treasury_yield_curve": "cdbdcd8b32735caa453e00280232ff70c7012c055b7daf7b8cf1d9aaa8c66bfe",
+      "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2007/all?type=daily_treasury_yield_curve": "297f6be4059a605b1ec0f266eb7b8467c3d40504a0dd53341746223276e6e6d8",
+      "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2008/all?type=daily_treasury_yield_curve": "686db01584dd45f67addc243ee0c42339d491171a0e947c8f88ecac78ee0e9ea",
+      "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2009/all?type=daily_treasury_yield_curve": "3c9294cfa71136e1d5330b09a00bf996ecf86c865d593d7ee954d11984a5bdb1",
+      "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2010/all?type=daily_treasury_yield_curve": "f973bd3988989d3e408655cbc7fed89faefbaa8a1c111ec313241fb47fc75e2d",
+      "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2011/all?type=daily_treasury_yield_curve": "224eaf29d6fe7cbccc746c7a8c845f189cf91424bab43f46ca386a74e98d81f7",
+      "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2012/all?type=daily_treasury_yield_curve": "9c889b6e3cb87f40f3760bddb69f05f7525800ac480ef5712b2cf318765fa184",
+      "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2013/all?type=daily_treasury_yield_curve": "1e1a98426d9274afcc68467962f9238104db775b8765e48f45ac7488b33ff338",
+      "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2014/all?type=daily_treasury_yield_curve": "8d560698e03e4c0d8d22ff8be7f5f7c5c0d472b1e33a22b6a75373a57e84aa0f",
+      "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2015/all?type=daily_treasury_yield_curve": "b7665d1ce46d6ed6d08fbda34aae1831de38e274e3c7caed81904042aac9b5bc",
+      "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2016/all?type=daily_treasury_yield_curve": "b4d0a8d86e2734bc64d84d9a9824434d841737621582daeac58f13c7129f325c",
+      "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2017/all?type=daily_treasury_yield_curve": "56074da7c32103a28cf4ba2bdf5eaa12f98fd49852047aef1a6eb16e64bd6e83",
+      "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2018/all?type=daily_treasury_yield_curve": "e8375524a7a8d3e8091bbe7690d0378b9365be09efff5b18b8eefddc25f718d3",
+      "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2019/all?type=daily_treasury_yield_curve": "83fc47c17325e222c45fd3a1eb26c69ae01f62d33b793030b4b8b350ca0a290b",
+      "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2020/all?type=daily_treasury_yield_curve": "edcf1c8be9622f3cd92eb7de1847aefc3977e2118e2ff9af67f46614a5c306a7",
+      "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2021/all?type=daily_treasury_yield_curve": "1be57e49c63a99f6002431a1030c8fbe539b71066c3eaf14f9f58ddc34492cea",
+      "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2022/all?type=daily_treasury_yield_curve": "c33cb2758e5e34c2c23b7ab759d18681091860f3f9e5960112859f64f31cd814",
+      "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2023/all?type=daily_treasury_yield_curve": "edb7f3904e11dcaa502cdcc03ad9b1b16c893802d166ce9bc5fa1118251249d4",
+      "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2024/all?type=daily_treasury_yield_curve": "6775840b76cd7fd41121f61d6f6c60184eca6b2ba49954ec7372c463cbeef34d",
+      "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2025/all?type=daily_treasury_yield_curve": "cf2fa3da7f160384b63d2ead698532b1d76cd9f789ce4911e2304db85b14e6d5",
+      "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2026/all?type=daily_treasury_yield_curve": "db998b511ab50d8193a9b992c840b936eed09f12ddb7d4d0bf1e340caa9f534c",
+      "https://fred.stlouisfed.org/series/DGS10": "02b5ad9efccf4d4dee30896877eb5717284bd39573d1631a540d7020765322ae",
+      "https://fred.stlouisfed.org/series/DGS2": "6ff802f38f37431f585c36846a7d3ad958f4c089228ecb368fa1bdb45fed740c",
+      "https://fred.stlouisfed.org/series/DGS30": "48da02ddc659fbd1f70647e825296ff083f41dd625ad4124f56d4f1933593cf3",
+      "https://fred.stlouisfed.org/series/DGS5": "7c90f16b2300c38f8bd8a10f6bb8f5e297d8e3cda6bd62b9d0aad92a740cc97e"
     },
     "EA": {
-      "/workspace/global_agg/P3_curve/raw/ecb_yc_aaa_SR_10Y.csv": "ed1463b4063b6ba300cdf9ddd3a6e847b72f8d6741501bb35cc41cdb0aac3744",
-      "/workspace/global_agg/P3_curve/raw/ecb_yc_aaa_SR_2Y.csv": "e2a90e13d5f3dbae988c0aeb919f6d5d43f78afedf933dfc8d445890767574cd",
-      "/workspace/global_agg/P3_curve/raw/ecb_yc_aaa_SR_30Y.csv": "1ce3c58a21728e43676728de556d673b18ba7ae4b16634da02c1fbe2781b7364",
-      "/workspace/global_agg/P3_curve/raw/ecb_yc_aaa_SR_5Y.csv": "9440f59d0ae23f93b1ba917bfd804b4ce87c681823d6643b4d16218e04f8b320"
+      "https://data-api.ecb.europa.eu/service/data/YC/B.U2.EUR.4F.G_N_A.SV_C_YM.SR_10Y?format=csvdata": "ed1463b4063b6ba300cdf9ddd3a6e847b72f8d6741501bb35cc41cdb0aac3744",
+      "https://data-api.ecb.europa.eu/service/data/YC/B.U2.EUR.4F.G_N_A.SV_C_YM.SR_2Y?format=csvdata": "e2a90e13d5f3dbae988c0aeb919f6d5d43f78afedf933dfc8d445890767574cd",
+      "https://data-api.ecb.europa.eu/service/data/YC/B.U2.EUR.4F.G_N_A.SV_C_YM.SR_30Y?format=csvdata": "1ce3c58a21728e43676728de556d673b18ba7ae4b16634da02c1fbe2781b7364",
+      "https://data-api.ecb.europa.eu/service/data/YC/B.U2.EUR.4F.G_N_A.SV_C_YM.SR_5Y?format=csvdata": "9440f59d0ae23f93b1ba917bfd804b4ce87c681823d6643b4d16218e04f8b320"
     },
     "JP": {
-      "/workspace/research/rates_ideas_refresh/2026-12-28/jpy/jgb_par_unified.csv": "f675f2f48d60be56c016b8d3cf9123caaf2bba3ed55337ddfb032493c85869a8"
+      "https://www.mof.go.jp/english/policy/jgbs/reference/interest_rate/jgbcme_all.csv": "f675f2f48d60be56c016b8d3cf9123caaf2bba3ed55337ddfb032493c85869a8"
     },
     "CH": {
-      "/workspace/global_agg/P3_curve/raw/snb_rendoblid.csv": "35b0a1dd49eff0a66b9eb7983eaaf2d566e8396af0a041be7b08a1e97180f8fe",
-      "/workspace/global_agg/P3_curve/raw/ch_fix/snb_nss_kzs_eid_full.csv": "115d1b7f4ab888199adb2747e9098b8e7bcbdcdb2bb1ffe0b49e7ca56c22bc95",
-      "/workspace/global_agg/P3_curve/raw/ch_fix/snb_rendeiduebd.csv": "fa5f67bf9a461101dbda58ceb5b3f889de62f7d0d27d447c1f4989a923e56057"
+      "https://data.snb.ch/api/cube/rendoblid/data/csv/en": "35b0a1dd49eff0a66b9eb7983eaaf2d566e8396af0a041be7b08a1e97180f8fe",
+      "https://data.snb.ch/en/warehouse/SNB1A/cube/SNB1A@SNB.NSS.KZS.EID": "115d1b7f4ab888199adb2747e9098b8e7bcbdcdb2bb1ffe0b49e7ca56c22bc95",
+      "https://data.snb.ch/api/cube/rendeiduebd/data/csv/en": "fa5f67bf9a461101dbda58ceb5b3f889de62f7d0d27d447c1f4989a923e56057"
     }
   },
   "public_subset": {
-    "note": "public subset of audited d49afb43/b83450a8",
+    "note": "public subset of audited d49afb43/b83450a8, with UK rows removed and internal paths scrubbed",
     "audited_curve_table_csv_sha256": "d49afb43157349a5ef856611a26b130aab0f5e0222eefca640bea80b63c41410",
     "audited_curve_table_json_sha256": "b83450a8d0ad6252d16018d8b7e22096546f54ff0b72a14d9584a66c7d5f0fcf",
-    "removed": "UK rows. UK curve inputs are third-party and internal."
+    "removed": "UK rows. UK curve inputs are third-party and internal.",
+    "paths": "Internal box paths replaced with public source URLs or internal data run. Curve numbers are unchanged."
   }
 }

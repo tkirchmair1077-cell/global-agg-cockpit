@@ -152,7 +152,7 @@ def main() -> int:
     # Public subset of audited d49afb43/b83450a8. UK rows are not committed.
     expected_p3 = {
         "curve_table.csv": "1ee9a27227b01e09cd2c5b567659d35e78446b0f8c7faad9207e18b8cc466b50",
-        "curve_table.json": "a64a2b9e772d22834cf6d378742aff00de2bc149f5cd5ac1bf4674d731f4c2c5",
+        "curve_table.json": "029abb89b3861ef0fe1452419df4681a7788e8796155eb9464e741db0b520737",
     }
     for name, expected in expected_p3.items():
         path = DATA / "p3_curve" / name
@@ -169,6 +169,7 @@ def main() -> int:
         note_text = note.read_text(encoding="utf-8")
         for needle in (
             "public subset of audited d49afb43/b83450a8",
+            "paths scrubbed",
             "d49afb43157349a5ef856611a26b130aab0f5e0222eefca640bea80b63c41410",
             "b83450a8d0ad6252d16018d8b7e22096546f54ff0b72a14d9584a66c7d5f0fcf",
         ):
@@ -350,6 +351,18 @@ def main() -> int:
         src = (tile.get("source") or "").lower()
         if tile.get("status") == "live" and any(x in src for x in ("bloomberg", "ism", "ice bofa", "ice data")):
             fail(errors, f"{tid}: live tile uses a licensed source")
+
+    # Site output must not contain internal box paths.
+    site_files = [ROOT / "index.html", *sorted((ROOT / "reasoning").glob("*.html")), *sorted((ROOT / "assets").glob("*"))]
+    site_files.extend(p for p in sorted(DATA.rglob("*")) if p.is_file())
+    for path in site_files:
+        if path.name == "template.html" or not path.is_file():
+            continue
+        if path.suffix.lower() in {".png", ".jpg", ".jpeg", ".webp"}:
+            continue
+        text = path.read_text(encoding="utf-8", errors="replace")
+        if "/workspace/" in text:
+            fail(errors, f"{path.relative_to(ROOT)}: site output contains /workspace/")
 
     if errors:
         print("CONSISTENCY CHECK FAILED")

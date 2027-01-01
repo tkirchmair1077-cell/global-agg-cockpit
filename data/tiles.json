@@ -2693,7 +2693,7 @@
     "p1_kw_tp10_3m_change": {
       "coming_project": null,
       "missing_reason": null,
-      "notes": "3M window: 2026-09-24 to 2026-12-24 (latest Kim-Wright observation minus 3 calendar months). Change -12.9 bp. Base level 1.026% on 2026-09-24. Not the same window as the ACM 3-month change (to 2026-12-29).",
+      "notes": "3M window: 2026-09-24 to 2026-12-24 (latest Kim-Wright observation minus 3 calendar months). Change -12.9 bp. Base level 1.026% on 2026-09-24. Not the same window as the ACM 3-month change (to 2026-12-30).",
       "display": "-12.9 bp",
       "id": "p1_kw_tp10_3m_change",
       "label": "Kim-Wright 10Y term premium, 3-month change (24 Sep to 24 Dec 2026)",

@@ -22,7 +22,7 @@ EXPECTED = {
     P1 / "term_premium_acm_kw_2y.png": "19ed07031b289e4f949f89c28aa7c88f839c99661d2c8ec7b7864f645f9aa31c",
     P1 / "term_premium_acm_kw_2y.svg": "1eacacfc4079a4d572d2817a88f971d679f87af08ef227bd18b0e2d6232bc033",
     P3 / "curve_table.csv": "1ee9a27227b01e09cd2c5b567659d35e78446b0f8c7faad9207e18b8cc466b50",
-    P3 / "curve_table.json": "a64a2b9e772d22834cf6d378742aff00de2bc149f5cd5ac1bf4674d731f4c2c5",
+    P3 / "curve_table.json": "029abb89b3861ef0fe1452419df4681a7788e8796155eb9464e741db0b520737",
 }
 
 PUBLIC_MARKETS = ("US", "EA", "JP", "CH")
@@ -149,7 +149,11 @@ def main() -> None:
         confidence="d",
         owner="Fed Staff Desk",
         display=kw_chg["display"],
-        notes=kw_chg["notes"],
+        notes=(
+            "3M window: 2026-09-24 to 2026-12-24 (latest Kim-Wright observation minus 3 calendar months). "
+            "Change -12.9 bp. Base level 1.026% on 2026-09-24. "
+            "Not the same window as the ACM 3-month change (to 2026-12-30)."
+        ),
     )
     tiles["p1_exus_proxy"] = missing(
         id="p1_exus_proxy",
