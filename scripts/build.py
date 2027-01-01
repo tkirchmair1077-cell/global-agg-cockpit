@@ -32,6 +32,84 @@ def esc(value) -> str:
     return html.escape("" if value is None else str(value), quote=True)
 
 
+def inline_md(text: str) -> str:
+    text = esc(text)
+    text = re_sub_bold(text)
+    return text
+
+
+def re_sub_bold(text: str) -> str:
+    out = []
+    i = 0
+    while True:
+        start = text.find("**", i)
+        if start < 0:
+            out.append(text[i:])
+            break
+        end = text.find("**", start + 2)
+        if end < 0:
+            out.append(text[i:])
+            break
+        out.append(text[i:start])
+        out.append("<strong>")
+        out.append(text[start + 2 : end])
+        out.append("</strong>")
+        i = end + 2
+    return "".join(out)
+
+
+def md_to_html(path: Path) -> str:
+    """Render the audited write-up subset: headings, paragraphs, lists, tables, bold."""
+    lines = path.read_text(encoding="utf-8").splitlines()
+    html_bits: list[str] = ['<div class="card writeup">']
+    i = 0
+    while i < len(lines):
+        line = lines[i]
+        if not line.strip():
+            i += 1
+            continue
+        if line.startswith("# "):
+            html_bits.append(f"<h3>{inline_md(line[2:].strip())}</h3>")
+            i += 1
+            continue
+        if line.startswith("|"):
+            rows = []
+            while i < len(lines) and lines[i].startswith("|"):
+                rows.append(lines[i])
+                i += 1
+            body_rows = [r for r in rows if not set(r.replace("|", "").strip()) <= set("-: ")]
+            if body_rows:
+                html_bits.append('<div class="scroll"><table>')
+                for n, row in enumerate(body_rows):
+                    cells = [c.strip() for c in row.strip("|").split("|")]
+                    tag = "th" if n == 0 else "td"
+                    html_bits.append("<tr>" + "".join(f"<{tag}>{inline_md(c)}</{tag}>" for c in cells) + "</tr>")
+                html_bits.append("</table></div>")
+            continue
+        if line.startswith("> "):
+            quote = []
+            while i < len(lines) and (lines[i].startswith("> ") or lines[i].startswith(">")):
+                quote.append(lines[i][2:] if lines[i].startswith("> ") else lines[i][1:])
+                i += 1
+            html_bits.append("<blockquote>" + "".join(f"<p>{inline_md(q)}</p>" for q in quote if q.strip()) + "</blockquote>")
+            continue
+        if line.startswith("- "):
+            html_bits.append("<ul>")
+            while i < len(lines) and lines[i].startswith("- "):
+                html_bits.append(f"<li>{inline_md(lines[i][2:])}</li>")
+                i += 1
+            html_bits.append("</ul>")
+            continue
+        para = [line]
+        i += 1
+        while i < len(lines) and lines[i].strip() and not lines[i].startswith(("#", "|", ">", "- ")):
+            para.append(lines[i])
+            i += 1
+        html_bits.append(f"<p>{inline_md(' '.join(para))}</p>")
+    html_bits.append("</div>")
+    return "".join(html_bits)
+
+
 def parse_date(s: str | None) -> date | None:
     if not s:
         return None
@@ -212,26 +290,81 @@ Global Agg Cockpit P0 · data generated {esc(generated_at)} · research only, no
 """
 
 
+PUBLIC_CURVE_MARKETS = (
+    ("US", "us", "curve_us", "US"),
+    ("EA", "ea", "curve_ea", "Euro area"),
+    ("JP", "jp", "curve_jp", "Japan"),
+    ("CH", "ch", "curve_ch", "Switzerland"),
+)
+CURVE_MEASURES = (
+    ("2s10s", "2s10s"),
+    ("5s30s", "5s30s"),
+    ("10s30s", "10s30s"),
+    ("fly", "2s5s10s fly"),
+)
+
+
+def curve_cell(tile: dict, build_date: date) -> str:
+    stale_attr = "1" if is_stale(tile, build_date) else "0"
+    live_cls = " live" if tile["status"] == "live" else ""
+    as_of = tile["as_of"] or "n/a"
+    return (
+        f'<td class="num{live_cls}" data-tile="{esc(tile["id"])}" data-status="{esc(tile["status"])}" data-stale="{stale_attr}">'
+        f"{fmt_value(tile)}{badges(tile, build_date)}"
+        f'<div class="meta">as of {esc(as_of)}</div></td>'
+    )
+
+
+def curve_percentile_table(tiles: dict, build_date: date, prefix: str, markets: tuple | None = None) -> str:
+    rows = []
+    chosen = markets or PUBLIC_CURVE_MARKETS
+    for _code, slug, field_id, label in chosen:
+        for mslug, mlabel in CURVE_MEASURES:
+            level = tiles[f"p3_{slug}_{mslug}_bp"]
+            rows.append(
+                "<tr>"
+                f"<td>{esc(label)}</td>"
+                f"<td>{esc(mlabel)}</td>"
+                f"{curve_cell(level, build_date)}"
+                f"{curve_cell(tiles[f'p3_{slug}_{mslug}_pct1y'], build_date)}"
+                f"{curve_cell(tiles[f'p3_{slug}_{mslug}_pct5y'], build_date)}"
+                f"{curve_cell(tiles[f'p3_{slug}_{mslug}_pctfull'], build_date)}"
+                f'<td class="why"><a href="{esc(prefix + "reasoning/" + field_id + ".html" if prefix == "" else field_id + ".html")}">Why?</a></td>'
+                "</tr>"
+            )
+    if markets is None:
+        uk = tiles["p3_uk_curve"]
+        rows.append(
+            "<tr>"
+            "<td>UK</td><td>curve percentiles</td>"
+            f"{curve_cell(uk, build_date)}"
+            '<td class="num"><span class="na">n/a</span></td>'
+            '<td class="num"><span class="na">n/a</span></td>'
+            '<td class="num"><span class="na">n/a</span></td>'
+            f'<td class="why" data-field="curve_uk"><a href="{esc(prefix + "reasoning/curve_uk.html" if prefix == "" else "curve_uk.html")}">Why?</a></td>'
+            "</tr>"
+        )
+    return (
+        '<div class="scroll curvetbl"><table>'
+        "<thead><tr><th>Market</th><th>Measure</th><th class=\"num\">Level</th>"
+        "<th class=\"num\">1y pct</th><th class=\"num\">5y pct</th><th class=\"num\">Full pct</th><th>Why?</th></tr></thead>"
+        f"<tbody>{''.join(rows)}</tbody></table></div>"
+    )
+
+
 def build_index(tiles: dict, fields: list[dict], build_date: date, generated_at: str) -> str:
     field = {f["id"]: f for f in fields}
 
     def t(id_):
         return tiles[id_]
 
-    coming_cards = []
-    for fid, title, blurb in (
-        ("p1_term_premium", "P1 · Term premium", "US ACM and Kim-Wright 10Y term premium, level and 3-month change. Slot reserved. No number is shown."),
-        ("p3_curve_percentiles", "P3 · Curve percentiles", "2s10s, 5s30s, 10s30s and 2s5s10s fly percentiles for five markets. Slot reserved. No number is shown."),
-    ):
-        tile = t(fid)
-        coming_cards.append(
-            f'<div class="coming-card" data-field="{fid}" data-tile="{fid}" data-status="coming">'
-            f"<h3>{esc(title)} <span class=\"coming\">COMING</span></h3>"
-            f"<p>{esc(blurb)}</p>"
-            f'<p class="why"><a href="{esc(field[fid]["reasoning"])}">Why?</a></p>'
-            f'<p class="meta">{esc(tile["missing_reason"])}</p>'
-            "</div>"
-        )
+    p1_ids = [
+        "p1_acm_tp10_level",
+        "p1_acm_tp10_3m_change",
+        "p1_kw_tp10_level",
+        "p1_kw_tp10_3m_change",
+        "p1_exus_proxy",
+    ]
 
     duration_rows = []
     for fid, market, yid, score_id in (
@@ -304,26 +437,25 @@ def build_index(tiles: dict, fields: list[dict], build_date: date, generated_at:
         )
 
     body = f"""
-<div class="note"><strong>Read this first.</strong> Market levels are wired to public sources and carry value, unit, as-of date, source, confidence (V / U / d) and owner desk. Decision scores are <strong>n/a</strong>: they are not computed yet. Missing data is n/a and is never imputed. A value older than its max-age shows a <span class="stale">STALE</span> badge. P1 and P3 tiles are marked COMING and contain no numbers. P2 FX valuation is live. ICE, Bloomberg and ISM data are excluded.</div>
+<div class="note"><strong>Read this first.</strong> Market levels are wired to public sources and carry value, unit, as-of date, source, confidence (V / U / d) and owner desk. Decision scores are <strong>n/a</strong>: they are not computed yet. Missing data is n/a and is never imputed. A value older than its max-age shows a <span class="stale">STALE</span> badge. P1 term premium and P3 curve percentiles are live for public markets. The UK curve slot is n/a. P2 FX valuation is live. ICE, Bloomberg and ISM data are excluded.</div>
 
 <section id="scorecard">
 <h2>1 · Decision summary</h2>
 <p class="muted small">One line per decision. Stances stay n/a until scores are computed. Tap a card to jump to its detail.</p>
 <div class="stances">
 <div class="st"><div class="lbl">Duration</div><div class="val"><a href="#duration">n/a</a></div><div class="det">Scores not computed in P0. Live 10Y yields are in the duration table.</div><div class="why"><a href="reasoning/duration_us.html">Why? US duration</a></div></div>
-<div class="st"><div class="lbl">Curve</div><div class="val"><a href="#curve">n/a</a></div><div class="det">Live slopes where public curves exist. Percentiles are P3 COMING.</div><div class="why"><a href="reasoning/curve_us.html">Why? US curve</a></div></div>
+<div class="st"><div class="lbl">Curve</div><div class="val"><a href="#curve">n/a</a></div><div class="det">Live slopes and percentiles for US, euro area, Japan and Switzerland. UK curve percentiles are n/a.</div><div class="why"><a href="reasoning/curve_percentiles.html">Why? Curve percentiles</a></div></div>
 <div class="st"><div class="lbl">FX &amp; hedging</div><div class="val"><a href="#fx">n/a</a></div><div class="det">Base currency CHF. Live spots vs CHF. Valuation composite z is live: positive = rich.</div><div class="why"><a href="reasoning/fx_valuation.html">Why? FX valuation</a></div></div>
 <div class="st"><div class="lbl">Govt vs Credit</div><div class="val"><a href="#credit">n/a</a></div><div class="det">OAS is licensed (ICE) and is not shown. Credit stays n/a.</div><div class="why"><a href="reasoning/credit_usd_ig.html">Why? USD IG</a></div></div>
 <div class="st" style="grid-column:1/-1;border-top-color:#7a8696"><div class="lbl">Risk &amp; regime overlay</div><div class="val"><a href="#risk">n/a</a></div><div class="det">Published FCI uses licensed inputs and is not copied here.</div><div class="why"><a href="reasoning/risk_overlay.html">Why? Risk overlay</a></div></div>
 </div>
 </section>
 
-<section id="coming">
-<h2>2 · Upcoming tiles</h2>
-<p class="small muted">P1 and P3 stay empty until those projects land. P2 FX valuation is in the FX section.</p>
-<div class="coming-grid">
-{''.join(coming_cards)}
-</div>
+<section id="termprem">
+<h2>2 · Term premium</h2>
+<p class="small muted">ACM and Kim-Wright are shown separately and never averaged. The ex-US proxy is n/a. <a href="reasoning/term_premium.html">Why? Term premium</a></p>
+<div data-field="p1_term_premium">{numbers_table(tiles, p1_ids, build_date)}</div>
+<p class="meta">Attribution: Federal Reserve Bank of New York (ACM); Federal Reserve Board (Kim-Wright).</p>
 </section>
 
 <section id="duration">
@@ -340,12 +472,16 @@ def build_index(tiles: dict, fields: list[dict], build_date: date, generated_at:
 
 <section id="curve">
 <h2>4 · Curve</h2>
-<p class="small muted">Live public slopes only. UK 2Y is n/a, so the UK row shows 5s10s. Percentiles and flies are the P3 COMING tile above.</p>
+<p class="small muted">Live public slopes only. UK 2Y is n/a, so the UK row shows 5s10s. Percentiles are in the table below.</p>
 <div class="scroll"><table>
 <thead><tr><th>Market</th><th>Reading</th><th class="num">Slope</th><th class="num">Score</th><th>Why?</th></tr></thead>
 <tbody>
 {''.join(curve_rows)}
 </tbody></table></div>
+<h3 id="curvepct">4a · Curve percentiles</h3>
+<p class="small muted">Levels and percentiles are derived (d) from published yields (V). US, euro area, Japan and Switzerland are shown. The UK slot is n/a because its inputs are third-party and internal. <a href="reasoning/curve_percentiles.html">Why? Curve percentiles</a></p>
+<div data-field="p3_curve_percentiles">{curve_percentile_table(tiles, build_date, prefix="")}</div>
+<p class="meta">Source: SNB (data.snb.ch), non-commercial use.</p>
 </section>
 
 <section id="fx">
@@ -393,9 +529,9 @@ def build_index(tiles: dict, fields: list[dict], build_date: date, generated_at:
 <li>Missing data is n/a. It is never imputed, interpolated or filled from the mockup.</li>
 <li>Rates and FX max-age is 7 days. A live value older than its max-age must show a STALE badge.</li>
 <li>Every cockpit field links to an existing reasoning page.</li>
-<li>P1 and P3 tiles stay COMING until those projects publish real numbers. P2 FX valuation is live.</li>
+<li>P1 term premium and P3 curve percentiles are live. The UK P3 slot is n/a. P2 FX valuation is live.</li>
 </ol>
-<p class="legend small"><span><span class="conf conf-V">V</span> verified</span><span><span class="conf conf-U">U</span> unverified</span><span><span class="conf conf-d">d</span> derived</span><span><span class="stale">STALE</span> past max-age</span><span><span class="coming">COMING</span> later project</span><span><span class="na">n/a</span> missing</span></p>
+<p class="legend small"><span><span class="conf conf-V">V</span> verified</span><span><span class="conf conf-U">U</span> unverified</span><span><span class="conf conf-d">d</span> derived</span><span><span class="stale">STALE</span> past max-age</span><span><span class="na">n/a</span> missing</span></p>
 </section>
 
 <section id="ideas">
@@ -472,40 +608,40 @@ REASONING_PAGES = {
         "file": "curve_us.html",
         "title": "Reasoning: US curve",
         "heading": "US curve",
-        "badge": "SCORE n/a · P3 PERCENTILES COMING",
-        "tiles": ["ust_2y", "ust_10y", "ust_30y", "us_2s10s", "fred_t10y2y", "fred_t10y3m", "score_curve_us", "p3_curve_percentiles"],
+        "badge": "SCORE n/a · P3 PERCENTILES LIVE",
+        "tiles": ["ust_2y", "ust_10y", "ust_30y", "us_2s10s", "fred_t10y2y", "fred_t10y3m", "score_curve_us", "p3_us_2s10s_bp", "p3_us_2s10s_pct1y", "p3_us_5s30s_bp", "p3_us_10s30s_bp", "p3_us_fly_bp"],
         "links": [("https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_yield_curve", "US Treasury")],
     },
     "curve_ea": {
         "file": "curve_ea.html",
         "title": "Reasoning: Euro area curve",
         "heading": "Euro area curve",
-        "badge": "SCORE n/a · P0 STUB",
-        "tiles": ["ea_2y", "ea_10y", "ea_2s10s", "score_curve_ea", "p3_curve_percentiles"],
+        "badge": "SCORE n/a · P3 PERCENTILES LIVE",
+        "tiles": ["ea_2y", "ea_10y", "ea_2s10s", "score_curve_ea", "p3_ea_2s10s_bp", "p3_ea_2s10s_pct1y", "p3_ea_5s30s_bp", "p3_ea_10s30s_bp", "p3_ea_fly_bp"],
         "links": [("https://data.ecb.europa.eu/data/datasets/YC", "ECB yield curve")],
     },
     "curve_uk": {
         "file": "curve_uk.html",
         "title": "Reasoning: UK curve",
         "heading": "UK curve",
-        "badge": "SCORE n/a · P0 STUB",
-        "tiles": ["uk_2y", "uk_5y", "uk_10y", "uk_2s10s", "uk_5s10s", "score_curve_uk"],
+        "badge": "P3 n/a · THIRD-PARTY INPUTS",
+        "tiles": ["uk_2y", "uk_5y", "uk_10y", "uk_2s10s", "uk_5s10s", "score_curve_uk", "p3_uk_curve"],
         "links": [("https://www.bankofengland.co.uk/statistics/yield-curves", "BoE yield curves")],
     },
     "curve_jp": {
         "file": "curve_jp.html",
         "title": "Reasoning: Japan curve",
         "heading": "Japan curve",
-        "badge": "SCORE n/a · P0 STUB",
-        "tiles": ["jp_2y", "jp_10y", "jp_2s10s", "score_curve_jp"],
+        "badge": "SCORE n/a · P3 PERCENTILES LIVE",
+        "tiles": ["jp_2y", "jp_10y", "jp_2s10s", "score_curve_jp", "p3_jp_2s10s_bp", "p3_jp_2s10s_pct1y", "p3_jp_5s30s_bp", "p3_jp_10s30s_bp", "p3_jp_fly_bp"],
         "links": [("https://www.mof.go.jp/english/policy/jgbs/reference/interest_rate/index.htm", "Japan MoF JGB yields")],
     },
     "curve_ch": {
         "file": "curve_ch.html",
         "title": "Reasoning: Switzerland curve",
         "heading": "Switzerland curve",
-        "badge": "SCORE n/a · P0 STUB",
-        "tiles": ["ch_2y", "ch_10y", "ch_2s10s", "score_curve_ch"],
+        "badge": "SCORE n/a · P3 PERCENTILES LIVE",
+        "tiles": ["ch_2y", "ch_10y", "ch_2s10s", "score_curve_ch", "p3_ch_2s10s_bp", "p3_ch_2s10s_pct1y", "p3_ch_5s30s_bp", "p3_ch_10s30s_bp", "p3_ch_fly_bp"],
         "links": [("https://data.snb.ch/en/warehouse/SNB1A/cube/SNB1A@SNB.NSS.KZS.EID", "SNB Confederation curve")],
     },
     "fx_usd": {
@@ -582,11 +718,14 @@ REASONING_PAGES = {
     },
     "term_premium": {
         "file": "term_premium.html",
-        "title": "Reasoning: term premium (P1 coming)",
+        "title": "Reasoning: term premium",
         "heading": "Term premium",
-        "badge": "COMING · P1",
-        "tiles": ["p1_term_premium"],
-        "links": [("https://www.newyorkfed.org/research/data_indicators/term-premia-tabs", "NY Fed ACM term premia")],
+        "badge": "P1 · ACM AND KIM-WRIGHT · NEVER AVERAGED",
+        "tiles": ["p1_acm_tp10_level", "p1_acm_tp10_3m_change", "p1_kw_tp10_level", "p1_kw_tp10_3m_change", "p1_exus_proxy", "p1_term_premium"],
+        "links": [
+            ("https://www.newyorkfed.org/research/data_indicators/term-premia-tabs", "NY Fed ACM term premia"),
+            ("https://www.federalreserve.gov/data/yield-curve-tables/feds200533.csv", "Federal Reserve Board Kim-Wright file"),
+        ],
     },
     "fx_valuation": {
         "file": "fx_valuation.html",
@@ -602,11 +741,16 @@ REASONING_PAGES = {
     },
     "curve_percentiles": {
         "file": "curve_percentiles.html",
-        "title": "Reasoning: curve percentiles (P3 coming)",
+        "title": "Reasoning: curve percentiles",
         "heading": "Curve percentiles",
-        "badge": "COMING · P3",
-        "tiles": ["p3_curve_percentiles"],
-        "links": [],
+        "badge": "P3 · US EA JP CH · UK n/a",
+        "tiles": ["p3_curve_percentiles", "p3_uk_curve"],
+        "links": [
+            ("https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_yield_curve", "US Treasury"),
+            ("https://data.ecb.europa.eu/data/datasets/YC", "ECB yield curve"),
+            ("https://www.mof.go.jp/english/policy/jgbs/reference/interest_rate/index.htm", "Japan MoF JGB yields"),
+            ("https://data.snb.ch/", "SNB data portal"),
+        ],
     },
     "trade_ideas": {
         "file": "trade_ideas.html",
@@ -660,6 +804,47 @@ def fx_valuation_reasoning(tiles: dict, build_date: date) -> str:
 </div>"""
 
 
+def term_premium_reasoning(tiles: dict) -> str:
+    acm = tiles["p1_acm_tp10_level"]
+    chg = tiles["p1_acm_tp10_3m_change"]
+    return (
+        '<div class="card">'
+        f"<p>The NY Fed ACM 10-year term premium was {esc(acm['display'])} on {esc(acm['as_of'])} (V). "
+        f"Over three months it changed {esc(chg['display'])} (d). "
+        "The audited package ended on 29 Dec 2026 at 0.703% (V), with a 3-month change of −14.2 bp (d). "
+        "This page uses the later NY Fed observation of 30 Dec 2026 and recomputes the 3-month change from that date.</p>"
+        "<p>Kim-Wright stays at the audited observation: 0.897% on 24 Dec 2026 (V), 3-month change −12.9 bp (d). "
+        "The two models are shown separately and never averaged. The ex-US proxy is n/a (U).</p>"
+        "<p>Attribution: Federal Reserve Bank of New York (ACM); Federal Reserve Board (Kim-Wright).</p>"
+        "<p>The chart is the audited two-year chart and ends on the audited ACM date of 29 Dec 2026. The level tile above is the 30 Dec refresh.</p>"
+        "</div>"
+        + md_to_html(DATA / "p1_term_premium" / "writeup.md")
+    )
+
+
+def curve_percentiles_reasoning() -> str:
+    bits = [
+        '<div class="card"><p>Percentiles are empirical ranks of 2s10s, 5s30s, 10s30s and the 2s5s10s fly. '
+        "Public markets are the United States, the euro area, Japan and Switzerland. "
+        "The UK slot is n/a because its inputs are third-party and internal.</p>"
+        "<p>Curve objects differ across markets, so cross-market level comparisons are approximate. "
+        "Source: SNB (data.snb.ch), non-commercial use.</p></div>"
+    ]
+    for name in ("us", "ea", "jp", "ch"):
+        bits.append(md_to_html(DATA / "p3_curve" / "writeups" / f"{name}.md"))
+    return "".join(bits)
+
+
+def market_curve_reasoning(page_id: str) -> str:
+    name = page_id.split("_", 1)[1]
+    extra = ""
+    if name == "ch":
+        extra = "<p>Source: SNB (data.snb.ch), non-commercial use.</p>"
+    return f'<div class="card">{extra}<p>Full curve write-up follows. Percentiles are also on the <a href="curve_percentiles.html">curve percentiles</a> page.</p></div>' + md_to_html(
+        DATA / "p3_curve" / "writeups" / f"{name}.md"
+    )
+
+
 def reasoning_text(page_id: str, tiles: dict, build_date: date) -> str:
     if page_id == "duration_us":
         t10 = tiles["ust_10y"]
@@ -679,21 +864,38 @@ def reasoning_text(page_id: str, tiles: dict, build_date: date) -> str:
         if real["status"] == "live" and be["status"] == "live":
             bits.append(f"<p>The 10Y real yield was {real['value']:.2f}% on {real['as_of']} (V). The staff breakeven, nominal minus real on the same date, was {be['value']:.2f}% (d). Breakeven is inflation compensation, not a pure expected-inflation reading.</p>")
         if slope["status"] == "live":
-            bits.append(f"<p>The Treasury 2s10s slope was {slope['value']:.2f} pp on {slope['as_of']} (d). Curve percentiles are not on this page; they are the P3 COMING tile.</p>")
+            bits.append(f"<p>The Treasury 2s10s slope was {slope['value']:.2f} pp on {slope['as_of']} (d). Curve percentiles are on the <a href=\"curve_percentiles.html\">curve percentiles</a> page.</p>")
         if ff["status"] == "live":
             bits.append(f"<p>The fed funds target range upper bound was {ff['value']:.2f}% on {ff['as_of']} (V, FRED). Desk-call probabilities from the mockup are not repeated here because they were not re-fetched as a scored input.</p>")
         if u["status"] == "live":
             bits.append(f"<p>Unemployment was {u['value']:.1f}% in the {u['as_of'][:7]} print (V, BLS via FRED).</p>")
         if pce["status"] == "live":
             bits.append(f"<p>Core PCE inflation was {pce['value']:.1f}% year on year in the {pce['as_of'][:7]} print (d, from the BEA index via FRED).</p>")
-        bits.append("<p>Term premium is a P1 tile and is shown as COMING, with no ACM or Kim-Wright number filled in. Taken together, the live inputs describe the level of US rates. They do not yet add up to a published duration stance.</p>")
+        acm = tiles["p1_acm_tp10_level"]
+        kw = tiles["p1_kw_tp10_level"]
+        bits.append(
+            f"<p>The ACM 10Y term premium was {acm['display']} on {acm['as_of']} (V). "
+            f"The Kim-Wright 10Y term premium was {kw['display']} on {kw['as_of']} (V). "
+            "The two models are shown separately and never averaged. "
+            'See <a href="term_premium.html">term premium</a>. '
+            "Taken together, the live inputs describe the level of US rates. They do not yet add up to a published duration stance.</p>"
+        )
         bits.append("</div>")
         return "".join(bits)
     if page_id == "fx_valuation":
         return fx_valuation_reasoning(tiles, build_date)
-    if page_id in ("term_premium", "curve_percentiles"):
-        proj = {"term_premium": "P1", "fx_valuation": "P2", "curve_percentiles": "P3"}[page_id]
-        return f'<div class="card"><p>This tile is reserved for {proj}. The page exists so the cockpit link resolves. No placeholder number is shown.</p></div>'
+    if page_id == "term_premium":
+        return term_premium_reasoning(tiles)
+    if page_id == "curve_percentiles":
+        return curve_percentiles_reasoning()
+    if page_id in ("curve_us", "curve_ea", "curve_jp", "curve_ch"):
+        return market_curve_reasoning(page_id)
+    if page_id == "curve_uk":
+        return (
+            '<div class="card"><p>UK curve percentiles are <span class="na">n/a</span> on this public site. '
+            "The inputs are third-party and internal, so no UK slope, fly or percentile is shown.</p>"
+            "<p>The public UK 5s10s reading above, where present, is the earlier BoE par-yield slope. It is not a P3 percentile.</p></div>"
+        )
     if page_id.startswith("credit_") or page_id == "risk_overlay":
         return '<div class="card"><p>This field is n/a on the public P0 site. Licensed ICE, Bloomberg or ISM inputs are excluded, and no substitute number is invented.</p></div>'
     if page_id == "trade_ideas":
@@ -715,6 +917,14 @@ def build_reasoning(page_id: str, spec: dict, tiles: dict, history: list[dict], 
         chart = ust_chart(history)
     elif page_id == "fx_valuation":
         chart = '<p class="muted">No chart. The valuation table above is the reading.</p>'
+    elif page_id == "term_premium":
+        chart = (
+            '<div class="chartbox"><img src="../data/p1_term_premium/term_premium_acm_kw_2y.svg" '
+            'alt="ACM and Kim-Wright 10-year term premium over two years"></div>'
+            '<p class="meta">Audited chart. ACM line ends 29 Dec 2026. The level tile uses the 30 Dec 2026 refresh.</p>'
+        )
+    elif page_id == "curve_percentiles":
+        chart = curve_percentile_table(tiles, build_date, prefix="reasoning")
     else:
         chart = '<p class="muted">No chart on this page.</p>'
     score = numbers_table(tiles, [tid for tid in spec["tiles"] if tid.startswith("score_")], build_date) if any(tid.startswith("score_") for tid in spec["tiles"]) else '<p>Score: <span class="na">n/a</span>. P0 does not compute composite scores.</p>'

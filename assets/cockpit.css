@@ -1,6 +1,7 @@
 :root{--ink:#1b2430;--muted:#5b6673;--line:#d9dee5;--bg:#f5f6f8;--card:#ffffff;--navy:#1f3a5f;--pos:#1f6b45;--neg:#9b2c2c;--ex:#8a6d1f;--exbg:#fbf6e6;--live:#e8eef6;--stale:#9b2c2c;--stalebg:#f8e8e6;--coming:#1f3a5f;--comingbg:#eef3f9}
 *{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%}
+html{-webkit-text-size-adjust:100%;overflow-x:hidden}
+body{overflow-x:hidden}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;padding-top:64px}
 .wrap{max-width:760px;margin:0 auto;padding:0 14px 40px}
 nav.topnav{position:fixed;top:0;left:0;right:0;z-index:20;background:#fff;border-bottom:1px solid var(--line)}
@@ -49,6 +50,8 @@ a{color:#1d4f91}
 .coming-card{background:#fff;border:1px dashed #8aa0bb;border-radius:8px;padding:12px 14px}
 .coming-card h3{margin:0 0 6px}
 .chartbox{background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px;margin:10px 0}
+.chartbox img{width:100%;height:auto;display:block}
+.writeup blockquote{margin:8px 0;padding:8px 10px;background:#f7f8fa;border-left:3px solid var(--line)}
 .back{display:inline-block;margin:12px 0 0;font-size:16px}
 .meta{font-size:15px;color:var(--muted)}
 ol.rules{padding-left:22px}
@@ -79,4 +82,16 @@ footer{margin-top:34px;border-top:1px solid var(--line);padding-top:12px;color:v
 .stacktbl td{border:none;padding:1px 0;text-align:left!important;white-space:normal!important}
 .stacktbl td:first-child{font-weight:650;color:var(--navy)}
 .stacktbl td:nth-child(2){font-size:19px;font-weight:650}
+.curvetbl table{min-width:0;display:block}
+.curvetbl thead{display:none}
+.curvetbl tbody,.curvetbl tr,.curvetbl td{display:block}
+.curvetbl tr{padding:8px 10px;border-bottom:1px solid var(--line)}
+.curvetbl td{border:none;padding:2px 0;text-align:left!important;white-space:normal!important}
+.curvetbl td:first-child{font-weight:650;color:var(--navy);font-size:18px}
+.curvetbl td:nth-child(3)::before{content:"Level: ";font-weight:600}
+.curvetbl td:nth-child(4)::before{content:"1y percentile: ";font-weight:600}
+.curvetbl td:nth-child(5)::before{content:"5y percentile: ";font-weight:600}
+.curvetbl td:nth-child(6)::before{content:"Full percentile: ";font-weight:600}
 }
+.curvetbl td.num{white-space:normal}
+.curvetbl .meta{white-space:normal}
