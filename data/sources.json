@@ -63,6 +63,20 @@
       "id": "snb_curve",
       "label": "SNB Confederation spot rates",
       "url": "https://data.snb.ch/en/warehouse/SNB1A/cube/SNB1A@SNB.NSS.KZS.EID",
+      "license": "public",
+      "attribution": "Source: SNB (data.snb.ch), non-commercial use"
+    },
+    {
+      "id": "nyfed_acm",
+      "label": "Federal Reserve Bank of New York (ACM)",
+      "url": "https://www.newyorkfed.org/research/data_indicators/term-premia-tabs",
+      "fetch_url": "https://www.newyorkfed.org/medialibrary/media/research/data_indicators/ACMTermPremium.xls",
+      "license": "public"
+    },
+    {
+      "id": "frb_kim_wright",
+      "label": "Federal Reserve Board (Kim-Wright)",
+      "url": "https://www.federalreserve.gov/data/yield-curve-tables/feds200533.csv",
       "license": "public"
     },
     {

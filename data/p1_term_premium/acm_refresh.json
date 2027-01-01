@@ -1,0 +1,28 @@
+{
+  "fetched_at": "2027-01-01T06:20:00Z",
+  "source": "Federal Reserve Bank of New York, ACMTermPremium.xls, sheet ACM Daily, column ACMTP10",
+  "source_url": "https://www.newyorkfed.org/medialibrary/media/research/data_indicators/ACMTermPremium.xls",
+  "file_sha256": "a021a19dccd29c321d7be31f83c9d68ffa6e3887550bdaa6d1c6a9a15bf3f2b6",
+  "as_of": "2026-12-30",
+  "acm_tp10": 0.7124183371329584,
+  "display": "0.712%",
+  "prior_observation": {
+    "as_of": "2026-12-29",
+    "acm_tp10": 0.7025894036553364,
+    "display": "0.703%"
+  },
+  "window_3m": {
+    "base_date": "2026-09-30",
+    "base_value": 0.8853526112058612,
+    "change_pp": -0.17293427407290274,
+    "change_bp": -17.3,
+    "display": "-17.3 bp",
+    "rule": "latest observation minus the observation 3 calendar months earlier; computed from full precision, then rounded to 1 decimal bp"
+  },
+  "audited_package": {
+    "as_of": "2026-12-29",
+    "level_display": "0.703%",
+    "change_3m_display": "-14.2 bp",
+    "note": "Audited tile.json is kept unchanged. The cockpit shows the refreshed NY Fed observation."
+  }
+}

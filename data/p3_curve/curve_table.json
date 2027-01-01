@@ -1,0 +1,1307 @@
+{
+  "project": "P3 curve percentiles - Global Agg Cockpit (staging)",
+  "built": "2026-12-31 08:17 Europe/Vienna",
+  "reference_date_for_staleness": "2026-12-31",
+  "definitions": {
+    "2s10s": "10y minus 2y, bp",
+    "5s30s": "30y minus 5y, bp",
+    "10s30s": "30y minus 10y, bp",
+    "fly_2s5s10s": "2 x 5y minus 2y minus 10y, bp (positive = 5y cheap vs wings)",
+    "percentile": "empirical percentile rank = 100 x (number of daily observations in the window with value <= latest value) / n; window ends on the as-of date and includes it (causal)",
+    "lookbacks": {
+      "1y": "observations with date > as_of minus 1 calendar year and date <= as_of",
+      "5y": "observations with date > as_of minus 5 calendar years and date <= as_of",
+      "full": "all available daily observations with date <= as_of where every tenor of the measure is published"
+    },
+    "frequency": "daily (business days as published by each source; no filling, no interpolation)",
+    "labels": "V = as published by the official source; d = own calculation from V inputs; U = unverified",
+    "staleness_days": "calendar days from as_of to 2026-12-31; stale = more than 7 days (architecture.md section 4)",
+    "cross_market_note": "Curve objects differ across markets (par vs zero/spot, compounding, coupon convention), so cross-market level comparisons are approximate."
+  },
+  "markets": {
+    "US": {
+      "market": "US",
+      "name": "United States",
+      "curve_object": "U.S. Treasury daily par yield curve (CMT): par yields, semi-annual bond-equivalent basis, % p.a.",
+      "sources": [
+        "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/{YYYY}/all?type=daily_treasury_yield_curve (1990-2026)",
+        "https://fred.stlouisfed.org/series/DGS2, DGS5, DGS10, DGS30 (Treasury CMT via FRED; used only before 1990-01-02)"
+      ],
+      "frequency": "daily",
+      "curve_last_date": "2026-12-30",
+      "retrieval": {
+        "retrieved": "2026-12-31 07:41 Europe/Vienna",
+        "detail": "Treasury daily par yield curve CSV 1990-2026 pulled 2026-12-31 07:41 (2026 file identical to the copy retrieved 2026-12-31 06:17); FRED DGS2/5/10/30 copies from https://fred.stlouisfed.org/series/DGS10, retrieved 2026-12-31 07:44, used only before 1990-01-02"
+      },
+      "attribution": "Source: U.S. Department of the Treasury, Daily Treasury Par Yield Curve Rates. Pre-1990 history: Board of Governors of the Federal Reserve System (US), Market Yield on U.S. Treasury Securities at constant maturity (DGS2, DGS5, DGS10, DGS30), retrieved from FRED, Federal Reserve Bank of St. Louis. Term-premium context: Federal Reserve Bank of New York, ACM Treasury term premia (Adrian, Crump and Moench); not an official estimate of the New York Fed.",
+      "measures": {
+        "2s10s": {
+          "status": "ok",
+          "level_bp": 23.0,
+          "level_label": "d",
+          "as_of": "2026-12-30",
+          "staleness_days": 1,
+          "stale": false,
+          "tenor_yields_pct": {
+            "2y": 4.83,
+            "10y": 5.06
+          },
+          "tenor_label": "V",
+          "percentiles": {
+            "1y": {
+              "percentile": 9.2,
+              "n_obs": 250,
+              "window_start": "2025-12-31",
+              "window_end": "2026-12-30",
+              "min_bp": 14.0,
+              "max_bp": 74.0,
+              "label": "d"
+            },
+            "5y": {
+              "percentile": 55.6,
+              "n_obs": 1248,
+              "window_start": "2021-12-31",
+              "window_end": "2026-12-30",
+              "min_bp": -108.0,
+              "max_bp": 89.0,
+              "label": "d"
+            },
+            "full": {
+              "percentile": 27.2,
+              "n_obs": 12641,
+              "window_start": "1976-06-01",
+              "window_end": "2026-12-30",
+              "min_bp": -241.0,
+              "max_bp": 291.0,
+              "label": "d"
+            }
+          },
+          "change_1m": {
+            "ref_date": "2026-11-30",
+            "change_bp": 4.0,
+            "label": "d"
+          },
+          "change_3m": {
+            "ref_date": "2026-09-30",
+            "change_bp": -18.0,
+            "label": "d"
+          },
+          "change_1y": {
+            "ref_date": "2025-12-30",
+            "change_bp": -46.0,
+            "label": "d"
+          },
+          "curve_object": "U.S. Treasury daily par yield curve (CMT): par yields, semi-annual bond-equivalent basis, % p.a.",
+          "sources": [
+            "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/{YYYY}/all?type=daily_treasury_yield_curve (1990-2026)",
+            "https://fred.stlouisfed.org/series/DGS2, DGS5, DGS10, DGS30 (Treasury CMT via FRED; used only before 1990-01-02)"
+          ],
+          "retrieved": "2026-12-31 07:41 Europe/Vienna",
+          "frequency": "daily"
+        },
+        "5s30s": {
+          "status": "ok",
+          "level_bp": 60.0,
+          "level_label": "d",
+          "as_of": "2026-12-30",
+          "staleness_days": 1,
+          "stale": false,
+          "tenor_yields_pct": {
+            "5y": 4.87,
+            "30y": 5.47
+          },
+          "tenor_label": "V",
+          "percentiles": {
+            "1y": {
+              "percentile": 27.6,
+              "n_obs": 250,
+              "window_start": "2025-12-31",
+              "window_end": "2026-12-30",
+              "min_bp": 41.0,
+              "max_bp": 114.0,
+              "label": "d"
+            },
+            "5y": {
+              "percentile": 69.6,
+              "n_obs": 1248,
+              "window_start": "2021-12-31",
+              "window_end": "2026-12-30",
+              "min_bp": -46.0,
+              "max_bp": 124.0,
+              "label": "d"
+            },
+            "full": {
+              "percentile": 51.7,
+              "n_obs": 11469,
+              "window_start": "1977-02-15",
+              "window_end": "2026-12-30",
+              "min_bp": -156.0,
+              "max_bp": 302.0,
+              "label": "d"
+            }
+          },
+          "change_1m": {
+            "ref_date": "2026-11-30",
+            "change_bp": 5.0,
+            "label": "d"
+          },
+          "change_3m": {
+            "ref_date": "2026-09-30",
+            "change_bp": 5.0,
+            "label": "d"
+          },
+          "change_1y": {
+            "ref_date": "2025-12-30",
+            "change_bp": -53.0,
+            "label": "d"
+          },
+          "curve_object": "U.S. Treasury daily par yield curve (CMT): par yields, semi-annual bond-equivalent basis, % p.a.",
+          "sources": [
+            "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/{YYYY}/all?type=daily_treasury_yield_curve (1990-2026)",
+            "https://fred.stlouisfed.org/series/DGS2, DGS5, DGS10, DGS30 (Treasury CMT via FRED; used only before 1990-01-02)"
+          ],
+          "retrieved": "2026-12-31 07:41 Europe/Vienna",
+          "frequency": "daily"
+        },
+        "10s30s": {
+          "status": "ok",
+          "level_bp": 41.0,
+          "level_label": "d",
+          "as_of": "2026-12-30",
+          "staleness_days": 1,
+          "stale": false,
+          "tenor_yields_pct": {
+            "10y": 5.06,
+            "30y": 5.47
+          },
+          "tenor_label": "V",
+          "percentiles": {
+            "1y": {
+              "percentile": 30.0,
+              "n_obs": 250,
+              "window_start": "2025-12-31",
+              "window_end": "2026-12-30",
+              "min_bp": 29.0,
+              "max_bp": 68.0,
+              "label": "d"
+            },
+            "5y": {
+              "percentile": 71.3,
+              "n_obs": 1248,
+              "window_start": "2021-12-31",
+              "window_end": "2026-12-30",
+              "min_bp": -16.0,
+              "max_bp": 69.0,
+              "label": "d"
+            },
+            "full": {
+              "percentile": 62.2,
+              "n_obs": 11469,
+              "window_start": "1977-02-15",
+              "window_end": "2026-12-30",
+              "min_bp": -84.0,
+              "max_bp": 160.0,
+              "label": "d"
+            }
+          },
+          "change_1m": {
+            "ref_date": "2026-11-30",
+            "change_bp": 3.0,
+            "label": "d"
+          },
+          "change_3m": {
+            "ref_date": "2026-09-30",
+            "change_bp": 6.0,
+            "label": "d"
+          },
+          "change_1y": {
+            "ref_date": "2025-12-30",
+            "change_bp": -26.0,
+            "label": "d"
+          },
+          "curve_object": "U.S. Treasury daily par yield curve (CMT): par yields, semi-annual bond-equivalent basis, % p.a.",
+          "sources": [
+            "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/{YYYY}/all?type=daily_treasury_yield_curve (1990-2026)",
+            "https://fred.stlouisfed.org/series/DGS2, DGS5, DGS10, DGS30 (Treasury CMT via FRED; used only before 1990-01-02)"
+          ],
+          "retrieved": "2026-12-31 07:41 Europe/Vienna",
+          "frequency": "daily"
+        },
+        "fly_2s5s10s": {
+          "status": "ok",
+          "level_bp": -15.0,
+          "level_label": "d",
+          "as_of": "2026-12-30",
+          "staleness_days": 1,
+          "stale": false,
+          "tenor_yields_pct": {
+            "2y": 4.83,
+            "5y": 4.87,
+            "10y": 5.06
+          },
+          "tenor_label": "V",
+          "percentiles": {
+            "1y": {
+              "percentile": 62.4,
+              "n_obs": 250,
+              "window_start": "2025-12-31",
+              "window_end": "2026-12-30",
+              "min_bp": -33.0,
+              "max_bp": 2.0,
+              "label": "d"
+            },
+            "5y": {
+              "percentile": 71.1,
+              "n_obs": 1248,
+              "window_start": "2021-12-31",
+              "window_end": "2026-12-30",
+              "min_bp": -59.0,
+              "max_bp": 37.0,
+              "label": "d"
+            },
+            "full": {
+              "percentile": 24.6,
+              "n_obs": 12641,
+              "window_start": "1976-06-01",
+              "window_end": "2026-12-30",
+              "min_bp": -123.0,
+              "max_bp": 103.0,
+              "label": "d"
+            }
+          },
+          "change_1m": {
+            "ref_date": "2026-11-30",
+            "change_bp": 0.0,
+            "label": "d"
+          },
+          "change_3m": {
+            "ref_date": "2026-09-30",
+            "change_bp": -16.0,
+            "label": "d"
+          },
+          "change_1y": {
+            "ref_date": "2025-12-30",
+            "change_bp": 8.0,
+            "label": "d"
+          },
+          "curve_object": "U.S. Treasury daily par yield curve (CMT): par yields, semi-annual bond-equivalent basis, % p.a.",
+          "sources": [
+            "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/{YYYY}/all?type=daily_treasury_yield_curve (1990-2026)",
+            "https://fred.stlouisfed.org/series/DGS2, DGS5, DGS10, DGS30 (Treasury CMT via FRED; used only before 1990-01-02)"
+          ],
+          "retrieved": "2026-12-31 07:41 Europe/Vienna",
+          "frequency": "daily"
+        }
+      }
+    },
+    "EA": {
+      "market": "EA",
+      "name": "Euro area (ECB AAA curve)",
+      "curve_object": "ECB euro area AAA government bond yield curve, Svensson model: zero-coupon spot rates, continuously compounded, % p.a. AAA-rated issuers only (not Bunds).",
+      "sources": [
+        "https://data-api.ecb.europa.eu/service/data/YC/B.U2.EUR.4F.G_N_A.SV_C_YM.SR_{2Y,5Y,10Y,30Y}?format=csvdata"
+      ],
+      "frequency": "daily",
+      "curve_last_date": "2026-12-29",
+      "retrieval": {
+        "retrieved": "2026-12-31 07:42 Europe/Vienna",
+        "detail": "ECB Data Portal YC AAA SR_2Y/5Y/10Y/30Y pulled 2026-12-31 07:42; identical to a pull of 2026-12-31 07:37"
+      },
+      "attribution": "Source: European Central Bank, euro area yield curves (AAA). When ECB information is reproduced, the ECB must be cited as the source.",
+      "measures": {
+        "2s10s": {
+          "status": "ok",
+          "level_bp": 31.2,
+          "level_label": "d",
+          "as_of": "2026-12-29",
+          "staleness_days": 2,
+          "stale": false,
+          "tenor_yields_pct": {
+            "2y": 3.026,
+            "10y": 3.338
+          },
+          "tenor_label": "V",
+          "percentiles": {
+            "1y": {
+              "percentile": 11.3,
+              "n_obs": 256,
+              "window_start": "2025-12-30",
+              "window_end": "2026-12-29",
+              "min_bp": 21.8,
+              "max_bp": 87.9,
+              "label": "d"
+            },
+            "5y": {
+              "percentile": 43.5,
+              "n_obs": 1278,
+              "window_start": "2021-12-30",
+              "window_end": "2026-12-29",
+              "min_bp": -64.4,
+              "max_bp": 95.1,
+              "label": "d"
+            },
+            "full": {
+              "percentile": 21.1,
+              "n_obs": 5705,
+              "window_start": "2004-09-06",
+              "window_end": "2026-12-29",
+              "min_bp": -64.4,
+              "max_bp": 269.8,
+              "label": "d"
+            }
+          },
+          "change_1m": {
+            "ref_date": "2026-11-27",
+            "change_bp": 2.3,
+            "label": "d"
+          },
+          "change_3m": {
+            "ref_date": "2026-09-29",
+            "change_bp": -8.5,
+            "label": "d"
+          },
+          "change_1y": {
+            "ref_date": "2025-12-29",
+            "change_bp": -52.1,
+            "label": "d"
+          },
+          "curve_object": "ECB euro area AAA government bond yield curve, Svensson model: zero-coupon spot rates, continuously compounded, % p.a. AAA-rated issuers only (not Bunds).",
+          "sources": [
+            "https://data-api.ecb.europa.eu/service/data/YC/B.U2.EUR.4F.G_N_A.SV_C_YM.SR_{2Y,5Y,10Y,30Y}?format=csvdata"
+          ],
+          "retrieved": "2026-12-31 07:42 Europe/Vienna",
+          "frequency": "daily"
+        },
+        "5s30s": {
+          "status": "ok",
+          "level_bp": 67.3,
+          "level_label": "d",
+          "as_of": "2026-12-29",
+          "staleness_days": 2,
+          "stale": false,
+          "tenor_yields_pct": {
+            "5y": 3.0578,
+            "30y": 3.7306
+          },
+          "tenor_label": "V",
+          "percentiles": {
+            "1y": {
+              "percentile": 30.9,
+              "n_obs": 256,
+              "window_start": "2025-12-30",
+              "window_end": "2026-12-29",
+              "min_bp": 40.1,
+              "max_bp": 118.8,
+              "label": "d"
+            },
+            "5y": {
+              "percentile": 69.2,
+              "n_obs": 1278,
+              "window_start": "2021-12-30",
+              "window_end": "2026-12-29",
+              "min_bp": -32.3,
+              "max_bp": 118.8,
+              "label": "d"
+            },
+            "full": {
+              "percentile": 28.2,
+              "n_obs": 5705,
+              "window_start": "2004-09-06",
+              "window_end": "2026-12-29",
+              "min_bp": -32.3,
+              "max_bp": 220.2,
+              "label": "d"
+            }
+          },
+          "change_1m": {
+            "ref_date": "2026-11-27",
+            "change_bp": 10.2,
+            "label": "d"
+          },
+          "change_3m": {
+            "ref_date": "2026-09-29",
+            "change_bp": 19.3,
+            "label": "d"
+          },
+          "change_1y": {
+            "ref_date": "2025-12-29",
+            "change_bp": -37.8,
+            "label": "d"
+          },
+          "curve_object": "ECB euro area AAA government bond yield curve, Svensson model: zero-coupon spot rates, continuously compounded, % p.a. AAA-rated issuers only (not Bunds).",
+          "sources": [
+            "https://data-api.ecb.europa.eu/service/data/YC/B.U2.EUR.4F.G_N_A.SV_C_YM.SR_{2Y,5Y,10Y,30Y}?format=csvdata"
+          ],
+          "retrieved": "2026-12-31 07:42 Europe/Vienna",
+          "frequency": "daily"
+        },
+        "10s30s": {
+          "status": "ok",
+          "level_bp": 39.3,
+          "level_label": "d",
+          "as_of": "2026-12-29",
+          "staleness_days": 2,
+          "stale": false,
+          "tenor_yields_pct": {
+            "10y": 3.338,
+            "30y": 3.7306
+          },
+          "tenor_label": "V",
+          "percentiles": {
+            "1y": {
+              "percentile": 34.4,
+              "n_obs": 256,
+              "window_start": "2025-12-30",
+              "window_end": "2026-12-29",
+              "min_bp": 17.3,
+              "max_bp": 65.3,
+              "label": "d"
+            },
+            "5y": {
+              "percentile": 78.8,
+              "n_obs": 1278,
+              "window_start": "2021-12-30",
+              "window_end": "2026-12-29",
+              "min_bp": -31.6,
+              "max_bp": 65.3,
+              "label": "d"
+            },
+            "full": {
+              "percentile": 32.7,
+              "n_obs": 5705,
+              "window_start": "2004-09-06",
+              "window_end": "2026-12-29",
+              "min_bp": -31.6,
+              "max_bp": 102.3,
+              "label": "d"
+            }
+          },
+          "change_1m": {
+            "ref_date": "2026-11-27",
+            "change_bp": 8.2,
+            "label": "d"
+          },
+          "change_3m": {
+            "ref_date": "2026-09-29",
+            "change_bp": 17.0,
+            "label": "d"
+          },
+          "change_1y": {
+            "ref_date": "2025-12-29",
+            "change_bp": -14.9,
+            "label": "d"
+          },
+          "curve_object": "ECB euro area AAA government bond yield curve, Svensson model: zero-coupon spot rates, continuously compounded, % p.a. AAA-rated issuers only (not Bunds).",
+          "sources": [
+            "https://data-api.ecb.europa.eu/service/data/YC/B.U2.EUR.4F.G_N_A.SV_C_YM.SR_{2Y,5Y,10Y,30Y}?format=csvdata"
+          ],
+          "retrieved": "2026-12-31 07:42 Europe/Vienna",
+          "frequency": "daily"
+        },
+        "fly_2s5s10s": {
+          "status": "ok",
+          "level_bp": -24.8,
+          "level_label": "d",
+          "as_of": "2026-12-29",
+          "staleness_days": 2,
+          "stale": false,
+          "tenor_yields_pct": {
+            "2y": 3.026,
+            "5y": 3.0578,
+            "10y": 3.338
+          },
+          "tenor_label": "V",
+          "percentiles": {
+            "1y": {
+              "percentile": 12.9,
+              "n_obs": 256,
+              "window_start": "2025-12-30",
+              "window_end": "2026-12-29",
+              "min_bp": -28.5,
+              "max_bp": -8.3,
+              "label": "d"
+            },
+            "5y": {
+              "percentile": 42.2,
+              "n_obs": 1278,
+              "window_start": "2021-12-30",
+              "window_end": "2026-12-29",
+              "min_bp": -75.0,
+              "max_bp": 38.5,
+              "label": "d"
+            },
+            "full": {
+              "percentile": 40.0,
+              "n_obs": 5705,
+              "window_start": "2004-09-06",
+              "window_end": "2026-12-29",
+              "min_bp": -75.0,
+              "max_bp": 44.8,
+              "label": "d"
+            }
+          },
+          "change_1m": {
+            "ref_date": "2026-11-27",
+            "change_bp": -1.7,
+            "label": "d"
+          },
+          "change_3m": {
+            "ref_date": "2026-09-29",
+            "change_bp": -13.0,
+            "label": "d"
+          },
+          "change_1y": {
+            "ref_date": "2025-12-29",
+            "change_bp": -6.3,
+            "label": "d"
+          },
+          "curve_object": "ECB euro area AAA government bond yield curve, Svensson model: zero-coupon spot rates, continuously compounded, % p.a. AAA-rated issuers only (not Bunds).",
+          "sources": [
+            "https://data-api.ecb.europa.eu/service/data/YC/B.U2.EUR.4F.G_N_A.SV_C_YM.SR_{2Y,5Y,10Y,30Y}?format=csvdata"
+          ],
+          "retrieved": "2026-12-31 07:42 Europe/Vienna",
+          "frequency": "daily"
+        }
+      }
+    },
+    "JP": {
+      "market": "JP",
+      "name": "Japan",
+      "curve_object": "MoF Japan JGB constant-maturity yields, par yields as published by MoF, % p.a. semi-annual compound interest rate on a constant-maturity basis (MoF Interest Rate Q&A, V).",
+      "sources": [
+        "https://www.mof.go.jp/english/policy/jgbs/reference/interest_rate/jgbcme_all.csv and jgbcme.csv"
+      ],
+      "frequency": "daily",
+      "curve_last_date": "2026-12-25",
+      "retrieval": {
+        "retrieved": "2026-12-28 08:13 Europe/Vienna",
+        "detail": "MoF jgbcme_all.csv and jgbcme.csv retrieved by Research Manager 2026-12-28 08:13 (RM-117) into jgb_par_unified.csv; December file re-checked 2026-12-31 07:42, still ends 2026-12-25"
+      },
+      "attribution": "Source: Ministry of Finance, Japan, Interest Rate (JGB constant-maturity yields).",
+      "measures": {
+        "2s10s": {
+          "status": "ok",
+          "level_bp": 87.3,
+          "level_label": "d",
+          "as_of": "2026-12-25",
+          "staleness_days": 6,
+          "stale": false,
+          "tenor_yields_pct": {
+            "2y": 1.892,
+            "10y": 2.765
+          },
+          "tenor_label": "V",
+          "percentiles": {
+            "1y": {
+              "percentile": 5.4,
+              "n_obs": 242,
+              "window_start": "2025-12-26",
+              "window_end": "2026-12-25",
+              "min_bp": 79.0,
+              "max_bp": 143.2,
+              "label": "d"
+            },
+            "5y": {
+              "percentile": 79.9,
+              "n_obs": 1221,
+              "window_start": "2021-12-27",
+              "window_end": "2026-12-25",
+              "min_bp": 17.3,
+              "max_bp": 143.2,
+              "label": "d"
+            },
+            "full": {
+              "percentile": 51.2,
+              "n_obs": 10007,
+              "window_start": "1986-07-05",
+              "window_end": "2026-12-25",
+              "min_bp": -71.9,
+              "max_bp": 267.5,
+              "label": "d"
+            }
+          },
+          "change_1m": {
+            "ref_date": "2026-11-25",
+            "change_bp": -10.9,
+            "label": "d"
+          },
+          "change_3m": {
+            "ref_date": "2026-09-25",
+            "change_bp": -25.0,
+            "label": "d"
+          },
+          "change_1y": {
+            "ref_date": "2025-12-25",
+            "change_bp": -2.2,
+            "label": "d"
+          },
+          "curve_object": "MoF Japan JGB constant-maturity yields, par yields as published by MoF, % p.a. semi-annual compound interest rate on a constant-maturity basis (MoF Interest Rate Q&A, V).",
+          "sources": [
+            "https://www.mof.go.jp/english/policy/jgbs/reference/interest_rate/jgbcme_all.csv and jgbcme.csv"
+          ],
+          "retrieved": "2026-12-28 08:13 Europe/Vienna",
+          "frequency": "daily"
+        },
+        "5s30s": {
+          "status": "ok",
+          "level_bp": 186.8,
+          "level_label": "d",
+          "as_of": "2026-12-25",
+          "staleness_days": 6,
+          "stale": false,
+          "tenor_yields_pct": {
+            "5y": 2.164,
+            "30y": 4.032
+          },
+          "tenor_label": "V",
+          "percentiles": {
+            "1y": {
+              "percentile": 71.1,
+              "n_obs": 242,
+              "window_start": "2025-12-26",
+              "window_end": "2026-12-25",
+              "min_bp": 164.3,
+              "max_bp": 206.2,
+              "label": "d"
+            },
+            "5y": {
+              "percentile": 86.5,
+              "n_obs": 1221,
+              "window_start": "2021-12-27",
+              "window_end": "2026-12-25",
+              "min_bp": 73.2,
+              "max_bp": 206.2,
+              "label": "d"
+            },
+            "full": {
+              "percentile": 94.4,
+              "n_obs": 6691,
+              "window_start": "1999-09-02",
+              "window_end": "2026-12-25",
+              "min_bp": 35.9,
+              "max_bp": 206.2,
+              "label": "d"
+            }
+          },
+          "change_1m": {
+            "ref_date": "2026-11-25",
+            "change_bp": -6.0,
+            "label": "d"
+          },
+          "change_3m": {
+            "ref_date": "2026-09-25",
+            "change_bp": 17.9,
+            "label": "d"
+          },
+          "change_1y": {
+            "ref_date": "2025-12-25",
+            "change_bp": 6.3,
+            "label": "d"
+          },
+          "curve_object": "MoF Japan JGB constant-maturity yields, par yields as published by MoF, % p.a. semi-annual compound interest rate on a constant-maturity basis (MoF Interest Rate Q&A, V).",
+          "sources": [
+            "https://www.mof.go.jp/english/policy/jgbs/reference/interest_rate/jgbcme_all.csv and jgbcme.csv"
+          ],
+          "retrieved": "2026-12-28 08:13 Europe/Vienna",
+          "frequency": "daily"
+        },
+        "10s30s": {
+          "status": "ok",
+          "level_bp": 126.7,
+          "level_label": "d",
+          "as_of": "2026-12-25",
+          "staleness_days": 6,
+          "stale": false,
+          "tenor_yields_pct": {
+            "10y": 2.765,
+            "30y": 4.032
+          },
+          "tenor_label": "V",
+          "percentiles": {
+            "1y": {
+              "percentile": 86.4,
+              "n_obs": 242,
+              "window_start": "2025-12-26",
+              "window_end": "2026-12-25",
+              "min_bp": 103.0,
+              "max_bp": 143.5,
+              "label": "d"
+            },
+            "5y": {
+              "percentile": 82.4,
+              "n_obs": 1221,
+              "window_start": "2021-12-27",
+              "window_end": "2026-12-25",
+              "min_bp": 56.0,
+              "max_bp": 158.1,
+              "label": "d"
+            },
+            "full": {
+              "percentile": 96.8,
+              "n_obs": 6691,
+              "window_start": "1999-09-02",
+              "window_end": "2026-12-25",
+              "min_bp": 28.5,
+              "max_bp": 158.1,
+              "label": "d"
+            }
+          },
+          "change_1m": {
+            "ref_date": "2026-11-25",
+            "change_bp": -1.8,
+            "label": "d"
+          },
+          "change_3m": {
+            "ref_date": "2026-09-25",
+            "change_bp": 22.6,
+            "label": "d"
+          },
+          "change_1y": {
+            "ref_date": "2025-12-25",
+            "change_bp": -4.0,
+            "label": "d"
+          },
+          "curve_object": "MoF Japan JGB constant-maturity yields, par yields as published by MoF, % p.a. semi-annual compound interest rate on a constant-maturity basis (MoF Interest Rate Q&A, V).",
+          "sources": [
+            "https://www.mof.go.jp/english/policy/jgbs/reference/interest_rate/jgbcme_all.csv and jgbcme.csv"
+          ],
+          "retrieved": "2026-12-28 08:13 Europe/Vienna",
+          "frequency": "daily"
+        },
+        "fly_2s5s10s": {
+          "status": "ok",
+          "level_bp": -32.9,
+          "level_label": "d",
+          "as_of": "2026-12-25",
+          "staleness_days": 6,
+          "stale": false,
+          "tenor_yields_pct": {
+            "2y": 1.892,
+            "5y": 2.164,
+            "10y": 2.765
+          },
+          "tenor_label": "V",
+          "percentiles": {
+            "1y": {
+              "percentile": 3.3,
+              "n_obs": 242,
+              "window_start": "2025-12-26",
+              "window_end": "2026-12-25",
+              "min_bp": -34.0,
+              "max_bp": -6.5,
+              "label": "d"
+            },
+            "5y": {
+              "percentile": 0.7,
+              "n_obs": 1221,
+              "window_start": "2021-12-27",
+              "window_end": "2026-12-25",
+              "min_bp": -34.0,
+              "max_bp": 11.6,
+              "label": "d"
+            },
+            "full": {
+              "percentile": 21.0,
+              "n_obs": 10007,
+              "window_start": "1986-07-05",
+              "window_end": "2026-12-25",
+              "min_bp": -109.1,
+              "max_bp": 82.3,
+              "label": "d"
+            }
+          },
+          "change_1m": {
+            "ref_date": "2026-11-25",
+            "change_bp": -2.5,
+            "label": "d"
+          },
+          "change_3m": {
+            "ref_date": "2026-09-25",
+            "change_bp": -15.6,
+            "label": "d"
+          },
+          "change_1y": {
+            "ref_date": "2025-12-25",
+            "change_bp": -22.8,
+            "label": "d"
+          },
+          "curve_object": "MoF Japan JGB constant-maturity yields, par yields as published by MoF, % p.a. semi-annual compound interest rate on a constant-maturity basis (MoF Interest Rate Q&A, V).",
+          "sources": [
+            "https://www.mof.go.jp/english/policy/jgbs/reference/interest_rate/jgbcme_all.csv and jgbcme.csv"
+          ],
+          "retrieved": "2026-12-28 08:13 Europe/Vienna",
+          "frequency": "daily"
+        }
+      }
+    },
+    "CH": {
+      "market": "CH",
+      "name": "Switzerland",
+      "curve_object": "SNB spot interest rates (Kassazinsaetze) for CHF Swiss Confederation bond issues, % p.a.; SNB methodology describes NSS spot rates as continuous (stetige Kassazinssaetze). History to 2025-07-31 from cube rendoblid; 2025-08-04 to 2026-12-29 from the SNB NSS cube SNB1A@SNB.NSS.KZS.EID (daily, 11:00, not aggregated). That the two cubes share one methodology rests only on identical values on the overlap (U).",
+      "sources": [
+        "https://data.snb.ch/api/cube/rendoblid/data/csv/en (to 2025-07-31)",
+        "SNB data portal cube SNB1A@SNB.NSS.KZS.EID, daily file retrieved by Research Manager 2026-12-31 (raw/ch_fix/snb_nss_kzs_eid_full.csv)",
+        "https://data.snb.ch/api/cube/rendeiduebd/data/csv/en (cross-check, to 2026-11-30)"
+      ],
+      "frequency": "daily",
+      "curve_last_date": "2026-12-29",
+      "retrieval": {
+        "retrieved": "2026-12-31 08:03 Europe/Vienna",
+        "detail": "rendoblid pulled 2026-12-31 07:42 (ends 2025-07-31); NSS cube SNB1A@SNB.NSS.KZS.EID retrieved by Research Manager 2026-12-31 08:03 (edition 2026-12-30 08:31, last obs 2026-12-29); rendeiduebd cross-check pulled 2026-12-31 08:14"
+      },
+      "attribution": "Source: Swiss National Bank data portal, cubes rendoblid, SNB1A@SNB.NSS.KZS.EID and rendeiduebd.",
+      "measures": {
+        "2s10s": {
+          "status": "ok",
+          "level_bp": 28.0,
+          "level_label": "d",
+          "as_of": "2026-12-29",
+          "staleness_days": 2,
+          "stale": false,
+          "tenor_yields_pct": {
+            "2y": 0.363,
+            "10y": 0.643
+          },
+          "tenor_label": "V",
+          "percentiles": {
+            "1y": {
+              "percentile": 21.1,
+              "n_obs": 251,
+              "window_start": "2025-12-30",
+              "window_end": "2026-12-29",
+              "min_bp": 19.4,
+              "max_bp": 46.2,
+              "label": "d"
+            },
+            "5y": {
+              "percentile": 48.5,
+              "n_obs": 1255,
+              "window_start": "2021-12-30",
+              "window_end": "2026-12-29",
+              "min_bp": -38.1,
+              "max_bp": 109.6,
+              "label": "d"
+            },
+            "full": {
+              "percentile": 18.1,
+              "n_obs": 7888,
+              "window_start": "1988-01-04",
+              "window_end": "2026-12-29",
+              "min_bp": -178.9,
+              "max_bp": 236.8,
+              "label": "d"
+            }
+          },
+          "change_1m": {
+            "ref_date": "2026-11-27",
+            "change_bp": 8.6,
+            "label": "d"
+          },
+          "change_3m": {
+            "ref_date": "2026-09-29",
+            "change_bp": -3.0,
+            "label": "d"
+          },
+          "change_1y": {
+            "ref_date": "2025-12-29",
+            "change_bp": -10.0,
+            "label": "d"
+          },
+          "curve_object": "SNB spot interest rates (Kassazinsaetze) for CHF Swiss Confederation bond issues, % p.a.; SNB methodology describes NSS spot rates as continuous (stetige Kassazinssaetze). History to 2025-07-31 from cube rendoblid; 2025-08-04 to 2026-12-29 from the SNB NSS cube SNB1A@SNB.NSS.KZS.EID (daily, 11:00, not aggregated). That the two cubes share one methodology rests only on identical values on the overlap (U).",
+          "sources": [
+            "https://data.snb.ch/api/cube/rendoblid/data/csv/en (to 2025-07-31)",
+            "SNB data portal cube SNB1A@SNB.NSS.KZS.EID, daily file retrieved by Research Manager 2026-12-31 (raw/ch_fix/snb_nss_kzs_eid_full.csv)",
+            "https://data.snb.ch/api/cube/rendeiduebd/data/csv/en (cross-check, to 2026-11-30)"
+          ],
+          "retrieved": "2026-12-31 08:03 Europe/Vienna",
+          "frequency": "daily",
+          "note": "rendoblid to 2025-07-31 spliced with the SNB NSS cube from 2025-08-04 to 2026-12-29; identical on every shared day (see ch_splice). Same methodology across the splice: supported only by identical values (U)."
+        },
+        "5s30s": {
+          "status": "ok",
+          "level_bp": 23.3,
+          "level_label": "d",
+          "as_of": "2026-12-29",
+          "staleness_days": 2,
+          "stale": false,
+          "tenor_yields_pct": {
+            "5y": 0.515,
+            "30y": 0.748
+          },
+          "tenor_label": "V",
+          "percentiles": {
+            "1y": {
+              "percentile": 28.7,
+              "n_obs": 251,
+              "window_start": "2025-12-30",
+              "window_end": "2026-12-29",
+              "min_bp": -0.3,
+              "max_bp": 43.6,
+              "label": "d"
+            },
+            "5y": {
+              "percentile": 52.9,
+              "n_obs": 1255,
+              "window_start": "2021-12-30",
+              "window_end": "2026-12-29",
+              "min_bp": -26.2,
+              "max_bp": 86.6,
+              "label": "d"
+            },
+            "full": {
+              "percentile": 10.7,
+              "n_obs": 7267,
+              "window_start": "1997-12-29",
+              "window_end": "2026-12-29",
+              "min_bp": -26.2,
+              "max_bp": 283.7,
+              "label": "d"
+            }
+          },
+          "change_1m": {
+            "ref_date": "2026-11-27",
+            "change_bp": 8.6,
+            "label": "d"
+          },
+          "change_3m": {
+            "ref_date": "2026-09-29",
+            "change_bp": 17.9,
+            "label": "d"
+          },
+          "change_1y": {
+            "ref_date": "2025-12-29",
+            "change_bp": -10.2,
+            "label": "d"
+          },
+          "curve_object": "SNB spot interest rates (Kassazinsaetze) for CHF Swiss Confederation bond issues, % p.a.; SNB methodology describes NSS spot rates as continuous (stetige Kassazinssaetze). History to 2025-07-31 from cube rendoblid; 2025-08-04 to 2026-12-29 from the SNB NSS cube SNB1A@SNB.NSS.KZS.EID (daily, 11:00, not aggregated). That the two cubes share one methodology rests only on identical values on the overlap (U).",
+          "sources": [
+            "https://data.snb.ch/api/cube/rendoblid/data/csv/en (to 2025-07-31)",
+            "SNB data portal cube SNB1A@SNB.NSS.KZS.EID, daily file retrieved by Research Manager 2026-12-31 (raw/ch_fix/snb_nss_kzs_eid_full.csv)",
+            "https://data.snb.ch/api/cube/rendeiduebd/data/csv/en (cross-check, to 2026-11-30)"
+          ],
+          "retrieved": "2026-12-31 08:03 Europe/Vienna",
+          "frequency": "daily",
+          "note": "rendoblid to 2025-07-31 spliced with the SNB NSS cube from 2025-08-04 to 2026-12-29; identical on every shared day (see ch_splice). Same methodology across the splice: supported only by identical values (U)."
+        },
+        "10s30s": {
+          "status": "ok",
+          "level_bp": 10.5,
+          "level_label": "d",
+          "as_of": "2026-12-29",
+          "staleness_days": 2,
+          "stale": false,
+          "tenor_yields_pct": {
+            "10y": 0.643,
+            "30y": 0.748
+          },
+          "tenor_label": "V",
+          "percentiles": {
+            "1y": {
+              "percentile": 31.5,
+              "n_obs": 251,
+              "window_start": "2025-12-30",
+              "window_end": "2026-12-29",
+              "min_bp": -10.8,
+              "max_bp": 19.3,
+              "label": "d"
+            },
+            "5y": {
+              "percentile": 67.1,
+              "n_obs": 1255,
+              "window_start": "2021-12-30",
+              "window_end": "2026-12-29",
+              "min_bp": -34.1,
+              "max_bp": 37.0,
+              "label": "d"
+            },
+            "full": {
+              "percentile": 13.7,
+              "n_obs": 7267,
+              "window_start": "1997-12-29",
+              "window_end": "2026-12-29",
+              "min_bp": -34.1,
+              "max_bp": 209.1,
+              "label": "d"
+            }
+          },
+          "change_1m": {
+            "ref_date": "2026-11-27",
+            "change_bp": 4.3,
+            "label": "d"
+          },
+          "change_3m": {
+            "ref_date": "2026-09-29",
+            "change_bp": 17.4,
+            "label": "d"
+          },
+          "change_1y": {
+            "ref_date": "2025-12-29",
+            "change_bp": 0.9,
+            "label": "d"
+          },
+          "curve_object": "SNB spot interest rates (Kassazinsaetze) for CHF Swiss Confederation bond issues, % p.a.; SNB methodology describes NSS spot rates as continuous (stetige Kassazinssaetze). History to 2025-07-31 from cube rendoblid; 2025-08-04 to 2026-12-29 from the SNB NSS cube SNB1A@SNB.NSS.KZS.EID (daily, 11:00, not aggregated). That the two cubes share one methodology rests only on identical values on the overlap (U).",
+          "sources": [
+            "https://data.snb.ch/api/cube/rendoblid/data/csv/en (to 2025-07-31)",
+            "SNB data portal cube SNB1A@SNB.NSS.KZS.EID, daily file retrieved by Research Manager 2026-12-31 (raw/ch_fix/snb_nss_kzs_eid_full.csv)",
+            "https://data.snb.ch/api/cube/rendeiduebd/data/csv/en (cross-check, to 2026-11-30)"
+          ],
+          "retrieved": "2026-12-31 08:03 Europe/Vienna",
+          "frequency": "daily",
+          "note": "rendoblid to 2025-07-31 spliced with the SNB NSS cube from 2025-08-04 to 2026-12-29; identical on every shared day (see ch_splice). Same methodology across the splice: supported only by identical values (U)."
+        },
+        "fly_2s5s10s": {
+          "status": "ok",
+          "level_bp": 2.4,
+          "level_label": "d",
+          "as_of": "2026-12-29",
+          "staleness_days": 2,
+          "stale": false,
+          "tenor_yields_pct": {
+            "2y": 0.363,
+            "5y": 0.515,
+            "10y": 0.643
+          },
+          "tenor_label": "V",
+          "percentiles": {
+            "1y": {
+              "percentile": 81.7,
+              "n_obs": 251,
+              "window_start": "2025-12-30",
+              "window_end": "2026-12-29",
+              "min_bp": -13.6,
+              "max_bp": 8.6,
+              "label": "d"
+            },
+            "5y": {
+              "percentile": 84.4,
+              "n_obs": 1255,
+              "window_start": "2021-12-30",
+              "window_end": "2026-12-29",
+              "min_bp": -36.5,
+              "max_bp": 30.4,
+              "label": "d"
+            },
+            "full": {
+              "percentile": 82.5,
+              "n_obs": 7888,
+              "window_start": "1988-01-04",
+              "window_end": "2026-12-29",
+              "min_bp": -123.2,
+              "max_bp": 47.2,
+              "label": "d"
+            }
+          },
+          "change_1m": {
+            "ref_date": "2026-11-27",
+            "change_bp": 0.0,
+            "label": "d"
+          },
+          "change_3m": {
+            "ref_date": "2026-09-29",
+            "change_bp": -4.0,
+            "label": "d"
+          },
+          "change_1y": {
+            "ref_date": "2025-12-29",
+            "change_bp": 12.2,
+            "label": "d"
+          },
+          "curve_object": "SNB spot interest rates (Kassazinsaetze) for CHF Swiss Confederation bond issues, % p.a.; SNB methodology describes NSS spot rates as continuous (stetige Kassazinssaetze). History to 2025-07-31 from cube rendoblid; 2025-08-04 to 2026-12-29 from the SNB NSS cube SNB1A@SNB.NSS.KZS.EID (daily, 11:00, not aggregated). That the two cubes share one methodology rests only on identical values on the overlap (U).",
+          "sources": [
+            "https://data.snb.ch/api/cube/rendoblid/data/csv/en (to 2025-07-31)",
+            "SNB data portal cube SNB1A@SNB.NSS.KZS.EID, daily file retrieved by Research Manager 2026-12-31 (raw/ch_fix/snb_nss_kzs_eid_full.csv)",
+            "https://data.snb.ch/api/cube/rendeiduebd/data/csv/en (cross-check, to 2026-11-30)"
+          ],
+          "retrieved": "2026-12-31 08:03 Europe/Vienna",
+          "frequency": "daily",
+          "note": "rendoblid to 2025-07-31 spliced with the SNB NSS cube from 2025-08-04 to 2026-12-29; identical on every shared day (see ch_splice). Same methodology across the splice: supported only by identical values (U)."
+        }
+      },
+      "ch_splice": {
+        "rule": "rendoblid values for dates <= 2025-07-31; NSS cube values for dates > 2025-07-31. Splice accepted only because every tenor is identical on every shared day.",
+        "rendoblid_last": "2025-07-31",
+        "nss_first_after_rendoblid": "2025-08-04",
+        "nss_last": "2026-12-29",
+        "nss_days_added": 354,
+        "overlap_check": {
+          "rendoblid_vs_rendeiduebd": {
+            "2y": {
+              "overlap_days_both_published": 7534,
+              "overlap_start": "1988-01-04",
+              "overlap_end": "2025-07-31",
+              "max_abs_diff_pct": 0.0,
+              "n_mismatch": 0,
+              "identical": true
+            },
+            "5y": {
+              "overlap_days_both_published": 7534,
+              "overlap_start": "1988-01-04",
+              "overlap_end": "2025-07-31",
+              "max_abs_diff_pct": 0.0,
+              "n_mismatch": 0,
+              "identical": true
+            },
+            "10y": {
+              "overlap_days_both_published": 7534,
+              "overlap_start": "1988-01-04",
+              "overlap_end": "2025-07-31",
+              "max_abs_diff_pct": 0.0,
+              "n_mismatch": 0,
+              "identical": true
+            },
+            "30y": {
+              "overlap_days_both_published": 6913,
+              "overlap_start": "1997-12-29",
+              "overlap_end": "2025-07-31",
+              "max_abs_diff_pct": 0.0,
+              "n_mismatch": 0,
+              "identical": true
+            }
+          },
+          "rendoblid_vs_nss": {
+            "2y": {
+              "overlap_days_both_published": 7534,
+              "overlap_start": "1988-01-04",
+              "overlap_end": "2025-07-31",
+              "max_abs_diff_pct": 0.0,
+              "n_mismatch": 0,
+              "identical": true
+            },
+            "5y": {
+              "overlap_days_both_published": 7534,
+              "overlap_start": "1988-01-04",
+              "overlap_end": "2025-07-31",
+              "max_abs_diff_pct": 0.0,
+              "n_mismatch": 0,
+              "identical": true
+            },
+            "10y": {
+              "overlap_days_both_published": 7534,
+              "overlap_start": "1988-01-04",
+              "overlap_end": "2025-07-31",
+              "max_abs_diff_pct": 0.0,
+              "n_mismatch": 0,
+              "identical": true
+            },
+            "30y": {
+              "overlap_days_both_published": 6913,
+              "overlap_start": "1997-12-29",
+              "overlap_end": "2025-07-31",
+              "max_abs_diff_pct": 0.0,
+              "n_mismatch": 0,
+              "identical": true
+            }
+          },
+          "rendeiduebd_vs_nss": {
+            "2y": {
+              "overlap_days_both_published": 7869,
+              "overlap_start": "1988-01-04",
+              "overlap_end": "2026-11-30",
+              "max_abs_diff_pct": 0.0,
+              "n_mismatch": 0,
+              "identical": true
+            },
+            "5y": {
+              "overlap_days_both_published": 7869,
+              "overlap_start": "1988-01-04",
+              "overlap_end": "2026-11-30",
+              "max_abs_diff_pct": 0.0,
+              "n_mismatch": 0,
+              "identical": true
+            },
+            "10y": {
+              "overlap_days_both_published": 7869,
+              "overlap_start": "1988-01-04",
+              "overlap_end": "2026-11-30",
+              "max_abs_diff_pct": 0.0,
+              "n_mismatch": 0,
+              "identical": true
+            },
+            "30y": {
+              "overlap_days_both_published": 7248,
+              "overlap_start": "1997-12-29",
+              "overlap_end": "2026-11-30",
+              "max_abs_diff_pct": 0.0,
+              "n_mismatch": 0,
+              "identical": true
+            }
+          },
+          "last_dates": {
+            "rendoblid": "2025-07-31",
+            "rendeiduebd": "2026-11-30",
+            "nss": "2026-12-29"
+          }
+        },
+        "methodology_identical": "U: rests only on identical values on the overlap; no SNB statement that rendoblid and the NSS cube use the same method was found",
+        "label": "d"
+      },
+      "current_status": "current: NSS cube to 2026-12-29"
+    }
+  },
+  "input_files_sha256": {
+    "US": {
+      "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/1990/all?type=daily_treasury_yield_curve": "d8d5e4bb7ae2f13ccf03a7f50537723a4a5a37e2ebe85da3e32f53328c411d18",
+      "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/1991/all?type=daily_treasury_yield_curve": "d52d81bd96f5e02d8b7a74384d568eaafe36c2a067272e0840c5ea4022c1d4d4",
+      "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/1992/all?type=daily_treasury_yield_curve": "13fb485ff7085d1c8afb70b3bb6fd7fe7c728f7b672a9c1844d7e9e6d26827f9",
+      "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/1993/all?type=daily_treasury_yield_curve": "c5482e2e88fa8256eb513600c44fbcb8bd317e061a840a429676f4d1330cea3d",
+      "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/1994/all?type=daily_treasury_yield_curve": "cea2fce245f7a1be83395a82c4f56e146d2074909255930226551170bf25de18",
+      "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/1995/all?type=daily_treasury_yield_curve": "5815b05e0575a6220d84666346c56bc1fa39d0a4212b89bf0f50a3c09579de15",
+      "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/1996/all?type=daily_treasury_yield_curve": "656992cb54c922745bb7ccf11a57a3dd5fe2f1653f7d8127d04d25f3e3aaa674",
+      "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/1997/all?type=daily_treasury_yield_curve": "3653e22f12846593dc6e0d95a7518acfc2d2f6dd89ec83cc82e2ebeb4586b833",
+      "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/1998/all?type=daily_treasury_yield_curve": "3861b3be824744c1c6c616224fd1b87054dfcf2e8106c7551a589b5fedeb7f4a",
+      "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/1999/all?type=daily_treasury_yield_curve": "36bff57ac81eb582c68e57479c0ad4fbc4ee090e9028886d49b7f1ce434a5aea",
+      "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2000/all?type=daily_treasury_yield_curve": "a8cde4c7a757ac74f7b6257d3778db73a215483002317e19ee9e3f3c524a8a24",
+      "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2001/all?type=daily_treasury_yield_curve": "bc48181de2b452d19b159bc12354653f64ce3b119d7072dbf4aa92fa6998799c",
+      "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2002/all?type=daily_treasury_yield_curve": "33f84b7c6f50bf3ea0ca4703cb51c8d469bbb93dad92f181d42132b7e2359bf7",
+      "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2003/all?type=daily_treasury_yield_curve": "0c255188cf596e5bc42a4e00b9a60649df01fb95a58a3382d7586da83e5cc0e0",
+      "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2004/all?type=daily_treasury_yield_curve": "0f0561773c7a3220fe1eded9a7ba0645790e9239fd3cf569158171fedf2dc969",
+      "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2005/all?type=daily_treasury_yield_curve": "ecf2ab3d1ca1b6ee8e916fee90474028c2d1221b8d236131621ad58020db0552",
+      "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2006/all?type=daily_treasury_yield_curve": "cdbdcd8b32735caa453e00280232ff70c7012c055b7daf7b8cf1d9aaa8c66bfe",
+      "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2007/all?type=daily_treasury_yield_curve": "297f6be4059a605b1ec0f266eb7b8467c3d40504a0dd53341746223276e6e6d8",
+      "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2008/all?type=daily_treasury_yield_curve": "686db01584dd45f67addc243ee0c42339d491171a0e947c8f88ecac78ee0e9ea",
+      "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2009/all?type=daily_treasury_yield_curve": "3c9294cfa71136e1d5330b09a00bf996ecf86c865d593d7ee954d11984a5bdb1",
+      "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2010/all?type=daily_treasury_yield_curve": "f973bd3988989d3e408655cbc7fed89faefbaa8a1c111ec313241fb47fc75e2d",
+      "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2011/all?type=daily_treasury_yield_curve": "224eaf29d6fe7cbccc746c7a8c845f189cf91424bab43f46ca386a74e98d81f7",
+      "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2012/all?type=daily_treasury_yield_curve": "9c889b6e3cb87f40f3760bddb69f05f7525800ac480ef5712b2cf318765fa184",
+      "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2013/all?type=daily_treasury_yield_curve": "1e1a98426d9274afcc68467962f9238104db775b8765e48f45ac7488b33ff338",
+      "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2014/all?type=daily_treasury_yield_curve": "8d560698e03e4c0d8d22ff8be7f5f7c5c0d472b1e33a22b6a75373a57e84aa0f",
+      "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2015/all?type=daily_treasury_yield_curve": "b7665d1ce46d6ed6d08fbda34aae1831de38e274e3c7caed81904042aac9b5bc",
+      "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2016/all?type=daily_treasury_yield_curve": "b4d0a8d86e2734bc64d84d9a9824434d841737621582daeac58f13c7129f325c",
+      "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2017/all?type=daily_treasury_yield_curve": "56074da7c32103a28cf4ba2bdf5eaa12f98fd49852047aef1a6eb16e64bd6e83",
+      "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2018/all?type=daily_treasury_yield_curve": "e8375524a7a8d3e8091bbe7690d0378b9365be09efff5b18b8eefddc25f718d3",
+      "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2019/all?type=daily_treasury_yield_curve": "83fc47c17325e222c45fd3a1eb26c69ae01f62d33b793030b4b8b350ca0a290b",
+      "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2020/all?type=daily_treasury_yield_curve": "edcf1c8be9622f3cd92eb7de1847aefc3977e2118e2ff9af67f46614a5c306a7",
+      "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2021/all?type=daily_treasury_yield_curve": "1be57e49c63a99f6002431a1030c8fbe539b71066c3eaf14f9f58ddc34492cea",
+      "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2022/all?type=daily_treasury_yield_curve": "c33cb2758e5e34c2c23b7ab759d18681091860f3f9e5960112859f64f31cd814",
+      "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2023/all?type=daily_treasury_yield_curve": "edb7f3904e11dcaa502cdcc03ad9b1b16c893802d166ce9bc5fa1118251249d4",
+      "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2024/all?type=daily_treasury_yield_curve": "6775840b76cd7fd41121f61d6f6c60184eca6b2ba49954ec7372c463cbeef34d",
+      "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2025/all?type=daily_treasury_yield_curve": "cf2fa3da7f160384b63d2ead698532b1d76cd9f789ce4911e2304db85b14e6d5",
+      "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2026/all?type=daily_treasury_yield_curve": "db998b511ab50d8193a9b992c840b936eed09f12ddb7d4d0bf1e340caa9f534c",
+      "https://fred.stlouisfed.org/series/DGS10": "02b5ad9efccf4d4dee30896877eb5717284bd39573d1631a540d7020765322ae",
+      "https://fred.stlouisfed.org/series/DGS2": "6ff802f38f37431f585c36846a7d3ad958f4c089228ecb368fa1bdb45fed740c",
+      "https://fred.stlouisfed.org/series/DGS30": "48da02ddc659fbd1f70647e825296ff083f41dd625ad4124f56d4f1933593cf3",
+      "https://fred.stlouisfed.org/series/DGS5": "7c90f16b2300c38f8bd8a10f6bb8f5e297d8e3cda6bd62b9d0aad92a740cc97e"
+    },
+    "EA": {
+      "https://data-api.ecb.europa.eu/service/data/YC/B.U2.EUR.4F.G_N_A.SV_C_YM.SR_10Y?format=csvdata": "ed1463b4063b6ba300cdf9ddd3a6e847b72f8d6741501bb35cc41cdb0aac3744",
+      "https://data-api.ecb.europa.eu/service/data/YC/B.U2.EUR.4F.G_N_A.SV_C_YM.SR_2Y?format=csvdata": "e2a90e13d5f3dbae988c0aeb919f6d5d43f78afedf933dfc8d445890767574cd",
+      "https://data-api.ecb.europa.eu/service/data/YC/B.U2.EUR.4F.G_N_A.SV_C_YM.SR_30Y?format=csvdata": "1ce3c58a21728e43676728de556d673b18ba7ae4b16634da02c1fbe2781b7364",
+      "https://data-api.ecb.europa.eu/service/data/YC/B.U2.EUR.4F.G_N_A.SV_C_YM.SR_5Y?format=csvdata": "9440f59d0ae23f93b1ba917bfd804b4ce87c681823d6643b4d16218e04f8b320"
+    },
+    "JP": {
+      "https://www.mof.go.jp/english/policy/jgbs/reference/interest_rate/jgbcme_all.csv": "f675f2f48d60be56c016b8d3cf9123caaf2bba3ed55337ddfb032493c85869a8"
+    },
+    "CH": {
+      "https://data.snb.ch/api/cube/rendoblid/data/csv/en": "35b0a1dd49eff0a66b9eb7983eaaf2d566e8396af0a041be7b08a1e97180f8fe",
+      "https://data.snb.ch/en/warehouse/SNB1A/cube/SNB1A@SNB.NSS.KZS.EID": "115d1b7f4ab888199adb2747e9098b8e7bcbdcdb2bb1ffe0b49e7ca56c22bc95",
+      "https://data.snb.ch/api/cube/rendeiduebd/data/csv/en": "fa5f67bf9a461101dbda58ceb5b3f889de62f7d0d27d447c1f4989a923e56057"
+    }
+  },
+  "public_subset": {
+    "note": "public subset of audited d49afb43/b83450a8, with UK rows removed and internal paths scrubbed",
+    "audited_curve_table_csv_sha256": "d49afb43157349a5ef856611a26b130aab0f5e0222eefca640bea80b63c41410",
+    "audited_curve_table_json_sha256": "b83450a8d0ad6252d16018d8b7e22096546f54ff0b72a14d9584a66c7d5f0fcf",
+    "removed": "UK rows. UK curve inputs are third-party and internal.",
+    "paths": "Internal box paths replaced with public source URLs or internal data run. Curve numbers are unchanged."
+  }
+}

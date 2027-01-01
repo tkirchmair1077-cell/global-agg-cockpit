@@ -134,16 +134,113 @@ def main() -> int:
             if not tile or tile.get("status") != "live" or tile.get("confidence") != "d":
                 fail(errors, f"{tid} must be a live derived composite")
 
-    # Coming P1 and P3 must exist and carry no numbers
-    for tid, project in (("p1_term_premium", "P1"), ("p3_curve_percentiles", "P3")):
-        tile = tiles.get(tid)
-        if not tile:
-            fail(errors, f"missing coming tile {tid}")
+    expected_p1 = {
+        "tile.json": "cf43e5216ade906d2b4cf4ab67e7457d7a87fb5dcd484c81da5c4e872bddc23d",
+        "writeup.md": "865ab87fbd5b2f8d7ab882dfb7809b608d3568a78f0e3c8314a99520a2cf511a",
+        "term_premium_acm_kw_2y.png": "19ed07031b289e4f949f89c28aa7c88f839c99661d2c8ec7b7864f645f9aa31c",
+        "term_premium_acm_kw_2y.svg": "1eacacfc4079a4d572d2817a88f971d679f87af08ef227bd18b0e2d6232bc033",
+    }
+    for name, expected in expected_p1.items():
+        path = DATA / "p1_term_premium" / name
+        if not path.exists():
+            fail(errors, f"missing audited P1 file {name}")
             continue
-        if tile.get("status") != "coming" or tile.get("value") is not None:
-            fail(errors, f"{tid} must be coming with a null value")
-        if tile.get("coming_project") != project:
-            fail(errors, f"{tid} coming_project must be {project}")
+        got = hashlib.sha256(path.read_bytes()).hexdigest()
+        if got != expected:
+            fail(errors, f"P1 {name} sha256 {got} != audited {expected}")
+
+    # Public subset of audited d49afb43/b83450a8. UK rows are not committed.
+    expected_p3 = {
+        "curve_table.csv": "1ee9a27227b01e09cd2c5b567659d35e78446b0f8c7faad9207e18b8cc466b50",
+        "curve_table.json": "029abb89b3861ef0fe1452419df4681a7788e8796155eb9464e741db0b520737",
+    }
+    for name, expected in expected_p3.items():
+        path = DATA / "p3_curve" / name
+        if not path.exists():
+            fail(errors, f"missing public P3 file {name}")
+            continue
+        got = hashlib.sha256(path.read_bytes()).hexdigest()
+        if got != expected:
+            fail(errors, f"P3 {name} sha256 {got} != public subset {expected}")
+    note = DATA / "p3_curve" / "PUBLIC_SUBSET.md"
+    if not note.exists():
+        fail(errors, "missing P3 public-subset note")
+    else:
+        note_text = note.read_text(encoding="utf-8")
+        for needle in (
+            "public subset of audited d49afb43/b83450a8",
+            "paths scrubbed",
+            "d49afb43157349a5ef856611a26b130aab0f5e0222eefca640bea80b63c41410",
+            "b83450a8d0ad6252d16018d8b7e22096546f54ff0b72a14d9584a66c7d5f0fcf",
+        ):
+            if needle not in note_text:
+                fail(errors, f"P3 public-subset note missing {needle}")
+
+    # Internal UK/GB curve values must not appear anywhere under data/.
+    uk_curve_markers = (
+        '"market": "UK"',
+        '"market": "GB"',
+        '"UK": {',
+        '"GB": {',
+        "GLC nominal",
+        "gilt curve",
+    )
+    for path in sorted(DATA.rglob("*")):
+        if not path.is_file():
+            continue
+        if path.suffix.lower() in {".png", ".jpg", ".jpeg", ".svg", ".webp"}:
+            continue
+        text = path.read_text(encoding="utf-8", errors="replace")
+        rel = path.relative_to(ROOT)
+        if path.name == "curve_table.csv":
+            for line in text.splitlines()[1:]:
+                market = line.split(",", 1)[0]
+                if market in ("UK", "GB"):
+                    fail(errors, f"{rel}: UK/GB curve row is not allowed in data/")
+        for marker in uk_curve_markers:
+            if marker in text:
+                fail(errors, f"{rel}: UK/GB curve value marker {marker!r} is not allowed in data/")
+    curve_doc = json.loads((DATA / "p3_curve" / "curve_table.json").read_text(encoding="utf-8"))
+    for market in curve_doc.get("markets", {}):
+        if market in ("UK", "GB"):
+            fail(errors, f"curve_table.json still contains market {market}")
+    for tid, tile in tiles.items():
+        if tid.startswith(("p3_uk_", "p3_gb_")) and tile.get("value") is not None:
+            fail(errors, f"{tid}: UK/GB curve value must not appear in data/")
+
+    p1 = tiles.get("p1_term_premium")
+    if not p1 or p1.get("status") != "live" or p1.get("value") is None:
+        fail(errors, "p1_term_premium must be live")
+    acm = tiles.get("p1_acm_tp10_level") or {}
+    if acm.get("display") != "0.712%" or acm.get("as_of") != "2026-12-30" or acm.get("confidence") != "V":
+        fail(errors, "ACM 10Y term premium must be the refreshed 0.712% on 2026-12-30 (V)")
+    acm_chg = tiles.get("p1_acm_tp10_3m_change") or {}
+    if acm_chg.get("display") != "-17.3 bp" or acm_chg.get("confidence") != "d":
+        fail(errors, "ACM 3-month change must be the refreshed -17.3 bp (d)")
+    kw = tiles.get("p1_kw_tp10_level") or {}
+    if kw.get("display") != "0.897%" or kw.get("as_of") != "2026-12-24" or kw.get("confidence") != "V":
+        fail(errors, "Kim-Wright 10Y term premium must be 0.897% on 2026-12-24 (V)")
+    kw_chg = tiles.get("p1_kw_tp10_3m_change") or {}
+    if kw_chg.get("display") != "-12.9 bp" or kw_chg.get("confidence") != "d":
+        fail(errors, "Kim-Wright 3-month change must be -12.9 bp (d)")
+    exus = tiles.get("p1_exus_proxy") or {}
+    if exus.get("status") != "missing" or exus.get("value") is not None or exus.get("confidence") != "U":
+        fail(errors, "ex-US term premium proxy must be n/a (U)")
+
+    p3 = tiles.get("p3_curve_percentiles")
+    if not p3 or p3.get("status") != "live" or p3.get("value") is None:
+        fail(errors, "p3_curve_percentiles must be live")
+    for market in ("us", "ea", "jp", "ch"):
+        for measure in ("2s10s", "5s30s", "10s30s", "fly"):
+            tid = f"p3_{market}_{measure}_bp"
+            tile = tiles.get(tid)
+            if not tile or tile.get("status") != "live" or tile.get("confidence") != "d":
+                fail(errors, f"{tid} must be a live derived curve level")
+    uk = tiles.get("p3_uk_curve") or {}
+    if uk.get("status") != "missing" or uk.get("value") is not None:
+        fail(errors, "UK P3 curve must be n/a")
+    if any(tid.startswith("p3_uk_") and tid != "p3_uk_curve" for tid in tiles):
+        fail(errors, "UK P3 curve numbers must not be published as tiles")
 
     pages = html_pages()
     parsed: dict[Path, LinkParser] = {}
@@ -175,13 +272,29 @@ def main() -> int:
                 fail(errors, f"cockpit field {fid} does not link to {field['reasoning']}")
             if not reasoning.exists():
                 fail(errors, f"reasoning page missing for {fid}: {field['reasoning']}")
-        for needle in ("COMING", "p1_term_premium", "p2_fx_valuation", "p3_curve_percentiles", "Composite z vs CHF", "Composite z vs USD"):
+        for needle in (
+            "p1_term_premium",
+            "p2_fx_valuation",
+            "p3_curve_percentiles",
+            "Composite z vs CHF",
+            "Composite z vs USD",
+            "0.712%",
+            "0.897%",
+            "-17.3 bp",
+            "-12.9 bp",
+            "Source: SNB (data.snb.ch), non-commercial use",
+            "Federal Reserve Bank of New York (ACM)",
+            "Federal Reserve Board (Kim-Wright)",
+        ):
             if needle not in index_text:
-                fail(errors, f"index.html missing coming marker {needle}")
-        # Coming cards must not contain a numeric market print
-        for block in re.findall(r'data-status="coming".{0,400}', index_text, re.S):
-            if re.search(r"\d+\.\d+", block):
-                fail(errors, "a coming tile block contains a decimal number")
+                fail(errors, f"index.html missing {needle}")
+        if "COMING" in index_text:
+            fail(errors, "index.html still marks a tile COMING")
+        uk_page = (ROOT / "reasoning" / "curve_uk.html").read_text(encoding="utf-8")
+        if "third-party and internal" not in uk_page or "n/a" not in uk_page:
+            fail(errors, "UK curve page must say the P3 slot is n/a")
+        if "GLC nominal" in uk_page or "GLC nominal" in index_text:
+            fail(errors, "UK curve figures must not be published")
 
     # Stale badges: every rendered live tile past max-age must show STALE
     for page in pages:
@@ -238,6 +351,18 @@ def main() -> int:
         src = (tile.get("source") or "").lower()
         if tile.get("status") == "live" and any(x in src for x in ("bloomberg", "ism", "ice bofa", "ice data")):
             fail(errors, f"{tid}: live tile uses a licensed source")
+
+    # Site output must not contain internal box paths.
+    site_files = [ROOT / "index.html", *sorted((ROOT / "reasoning").glob("*.html")), *sorted((ROOT / "assets").glob("*"))]
+    site_files.extend(p for p in sorted(DATA.rglob("*")) if p.is_file())
+    for path in site_files:
+        if path.name == "template.html" or not path.is_file():
+            continue
+        if path.suffix.lower() in {".png", ".jpg", ".jpeg", ".webp"}:
+            continue
+        text = path.read_text(encoding="utf-8", errors="replace")
+        if "/workspace/" in text:
+            fail(errors, f"{path.relative_to(ROOT)}: site output contains /workspace/")
 
     if errors:
         print("CONSISTENCY CHECK FAILED")
