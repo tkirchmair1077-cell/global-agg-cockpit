@@ -21,8 +21,11 @@
       "face_usd_tag": "V",
       "notional_pct_nav": -7.6,
       "notional_pct_nav_tag": "d",
-      "roll": "Roll to TYM7 5 business days before first notice. First notice date U.",
+      "roll": "Roll to TYM7 on 2027-02-19, the fifth business day before first notice 2027-02-26.",
       "roll_tag": "d",
+      "first_notice": "2027-02-26",
+      "first_notice_tag": "V",
+      "first_notice_source": "CME Group 10-Year T-Note futures calendar",
       "invalidation": "US 10Y close < 4.85%",
       "invalidation_tag": "d"
     }

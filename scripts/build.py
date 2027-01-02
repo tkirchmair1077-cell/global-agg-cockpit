@@ -214,7 +214,20 @@ def tile_cell(tile: dict, build_date: date) -> str:
     )
 
 
+BOOK_NAV = [
+    ("index.html", "Cockpit"),
+    ("allocation.html", "Global Agg allocation"),
+    ("treasury/index.html", "Global Treasury"),
+]
+
+
 def nav_html(current: str, prefix: str) -> str:
+    if current == "index.html":
+        links = []
+        for href, label in BOOK_NAV:
+            cls = ' class="cur" aria-current="page"' if href == current else ""
+            links.append(f'<a href="{esc(href)}"{cls}>{esc(label)}</a>')
+        return '<nav class="topnav" aria-label="Site"><div class="wrap">' + "".join(links) + "</div></nav>"
     items = list(NAV_ITEMS)
     if current.startswith("reasoning/") and current != "reasoning/duration_us.html":
         items.insert(1, (current, "This page"))

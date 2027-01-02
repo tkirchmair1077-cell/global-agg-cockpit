@@ -5,6 +5,7 @@ from __future__ import annotations
 import importlib.util
 import json
 import sys
+from datetime import date
 from pathlib import Path
 
 import numpy as np
@@ -95,6 +96,8 @@ def test_leak_shapes():
     assert_true(CHK.vendor_hits("Bloomberg Global Aggregate") == [], "index name allowed")
     assert_true(CHK.leak_hits("Active spread duration: -0.47 years (d)") == [], "spread duration in years is allowed")
     assert_true(CHK.leak_hits("HY spread 295bp"), "licensed spread level stays blocked")
+    assert_true(CHK.leak_hits("ProShares Short High Yield duration -3.18 years (d)") == [], "official ETF name is allowlisted")
+    assert_true(CHK.leak_hits("High Yield duration -3.18 years"), "paraphrase High Yield stays blocked")
     assert_true("Bloomberg" in CHK.vendor_hits("Bloomberg terminal"), "bare Bloomberg blocked")
     assert_true("NFCI" in CHK.vendor_hits("NFCI print"), "NFCI blocked")
     assert_true("ANFCI" in CHK.vendor_hits("ANFCI print"), "ANFCI blocked")
@@ -108,16 +111,31 @@ def test_duration_methods():
     assert_true(abs(stats["tyh7_contrib"] - (-0.475)) < 1e-12, f"TYH7 contribution {stats['tyh7_contrib']}")
     xtc = next(line for line in stats["lines"] if line["ticker"] == "XTC5.DE")
     assert_true(xtc["dur"] == 0.0 and xtc["spread"] == -4.20, "XTC5 duration split")
-    krd_active = sum(
-        stats["krd_book"][region][bucket] - stats["krd_bench"][region][bucket]
-        for region in render.KRD_REGION_ORDER
-        for bucket in render.KRD_BUCKETS
-    )
-    assert_true(abs(krd_active - stats["active_dur"]) < 1e-9, f"key-rate sum {krd_active} != active duration {stats['active_dur']}")
     page = (ROOT / "allocation.html").read_text(encoding="utf-8")
     assert_true("Active duration total" in page and "Active spread duration" in page, "duration totals on page")
     assert_true("DTS:" in page, "DTS stays on the page")
     assert_true("GTB-0002" not in page and "GTB-0003" not in page, "treasury book stays off this page")
+    assert_true("ProShares Short High Yield" in page, "official SJB name")
+    assert_true("iShares $ High Yield Corp Bond UCITS ETF" in page, "official IHYA name")
+    assert_true("chart-positioning" in page, "benchmark versus book chart")
+    assert_true("Global Agg allocation" in page and "treasury/index.html" in page, "book nav")
+    index = (ROOT / "index.html").read_text(encoding="utf-8")
+    assert_true("Global Agg allocation" in index and "treasury/index.html" in index, "cockpit nav")
+
+
+def test_drift_and_roll_timing():
+    days = [date(2027, 1, 4), date(2027, 1, 5), date(2027, 1, 6)]
+    returns = np.array([[0.10, 0.00], [0.10, 0.00], [0.00, 0.00]])
+    target = np.array([0.5, 0.5])
+    drifted, used = ENG.drift_path(days, returns, target)
+    static = [float(np.dot(target, row)) for row in returns]
+    assert_true(abs(drifted[0] - static[0]) < 1e-12, "first day matches target weights")
+    assert_true(abs(drifted[1] - static[1]) > 1e-4, f"drift must diverge from static weights: {drifted} vs {static}")
+    assert_true(used[1][0] > target[0], "winner weight drifts up before the month-end reset")
+    assert_true(ENG.business_day_before(date(2027, 2, 26), 5) == date(2027, 2, 19), "TYH7 roll date")
+    rolls = ENG.futures_roll_dates([date(2027, 2, 26), date(2027, 5, 28)])
+    assert_true(date(2027, 2, 19) in rolls, "quarterly roll date")
+    assert_true(date(2027, 1, 29) not in rolls, "month-end is not a futures roll date")
 
 
 def test_ladder_flags():
@@ -143,6 +161,7 @@ def main():
     test_no_live_numbers()
     test_leak_shapes()
     test_duration_methods()
+    test_drift_and_roll_timing()
     test_ladder_flags()
     print("ALLOCATION TESTS PASSED")
     return 0

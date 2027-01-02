@@ -127,6 +127,8 @@ def book_duration_stats(model: dict, bench: dict) -> dict:
     nav = float(model["nav_usd"])
     fut = model["overlays"][0]
     lines = []
+    missing = []
+    missing_spread = []
     bench_dur = book_dur = bench_sd = book_sd = 0.0
     krd_bench = {region: {bucket: 0.0 for bucket in KRD_BUCKETS} for region in KRD_REGION_ORDER}
     krd_book = {region: {bucket: 0.0 for bucket in KRD_BUCKETS} for region in KRD_REGION_ORDER}
@@ -145,15 +147,19 @@ def book_duration_stats(model: dict, bench: dict) -> dict:
         book_w = bw + aw
         dur = duration_years(fund.get("duration"))
         spread = duration_years(fund.get("spread_duration"))
-        if dur is None or spread is None:
-            raise ValueError(f"duration inputs missing for {ticker}")
-        bench_contrib = bw * dur
-        book_contrib = book_w * dur
-        bench_dur += bench_contrib
-        book_dur += book_contrib
-        bench_sd += bw * spread
-        book_sd += book_w * spread
-        add_krd(ticker, bench_contrib, book_contrib)
+        bench_contrib = None if dur is None else bw * dur
+        book_contrib = None if dur is None else book_w * dur
+        if dur is None:
+            missing.append(ticker)
+        else:
+            bench_dur += bench_contrib
+            book_dur += book_contrib
+            add_krd(ticker, bench_contrib, book_contrib)
+        if spread is None:
+            missing_spread.append(ticker)
+        else:
+            bench_sd += bw * spread
+            book_sd += book_w * spread
         lines.append({
             "ticker": ticker,
             "bench_w": bw,
@@ -161,11 +167,11 @@ def book_duration_stats(model: dict, bench: dict) -> dict:
             "dur": dur,
             "dur_tag": fund["duration"].get("tag") or "V",
             "spread": spread,
-            "spread_tag": fund["spread_duration"].get("tag") or "d",
+            "spread_tag": (fund.get("spread_duration") or {}).get("tag") or "U",
             "bench_dur": bench_contrib,
             "book_dur": book_contrib,
-            "active_dur": book_contrib - bench_contrib,
-            "active_sd": book_w * spread - bw * spread,
+            "active_dur": None if dur is None else book_contrib - bench_contrib,
+            "active_sd": None if spread is None else book_w * spread - bw * spread,
         })
 
     fut_contrib = tyh7_duration_contribution(int(fut["contracts"]), nav)
@@ -189,14 +195,86 @@ def book_duration_stats(model: dict, bench: dict) -> dict:
         "lines": lines,
         "bench_dur": bench_dur,
         "book_dur": book_dur,
-        "active_dur": book_dur - bench_dur,
+        "active_dur": None if missing else book_dur - bench_dur,
+        "known_active_dur": book_dur - bench_dur,
+        "missing_duration": missing,
         "bench_sd": bench_sd,
         "book_sd": book_sd,
-        "active_sd": book_sd - bench_sd,
+        "active_sd": None if missing_spread else book_sd - bench_sd,
+        "missing_spread": missing_spread,
         "tyh7_contrib": fut_contrib,
         "krd_bench": krd_bench,
         "krd_book": krd_book,
     }
+
+
+def duration_total_text(stats: dict) -> str:
+    if stats["active_dur"] is None:
+        missing = ", ".join(stats["missing_duration"])
+        return (
+            f'<span class="na">U</span>{tag("U")}. '
+            f'Known active duration, excluding unpublished lines: {stats["known_active_dur"]:+.2f} years {tag("d")}. '
+            f"Unpublished duration: {esc(missing)}"
+        )
+    return (
+        f"{stats['active_dur']:+.2f} years {tag('d')}. "
+        f"Book duration {stats['book_dur']:.2f} years versus benchmark {stats['bench_dur']:.2f} years {tag('d')}"
+    )
+
+
+def spread_total_text(stats: dict) -> str:
+    if stats["active_sd"] is None:
+        return f'<span class="na">U</span>{tag("U")}'
+    return (
+        f"{stats['active_sd']:+.2f} years {tag('d')}. "
+        f"Book spread duration {stats['book_sd']:.2f} years versus benchmark {stats['bench_sd']:.2f} years {tag('d')}"
+    )
+
+
+def positioning_chart_html(stats: dict, model: dict, names: dict[str, str]) -> str:
+    rows = []
+    for line in stats["lines"]:
+        ticker = line["ticker"]
+        if ticker == "TYH7":
+            name = "US 10-Year Treasury Note future (TYH7)"
+        else:
+            name = names.get(ticker, ticker)
+        rows.append({
+            "id": ticker,
+            "name": name,
+            "bench_dur": line["bench_dur"],
+            "book_dur": line["book_dur"],
+            "active_dur": line["active_dur"],
+            "bench_w": line["bench_w"] * 100.0,
+            "book_w": line["book_w"] * 100.0,
+            "dur_tag": line["dur_tag"] if line["dur"] is not None else "U",
+        })
+    for overlay, label in (
+        (model["overlays"][1], "1-month FX forward: long CHF vs USD"),
+        (model["overlays"][2], "1-month FX forward: long JPY vs USD"),
+    ):
+        pct = float(overlay["notional_pct_nav"])
+        rows.append({
+            "id": overlay["id"],
+            "name": label,
+            "bench_dur": 0.0,
+            "book_dur": 0.0,
+            "active_dur": 0.0,
+            "bench_w": 0.0,
+            "book_w": pct,
+            "dur_tag": "d",
+        })
+    payload = json.dumps(rows, ensure_ascii=False)
+    return f"""
+<h3>Benchmark versus book</h3>
+<p>Grouped bars compare the benchmark and the book for every holding, including sleeves held at benchmark weight, the off-benchmark funds, TYH7 and the FX forwards. Duration contribution is in years {tag("d")}. The weight view is percent of NAV {tag("d")}. FX forwards have zero duration and are shown in percent of NAV. A missing duration is U and is not drawn as a bar.</p>
+<div class="chart-toggle" role="group" aria-label="Chart view">
+<button type="button" class="chart-toggle-btn cur" data-view="duration">Duration contribution</button>
+<button type="button" class="chart-toggle-btn" data-view="weight">Weight</button>
+</div>
+<div id="chart-positioning" class="chartbox chartbox-tall" role="img" aria-label="Benchmark versus book by holding"></div>
+<script type="application/json" id="positioning-chart-data">{payload}</script>
+"""
 
 
 def duration_block(model: dict, bench: dict, names: dict[str, str]) -> str:
@@ -215,44 +293,63 @@ def duration_block(model: dict, bench: dict, names: dict[str, str]) -> str:
         else:
             label = label_html("etf", ticker, names)
             fund = universe[ticker]
-            dur_cell = (
-                f'{line["dur"]:.2f}{tag(line["dur_tag"])}'
-                f'<div class="meta">{esc(fund["duration"].get("as_of"))}</div>'
-            )
+            if line["dur"] is None:
+                dur_cell = f'<span class="na">U</span>{tag("U")}<div class="meta">{esc(fund["duration"].get("reason") or "unpublished")}</div>'
+            else:
+                dur_cell = (
+                    f'{line["dur"]:.2f}{tag(line["dur_tag"])}'
+                    f'<div class="meta">{esc(fund["duration"].get("as_of"))}</div>'
+                )
+        def num_cell(value, signed=False):
+            if value is None:
+                return f'<span class="na">U</span>{tag("U")}'
+            return f"{value:+.3f}{tag('d')}" if signed else f"{value:.3f}{tag('d')}"
+        spread_cell = f'<span class="na">U</span>{tag("U")}' if line["spread"] is None else f"{line['spread']:.2f}{tag(line['spread_tag'])}"
         rows.append(
             "<tr>"
             f"<td>{label}</td>"
             f"<td class=\"num\">{line['book_w']*100:.2f}%{tag('d')}</td>"
             f"<td class=\"num\">{line['bench_w']*100:.2f}%{tag('d')}</td>"
             f"<td class=\"num\">{dur_cell}</td>"
-            f"<td class=\"num\">{line['book_dur']:.3f}{tag('d')}</td>"
-            f"<td class=\"num\">{line['bench_dur']:.3f}{tag('d')}</td>"
-            f"<td class=\"num\">{line['active_dur']:+.3f}{tag('d')}</td>"
-            f"<td class=\"num\">{line['spread']:.2f}{tag(line['spread_tag'])}</td>"
-            f"<td class=\"num\">{line['active_sd']:+.3f}{tag('d')}</td>"
+            f"<td class=\"num\">{num_cell(line['book_dur'])}</td>"
+            f"<td class=\"num\">{num_cell(line['bench_dur'])}</td>"
+            f"<td class=\"num\">{num_cell(line['active_dur'], signed=True)}</td>"
+            f"<td class=\"num\">{spread_cell}</td>"
+            f"<td class=\"num\">{num_cell(line['active_sd'], signed=True)}</td>"
             f"<td>{dts}</td>"
             "</tr>"
         )
     krd_rows = []
     tot_active = {bucket: 0.0 for bucket in KRD_BUCKETS}
+    krd_complete = not stats["missing_duration"]
     for region in KRD_REGION_ORDER:
         cells = []
         region_total = 0.0
+        region_missing = any(KRD_REGION.get(ticker) == region for ticker in stats["missing_duration"])
         for bucket in KRD_BUCKETS:
             active = stats["krd_book"][region][bucket] - stats["krd_bench"][region][bucket]
             tot_active[bucket] += active
             region_total += active
-            cells.append(f"<td class=\"num\">{active:+.3f}{tag('d')}</td>")
+            if region_missing:
+                cells.append(f'<td class="num"><span class="na">U</span>{tag("U")}</td>')
+            else:
+                cells.append(f"<td class=\"num\">{active:+.3f}{tag('d')}</td>")
+        total_cell = f'<span class="na">U</span>{tag("U")}' if region_missing else f"{region_total:+.3f}{tag('d')}"
+        krd_rows.append(f"<tr><td>{esc(region)}</td>{''.join(cells)}<td class=\"num\">{total_cell}</td></tr>")
+    if krd_complete:
         krd_rows.append(
-            f"<tr><td>{esc(region)}</td>{''.join(cells)}<td class=\"num\">{region_total:+.3f}{tag('d')}</td></tr>"
+            "<tr>"
+            f"<td>Total active key-rate duration</td>"
+            + "".join(f"<td class=\"num\">{tot_active[bucket]:+.3f}{tag('d')}</td>" for bucket in KRD_BUCKETS)
+            + f"<td class=\"num\">{sum(tot_active.values()):+.3f}{tag('d')}</td>"
+            "</tr>"
         )
-    krd_rows.append(
-        "<tr>"
-        f"<td>Total active key-rate duration</td>"
-        + "".join(f"<td class=\"num\">{tot_active[bucket]:+.3f}{tag('d')}</td>" for bucket in KRD_BUCKETS)
-        + f"<td class=\"num\">{sum(tot_active.values()):+.3f}{tag('d')}</td>"
-        "</tr>"
-    )
+    else:
+        krd_rows.append(
+            "<tr><td>Total active key-rate duration</td>"
+            + "".join(f'<td class="num"><span class="na">U</span>{tag("U")}</td>' for _ in KRD_BUCKETS)
+            + f'<td class="num"><span class="na">U</span>{tag("U")}</td></tr>'
+        )
     bands = universe["VDTA.L"].get("maturity_bands") or {}
     band_rows = "".join(
         f"<tr><td>{esc(b['band'])}</td><td class=\"num\">{b['weight_pct']:.2f}%{tag('V')}</td></tr>"
@@ -262,8 +359,9 @@ def duration_block(model: dict, bench: dict, names: dict[str, str]) -> str:
     return f"""
 <section id="duration-book">
 <h3>Duration and spread duration</h3>
-<p>Active duration total: {stats['active_dur']:+.2f} years {tag("d")}. Book duration {stats['book_dur']:.2f} years versus benchmark {stats['bench_dur']:.2f} years {tag("d")}. Active spread duration: {stats['active_sd']:+.2f} years {tag("d")}. Book spread duration {stats['book_sd']:.2f} years versus benchmark {stats['bench_sd']:.2f} years {tag("d")}. DTS: <span class="na">U</span>{tag("U")}.</p>
-<p>Contribution is weight times duration, in years {tag("d")}. Rate duration uses the issuer figure where the page published one {tag("V")}. Spread duration is derived where the issuer page did not publish it {tag("d")}. Sovereign sleeves are zero. Credit and mortgage sleeves equal effective duration. China CNY uses 41% of duration as the policy-bank share. Canadian and Australian universe sleeves use 30% of duration as the non-government share. ProShares short lower-rated credit is -3.18 years {tag("d")}. The short crossover sleeve is -4.20 years {tag("d")}, with rate duration zero.</p>
+<p>Active duration total: {duration_total_text(stats)}. Active spread duration: {spread_total_text(stats)}. DTS: <span class="na">U</span>{tag("U")}.</p>
+<p>Contribution is weight times duration, in years {tag("d")}. Rate duration uses the issuer figure where a fetchable issuer source published one {tag("V")}. A duration stays U when that source could not be fetched or did not publish the figure. Spread duration is derived where the issuer page did not publish it {tag("d")}. Sovereign sleeves are zero. Credit and mortgage sleeves equal effective duration. China CNY uses 41% of duration as the policy-bank share. Canadian and Australian universe sleeves use 30% of duration as the non-government share. ProShares Short High Yield is -3.18 years {tag("d")}. The short crossover sleeve is -4.20 years {tag("d")}, with rate duration zero.</p>
+{positioning_chart_html(stats, model, names)}
 <p>US 10-Year Treasury Note future (TYH7) duration contribution = contracts × 100,000 × forward modified duration proxy 6.25 years / NAV {tag("d")}. With {fut['contracts']} contracts and NAV USD {int(model['nav_usd']):,}, that contribution is {stats['tyh7_contrib']:+.3f} years {tag("d")}. The 6.25-year figure is a proxy pending a CTD DV01 and conversion-factor source. The contract is placed in the 10y bucket {tag("d")}.</p>
 <div class="scroll"><table>
 <thead><tr><th>Sleeve</th><th class="num">Book weight</th><th class="num">Benchmark weight</th><th class="num">Duration</th><th class="num">Book duration</th><th class="num">Benchmark duration</th><th class="num">Active duration</th><th class="num">Spread duration</th><th class="num">Active spread duration</th><th>DTS</th></tr></thead>
@@ -320,7 +418,7 @@ def universe_table() -> str:
             f"<td>{cell(fund['average_rating'])}</td>"
             f"<td>{cell(fund['aum'])}</td>"
             f"<td>{esc(fund['eligibility'])}</td>"
-            f"<td><a href=\"{esc(fund['source_url'])}\">issuer</a><div class=\"meta\">{cell(fund['factsheet_date'])}</div></td>"
+            f"<td><a href=\"{esc(fund['source_url'])}\">{'issuer page (may block automated fetch)' if fund['ticker']=='COCB.L' else 'issuer'}</a><div class=\"meta\">{cell(fund['factsheet_date'])}</div></td>"
             "</tr>"
         )
     return (
@@ -336,20 +434,28 @@ def universe_table() -> str:
 
 
 def nav(current: str, prefix: str) -> str:
-    items = [
-        ("index.html", "Cockpit"),
-        ("allocation.html", "Allocation"),
-        ("index.html#regime", "Regime"),
-        ("index.html#duration", "Duration"),
-        ("index.html#curve", "Curve"),
-        ("index.html#fx", "FX"),
-        ("index.html#credit", "Credit"),
-        ("index.html#risk", "Risk"),
-        ("index.html#ideas", "Ideas"),
-        ("reasoning/allocation.html", "Allocation note"),
-        ("reasoning/regime.html", "Regime note"),
-        ("reasoning/duration_us.html", "US duration"),
-    ]
+    if current == "allocation.html":
+        items = [
+            ("index.html", "Cockpit"),
+            ("allocation.html", "Global Agg allocation"),
+            ("treasury/index.html", "Global Treasury"),
+        ]
+    else:
+        items = [
+            ("index.html", "Cockpit"),
+            ("allocation.html", "Global Agg allocation"),
+            ("treasury/index.html", "Global Treasury"),
+            ("index.html#regime", "Regime"),
+            ("index.html#duration", "Duration"),
+            ("index.html#curve", "Curve"),
+            ("index.html#fx", "FX"),
+            ("index.html#credit", "Credit"),
+            ("index.html#risk", "Risk"),
+            ("index.html#ideas", "Ideas"),
+            ("reasoning/allocation.html", "Allocation note"),
+            ("reasoning/regime.html", "Regime note"),
+            ("reasoning/duration_us.html", "US duration"),
+        ]
     links = []
     for href, label in items:
         if prefix == "reasoning/":
@@ -447,7 +553,7 @@ def allocation_page(generated_at: str) -> str:
 <p>GAC-0004 versus the frozen benchmark. NAV USD 100 million {tag("V")}. GAC-0004 equals GAC-0003 times 0.7978 {tag("V")}. GAC-0003 was superseded before the effective close and is never scored. Reason: ex-ante TE 1.003% &gt; 1.00% cap {tag("d")}. GAC-0001 and GAC-0002 never counted. GAC-0004 is open from the first close on 2027-01-04. {tag("V")}</p>
 <section id="weights">
 <h3>Current positions</h3>
-<p>Funded tilts net to zero. TYH7 is -76 contracts {tag("V")}, face USD 100,000 each {tag("V")}, equal to -7.60% NAV {tag("d")}. Pricing uses ZN=F continuous. Roll to TYM7 is 5 business days before first notice {tag("d")}; the first-notice date is U. FX 1-month forwards: long CHF/USD USD 3.81 million {tag("V")}, long JPY/USD USD 2.86 million {tag("V")}.</p>
+<p>Funded tilts net to zero. TYH7 is -76 contracts {tag("V")}, face USD 100,000 each {tag("V")}, equal to -7.60% NAV {tag("d")}. Pricing uses ZN=F continuous. Roll to TYM7 is 5 business days before first notice {tag("d")}. First notice is 2027-02-26 {tag("V")}, from the CME Group calendar. The roll date is 2027-02-19 {tag("d")}. FX 1-month forwards: long CHF/USD USD 3.81 million {tag("V")}, long JPY/USD USD 2.86 million {tag("V")}.</p>
 <div class="scroll"><table>
 <thead><tr><th>Position</th><th>Kind</th><th>Size</th><th class="num">Active % NAV</th></tr></thead>
 <tbody>{''.join(weight_rows)}</tbody></table></div>

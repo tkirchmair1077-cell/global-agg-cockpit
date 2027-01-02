@@ -190,6 +190,22 @@ def month_end_flags(days: list[date]) -> list[bool]:
     return flags
 
 
+def business_day_before(day: date, n: int) -> date:
+    """Return the date n weekdays before day. Exchange holidays are not applied."""
+    cursor = day
+    left = n
+    while left:
+        cursor = date.fromordinal(cursor.toordinal() - 1)
+        if cursor.weekday() < 5:
+            left -= 1
+    return cursor
+
+
+def futures_roll_dates(first_notice_dates: list[date]) -> set[date]:
+    """Quarterly roll dates: the fifth business day before each first-notice date."""
+    return {business_day_before(day, 5) for day in first_notice_dates}
+
+
 def drift_path(days: list[date], returns: np.ndarray, target: np.ndarray) -> tuple[list[float], list[np.ndarray]]:
     """Daily portfolio returns with drift and month-end reset to target."""
     w = target.copy()

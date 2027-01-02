@@ -54,6 +54,11 @@ a{color:#1d4f91}
 .coming-card{background:#fff;border:1px dashed #8aa0bb;border-radius:8px;padding:12px 14px}
 .coming-card h3{margin:0 0 6px}
 .chartbox{background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px;margin:10px 0}
+.chartbox-tall{height:920px}
+.chart-toggle{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.chart-toggle-btn{border:1px solid var(--line);background:#fff;border-radius:6px;padding:6px 10px;font-size:15px;cursor:pointer}
+.chart-toggle-btn.cur{background:#1b2a4a;color:#fff;border-color:#1b2a4a}
+@media (max-width:760px){.chartbox-tall{height:1100px}}
 .chartbox img{width:100%;height:auto;display:block}
 .writeup blockquote{margin:8px 0;padding:8px 10px;background:#f7f8fa;border-left:3px solid var(--line)}
 .back{display:inline-block;margin:12px 0 0;font-size:16px}

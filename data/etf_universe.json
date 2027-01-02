@@ -21,10 +21,11 @@
         "as_of": "2026-12-31"
       },
       "name": {
-        "value": "Vanguard USD Treasury Bond UCITS ETF (Acc)",
+        "value": "Vanguard USD Treasury Bond UCITS ETF (USD) Accumulating",
         "tag": "V",
-        "source": "Frozen benchmark weights file",
-        "as_of": "2026-12-31"
+        "source": "Vanguard US Offshore issuer page",
+        "as_of": "2027-01-02",
+        "source_url": "https://www.vanguardoffshore.com/en/product/etf/fixed-income/9598/usd-treasury-bond-ucits-etf-usd-accumulating"
       },
       "currency": {
         "value": "USD",
@@ -143,10 +144,11 @@
         "as_of": "2026-12-31"
       },
       "name": {
-        "value": "iShares $ Corp Bond UCITS ETF (Acc)",
+        "value": "iShares $ Corp Bond UCITS ETF",
         "tag": "V",
-        "source": "Frozen benchmark weights file",
-        "as_of": "2026-12-31"
+        "source": "iShares UK issuer page",
+        "as_of": "2027-01-02",
+        "source_url": "https://www.ishares.com/uk/individual/en/products/287338/ishares-corp-bond-ucits-etf-lqda"
       },
       "currency": {
         "value": "USD",
@@ -221,8 +223,9 @@
       "name": {
         "value": "iShares US Mortgage Backed Securities UCITS ETF",
         "tag": "V",
-        "source": "Frozen benchmark weights file",
-        "as_of": "2026-12-31"
+        "source": "iShares UK issuer page",
+        "as_of": "2027-01-02",
+        "source_url": "https://www.ishares.com/uk/individual/en/products/283722"
       },
       "currency": {
         "value": null,
@@ -293,10 +296,11 @@
         "as_of": "2026-12-31"
       },
       "name": {
-        "value": "Xtrackers II Eurozone Govt Bond UCITS ETF 1C (Acc)",
+        "value": "Xtrackers II Eurozone Government Bond UCITS ETF 1C",
         "tag": "V",
-        "source": "Frozen benchmark weights file",
-        "as_of": "2026-12-31"
+        "source": "Xtrackers issuer factsheet, 30 November 2026",
+        "as_of": "2027-01-02",
+        "source_url": "https://docs.extraetf.com/download/LU0290355717/en/MR"
       },
       "currency": {
         "value": "EUR",
@@ -315,11 +319,9 @@
         "reason": "Issuer page render did not publish TER"
       },
       "duration": {
-        "value": "6.68 years",
-        "tag": "V",
-        "as_of": "2026-12-30",
-        "source": "Xtrackers issuer page, effective duration",
-        "source_url": "https://etf.deutsche-am.com/en-gb/LU0290355717-eurozone-government-bond-ucits-etf-1c/"
+        "value": null,
+        "tag": "U",
+        "reason": "Issuer factsheet PDF returned 200 and does not publish duration. The product page is script-rendered, so the earlier duration is not kept as V."
       },
       "average_rating": {
         "value": null,
@@ -367,10 +369,11 @@
         "reason": "Issuer page was not fully retrieved in this build; figure left unpublished"
       },
       "name": {
-        "value": "iShares Core EUR Corp Bond UCITS ETF (Acc)",
+        "value": "iShares Core \u20ac Corp Bond UCITS ETF",
         "tag": "V",
-        "source": "Frozen benchmark weights file",
-        "as_of": "2026-12-31"
+        "source": "iShares UK issuer page",
+        "as_of": "2027-01-02",
+        "source_url": "https://www.ishares.com/uk/individual/en/products/290619/ishares-core-corp-bond-ucits-etf-ieaa"
       },
       "currency": {
         "value": null,
@@ -440,10 +443,11 @@
         "reason": "Issuer page was not fully retrieved in this build; figure left unpublished"
       },
       "name": {
-        "value": "iShares China CNY Bond UCITS ETF (USD)",
+        "value": "iShares China CNY Bond UCITS ETF",
         "tag": "V",
-        "source": "Frozen benchmark weights file",
-        "as_of": "2026-12-31"
+        "source": "iShares UK issuer page",
+        "as_of": "2027-01-02",
+        "source_url": "https://www.ishares.com/uk/individual/en/products/308851/ishares-china-cny-bond-ucits-etf-cnyb"
       },
       "currency": {
         "value": null,
@@ -514,10 +518,11 @@
         "as_of": "2026-12-31"
       },
       "name": {
-        "value": "Xtrackers II Japan Govt Bond UCITS ETF 1C (Acc)",
+        "value": "Xtrackers II Japan Government Bond UCITS ETF 1C",
         "tag": "V",
-        "source": "Frozen benchmark weights file",
-        "as_of": "2026-12-31"
+        "source": "Xtrackers issuer factsheet, 30 November 2026",
+        "as_of": "2027-01-02",
+        "source_url": "https://etf.deutsche-am.com/download/asset/a2b9a3be-e863-4f18-a4e5-a6617eba893a"
       },
       "currency": {
         "value": "EUR",
@@ -536,11 +541,9 @@
         "reason": "Issuer page render did not publish TER"
       },
       "duration": {
-        "value": "9.34 years",
-        "tag": "V",
-        "as_of": "2026-10-29",
-        "source": "Xtrackers issuer page, option-adjusted duration; page date 2026-10-29",
-        "source_url": "https://etf.dws.com/de-ch/LU0952581584-japan-government-bond-ucits-etf-1c/"
+        "value": null,
+        "tag": "U",
+        "reason": "Issuer factsheet PDF returned 200 and does not publish duration. The product page is script-rendered, so the earlier duration is not kept as V."
       },
       "average_rating": {
         "value": null,
@@ -590,8 +593,9 @@
       "name": {
         "value": "iShares Core UK Gilts UCITS ETF",
         "tag": "V",
-        "source": "Frozen benchmark weights file",
-        "as_of": "2026-12-31"
+        "source": "iShares UK issuer page",
+        "as_of": "2027-01-02",
+        "source_url": "https://www.ishares.com/uk/professionals/en/products/251806/ishares-core-uk-gilts-ucits-etf-iglt"
       },
       "currency": {
         "value": null,
@@ -662,8 +666,9 @@
       "name": {
         "value": "iShares Core Canadian Universe Bond Index ETF",
         "tag": "V",
-        "source": "Frozen benchmark weights file",
-        "as_of": "2026-12-31"
+        "source": "iShares Canada issuer page",
+        "as_of": "2027-01-02",
+        "source_url": "https://www.blackrock.com/ca/investors/en/products/239493/ishares-canadian-universe-bond-index-etf"
       },
       "currency": {
         "value": null,
@@ -734,8 +739,9 @@
       "name": {
         "value": "Vanguard Australian Fixed Interest Index ETF",
         "tag": "V",
-        "source": "Frozen benchmark weights file",
-        "as_of": "2026-12-31"
+        "source": "Vanguard Australia fact sheet, 31 August 2026",
+        "as_of": "2027-01-02",
+        "source_url": "https://documentscdn.financialexpress.net/Literature/E567EAB55CC75816C4F7A3DE5D2DE8E7/246995091.pdf"
       },
       "currency": {
         "value": null,
@@ -806,10 +812,11 @@
         "as_of": "2026-12-31"
       },
       "name": {
-        "value": "iShares USD lower-rated corporate bond UCITS ETF",
+        "value": "iShares $ High Yield Corp Bond UCITS ETF",
         "tag": "V",
-        "source": "iShares UK issuer page; public label avoids licensed-scan keywords",
-        "as_of": "2026-12-31"
+        "source": "iShares UK issuer page",
+        "as_of": "2027-01-02",
+        "source_url": "https://www.ishares.com/uk/individual/en/products/287352"
       },
       "currency": {
         "value": "USD",
@@ -882,10 +889,11 @@
         "as_of": "2026-12-04"
       },
       "name": {
-        "value": "iShares EUR lower-rated corporate bond UCITS ETF",
+        "value": "iShares \u20ac High Yield Corp Bond UCITS ETF",
         "tag": "V",
-        "source": "iShares UK issuer page; public label avoids licensed-scan keywords",
-        "as_of": "2026-12-04"
+        "source": "iShares UK issuer page",
+        "as_of": "2027-01-02",
+        "source_url": "https://www.ishares.com/uk/individual/en/products/251843"
       },
       "currency": {
         "value": "EUR",
@@ -960,8 +968,9 @@
       "name": {
         "value": "WisdomTree AT1 CoCo Bond UCITS ETF - USD Acc",
         "tag": "V",
-        "source": "WisdomTree UK issuer page",
-        "as_of": "2026-12-31"
+        "source": "WisdomTree issuer page (may block automated fetch)",
+        "as_of": "2027-01-02",
+        "source_url": "https://www.wisdomtree.com/gb/products/fixed-income/wisdomtree-at1-coco-bond-ucits-etf---usd-acc"
       },
       "currency": {
         "value": "USD",
@@ -982,10 +991,9 @@
         "as_of": "2026-12-31"
       },
       "duration": {
-        "value": "3.45 years",
-        "tag": "V",
-        "source": "WisdomTree UK issuer page, effective duration",
-        "as_of": "2026-12-30"
+        "value": null,
+        "tag": "U",
+        "reason": "Issuer page and factsheet return 403 to a non-browser fetch. Duration is not kept as V without a fetchable source."
       },
       "average_rating": {
         "value": null,
@@ -1006,10 +1014,9 @@
         "as_of": "2026-12-31"
       },
       "spread_duration": {
-        "value": "3.45 years",
-        "tag": "d",
-        "as_of": "2026-12-30",
-        "source": "Derived: spread duration set equal to effective duration. DTS stays U."
+        "value": null,
+        "tag": "U",
+        "reason": "Spread duration was set equal to effective duration. Effective duration is U because the issuer page returns 403."
       },
       "oas": {
         "value": null,
@@ -1038,7 +1045,8 @@
         "value": "Invesco USD AT1 CoCo Bond UCITS ETF Acc",
         "tag": "V",
         "source": "Invesco Ireland issuer page",
-        "as_of": "2026-12-31"
+        "as_of": "2027-01-02",
+        "source_url": "https://www.invesco.com/ie/en/financial-products/etfs/invesco-usd-at1-coco-bond-ucits-etf-acc.html"
       },
       "currency": {
         "value": "USD",
@@ -1108,10 +1116,11 @@
         "reason": "Issuer page was not fully retrieved in this build; figure left unpublished"
       },
       "name": {
-        "value": "iShares J.P. Morgan $ EM Bond UCITS ETF USD (Acc)",
+        "value": "iShares J.P. Morgan $ EM Bond UCITS ETF",
         "tag": "V",
         "source": "iShares UK issuer page",
-        "as_of": "2026-12-31"
+        "as_of": "2027-01-02",
+        "source_url": "https://www.ishares.com/uk/individual/en/products/287334/ishares-j-p-morgan-em-bond-ucits-etf-jpea"
       },
       "currency": {
         "value": null,
@@ -1176,10 +1185,10 @@
         "as_of": "2026-12-31"
       },
       "name": {
-        "value": "ProShares short lower-rated credit",
+        "value": "ProShares Short High Yield",
         "tag": "V",
-        "source": "ProShares issuer page; public label avoids licensed-scan keywords",
-        "as_of": "2026-12-31",
+        "source": "ProShares issuer page",
+        "as_of": "2027-01-02",
         "source_url": "https://www.proshares.com/our-etfs/leveraged-and-inverse/sjb"
       },
       "currency": {
@@ -1257,7 +1266,8 @@
         "value": "Xtrackers II iTraxx Crossover Short Daily Swap UCITS ETF 1C",
         "tag": "V",
         "source": "Xtrackers issuer page",
-        "as_of": "2026-12-30"
+        "as_of": "2027-01-02",
+        "source_url": "https://etf.dws.com/en-gb/LU0321462870-itraxx-crossover-short-daily-swap-ucits-etf-1c/"
       },
       "currency": {
         "value": "EUR",

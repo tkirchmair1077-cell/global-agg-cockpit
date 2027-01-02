@@ -58,6 +58,12 @@ def check_allocation(errors: list[str]) -> None:
             cc.fail(errors, "allocation.html must not show the Treasury book")
         if "Vanguard USD Treasury Bond UCITS ETF" not in text:
             cc.fail(errors, "allocation.html must use official fund names")
+        if "ProShares Short High Yield" not in text or "iShares $ High Yield Corp Bond UCITS ETF" not in text:
+            cc.fail(errors, "allocation.html must use the exact official high-yield ETF names")
+        if "chart-positioning" not in text:
+            cc.fail(errors, "allocation.html missing benchmark versus book chart")
+        if "treasury/index.html" not in text or "Global Agg allocation" not in text:
+            cc.fail(errors, "allocation.html missing the Global Treasury nav link")
         if "US 10-Year Treasury Note future (TYH7)" not in text:
             cc.fail(errors, "allocation.html must name the TYH7 future")
         if "1-month FX forward: long CHF vs USD" not in text:

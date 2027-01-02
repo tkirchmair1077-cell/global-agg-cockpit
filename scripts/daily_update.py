@@ -248,46 +248,51 @@ def fx_spot_return(series, pair_ticker, days):
     return kept, rets
 
 
+def _drift_weights(weights: dict[str, float], rets: dict[str, float]) -> dict[str, float]:
+    grown = {ticker: weights[ticker] * (1.0 + rets[ticker]) for ticker in weights}
+    total = sum(grown.values())
+    if not total:
+        return dict(weights)
+    return {ticker: value / total for ticker, value in grown.items()}
+
+
 def live_net_returns(series, rates, model, bench_doc, live_days):
-    """Net-of-fee daily returns using only closes on or after 2027-01-04."""
+    """Net-of-fee daily returns. Weights drift daily and reset at the month-end close."""
+    from allocation_engine import futures_roll_dates
+
     bench_tickers = [row["ticker"] for row in bench_doc["sleeves"]]
     ccy = {row["ticker"]: row["ccy"] for row in bench_doc["sleeves"]}
-    funded = funded_model_weights(model, bench_doc)
+    bench_target = {row["ticker"]: float(row["weight"]) for row in bench_doc["sleeves"]}
+    funded_target = funded_model_weights(model, bench_doc)
+    bench_w = dict(bench_target)
+    funded_w = dict(funded_target)
     model_r = []
     bench_r = []
-    nav = 100_000_000.0
-    prev_funded = dict(funded)
+    nav = float(model["nav_usd"])
+    first_notice = date.fromisoformat(model["overlays"][0]["first_notice"])
+    roll_days = futures_roll_dates([first_notice, date(2027, 5, 28)])
+    established = False
     for i in range(1, len(live_days)):
         day = live_days[i]
         prev = live_days[i - 1]
-        b = 0.0
-        m = 0.0
+        etf_rets = {}
         ok = True
-        for ticker in bench_tickers:
-            p0 = usd_price(series, ticker, ccy[ticker], prev)
-            p1 = usd_price(series, ticker, ccy[ticker], day)
-            if p0 is None or p1 is None:
-                ok = False
-                break
-            r = p1 / p0 - 1.0
-            b += float(bench_doc and next(row["weight"] for row in bench_doc["sleeves"] if row["ticker"] == ticker)) * r
-            m += funded[ticker] * r
-        if not ok:
-            continue
-        for ticker in ("SJB", "XTC5.DE"):
-            ccy_t = "USD" if ticker == "SJB" else "EUR"
+        for ticker in list(bench_target) + ["SJB", "XTC5.DE"]:
+            ccy_t = ccy.get(ticker) or ("USD" if ticker == "SJB" else "EUR")
             p0 = usd_price(series, ticker, ccy_t, prev)
             p1 = usd_price(series, ticker, ccy_t, day)
             if p0 is None or p1 is None:
                 ok = False
                 break
-            m += funded.get(ticker, 0.0) * (p1 / p0 - 1.0)
+            etf_rets[ticker] = p1 / p0 - 1.0
         if not ok:
             continue
         z0 = price_on(series, "ZN=F", prev)
         z1 = price_on(series, "ZN=F", day)
         if z0 is None or z1 is None:
             continue
+        b = sum(bench_w[ticker] * etf_rets[ticker] for ticker in bench_tickers)
+        m = sum(funded_w.get(ticker, 0.0) * etf_rets[ticker] for ticker in funded_w)
         fut = z1 / z0 - 1.0
         m += (float(model["overlays"][0]["notional_pct_nav"]) / 100.0) * fut
         carry_ok = True
@@ -307,17 +312,30 @@ def live_net_returns(series, rates, model, bench_doc, live_days):
             m += notional * (spot + carry)
         if not carry_ok:
             continue
-        # Costs on the first live return: establish the book. Later costs apply on month-end only.
-        if i == 1 or day.month != prev.month:
-            etf_turnover = sum(abs(funded.get(t, 0.0) - (0.0 if i == 1 else prev_funded.get(t, 0.0))) for t in set(funded) | set(prev_funded))
-            if i == 1:
-                etf_turnover = sum(abs(funded.get(t, 0.0)) for t in funded)
-            m -= etf_turnover * 0.0005
+        bench_w = _drift_weights(bench_w, etf_rets)
+        funded_w = _drift_weights(funded_w, etf_rets)
+        month_end = i == len(live_days) - 1 or live_days[i + 1].month != day.month or live_days[i + 1].year != day.year
+        if not established:
+            turnover = sum(abs(funded_target.get(ticker, 0.0)) for ticker in funded_target)
+            m -= turnover * 0.0005
             contracts = abs(int(model["overlays"][0]["contracts"]))
             half_tick = 7.8125  # half of the USD 15.625 TY tick (d)
             m -= contracts * (2.50 + half_tick) / nav
             fx_notional = abs(float(model["overlays"][1]["notional_usd"])) + abs(float(model["overlays"][2]["notional_usd"]))
             m -= fx_notional * 0.0001 / nav
+            established = True
+        elif month_end:
+            turnover = sum(abs(funded_target.get(ticker, 0.0) - funded_w.get(ticker, 0.0)) for ticker in set(funded_target) | set(funded_w))
+            m -= turnover * 0.0005
+            fx_notional = abs(float(model["overlays"][1]["notional_usd"])) + abs(float(model["overlays"][2]["notional_usd"]))
+            m -= fx_notional * 0.0001 / nav
+            bench_w = dict(bench_target)
+            funded_w = dict(funded_target)
+        if day in roll_days:
+            # Roll closes TYH7 and opens the next quarterly contract. Two sides.
+            contracts = abs(int(model["overlays"][0]["contracts"]))
+            half_tick = 7.8125
+            m -= 2.0 * contracts * (2.50 + half_tick) / nav
         model_r.append(m)
         bench_r.append(b)
     return model_r, bench_r
