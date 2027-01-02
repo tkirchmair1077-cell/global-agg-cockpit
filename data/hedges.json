@@ -8,20 +8,20 @@
       {
         "field": "duration",
         "instrument": "US Treasury futures overlay, short duration bias",
-        "purpose": "Express US duration -1 until the January FOMC without changing the cash book.",
-        "sizing_logic": "DV01-neutral versus the cash duration gap implied by score -1. Percent of risk is U: no risk budget is published.",
+        "purpose": "Express US duration -1 (d) until the January FOMC without changing the cash book.",
+        "sizing_logic": "DV01-neutral versus the cash duration gap implied by score -1 (d). Percent of risk is U: no risk budget is published.",
         "sizing_tag": "d",
         "cost": "U",
         "cost_tag": "U",
         "cost_reason": "Futures carry and roll are not sourced.",
-        "invalidation": "UST 10Y close back below 4.85% (V, Treasury), or a flip to risk-off.",
+        "invalidation": "UST 10Y close back below 4.85% (d, chosen rule level), or a flip to risk-off.",
         "invalidation_tag": "d"
       },
       {
         "field": "curve",
         "instrument": "EUR 2s10s steepener; US 2s10s not active",
-        "purpose": "Keep the EUR steepener at +1. US 2s10s score is 0 while Fed pricing is still rising.",
-        "sizing_logic": "DV01-neutral steepener on the EUR curve only. US curve hedge size is zero while the score is 0.",
+        "purpose": "Keep the EUR steepener at +1 (d). US 2s10s score is 0 while Fed pricing is still rising.",
+        "sizing_logic": "DV01-neutral steepener on the EUR curve only. US curve hedge size is zero while the score is 0 (d).",
         "sizing_tag": "d",
         "cost": "U",
         "cost_tag": "U",
@@ -32,19 +32,19 @@
       {
         "field": "credit",
         "instrument": "CDX HY protection; iTraxx U",
-        "purpose": "Hedge the HY -2 underweight. IG is 0. CDX and iTraxx levels are U.",
+        "purpose": "Hedge the HY -2 (d) underweight. IG is 0 (d). CDX and iTraxx levels are U.",
         "sizing_logic": "Size protection to the HY underweight, not to a published spread DV01. Spread DV01 is U because OAS is withheld.",
         "sizing_tag": "d",
         "cost": "U",
         "cost_tag": "U",
         "cost_reason": "CDX carry and iTraxx levels are not sourced.",
-        "invalidation": "Risk-on trigger: FCI > -0.5 AND MOVE < 90 AND HY OAS < 3.20%.",
+        "invalidation": "Risk-on trigger: FCI > -0.5 (d) AND MOVE < 90 (d) AND HY OAS < 3.20% (d).",
         "invalidation_tag": "d"
       },
       {
         "field": "fx",
         "instrument": "No directional pair in the neutral regime",
-        "purpose": "Neutral FX score is 0. Valuation z versus CHF is shown as context, not as a hedge.",
+        "purpose": "Neutral FX score is 0 (d). Valuation z versus CHF is shown as context, not as a hedge.",
         "sizing_logic": "Zero directional FX overlay while the regime call is NEUTRAL.",
         "sizing_tag": "d",
         "cost": "U",
@@ -62,7 +62,7 @@
         "cost": "U",
         "cost_tag": "U",
         "cost_reason": "Swaption and VIX-style premiums are not sourced.",
-        "invalidation": "UST 10Y close back below 4.85%, or the January FOMC outcome.",
+        "invalidation": "UST 10Y close back below 4.85% (d, chosen rule level), or the January FOMC outcome.",
         "invalidation_tag": "d"
       }
     ],
@@ -70,13 +70,13 @@
       {
         "field": "duration",
         "instrument": "US Treasury futures overlay, short bias",
-        "purpose": "Risk-on flip keeps a US duration short bias at -1.",
+        "purpose": "Risk-on flip keeps a US duration short bias at -1 (d).",
         "sizing_logic": "DV01-neutral versus the short-bias gap. Percent of risk U.",
         "sizing_tag": "d",
         "cost": "U",
         "cost_tag": "U",
         "cost_reason": "Carry not sourced.",
-        "invalidation": "Risk-on trigger fails: FCI > -0.5 AND MOVE < 90 AND HY OAS < 3.20%.",
+        "invalidation": "Risk-on trigger fails: FCI > -0.5 (d) AND MOVE < 90 (d) AND HY OAS < 3.20% (d).",
         "invalidation_tag": "d"
       },
       {
@@ -94,7 +94,7 @@
       {
         "field": "credit",
         "instrument": "CDX HY protection reduced to neutral; iTraxx U",
-        "purpose": "Risk-on flip sets HY to 0.",
+        "purpose": "Risk-on flip sets HY to 0 (d).",
         "sizing_logic": "Protection size goes to the neutral HY score. Spread DV01 U.",
         "sizing_tag": "d",
         "cost": "U",
@@ -134,19 +134,19 @@
       {
         "field": "duration",
         "instrument": "US and EUR government futures overlay, long duration",
-        "purpose": "Risk-off flip: US duration +2, EUR duration +1.",
+        "purpose": "Risk-off flip: US duration +2 (d), EUR duration +1 (d).",
         "sizing_logic": "DV01-neutral versus the long-duration gap. Percent of risk U.",
         "sizing_tag": "d",
         "cost": "U",
         "cost_tag": "U",
         "cost_reason": "Carry not sourced.",
-        "invalidation": "Risk-off trigger fails: FCI score < -1.5 for 3 sessions AND (MOVE > 120 OR HY OAS widens > +50 bp over 10 sessions OR HY OAS > 4.00%).",
+        "invalidation": "Risk-off trigger fails: FCI score < -1.5 (d) for 3 sessions (d) AND (MOVE > 120 (d) OR HY OAS widens > +50 bp (d) over 10 sessions (d) OR HY OAS > 4.00% (d)).",
         "invalidation_tag": "d"
       },
       {
         "field": "curve",
         "instrument": "US 2s10s bull steepener",
-        "purpose": "Risk-off flip: 2s10s bull steepener +1.",
+        "purpose": "Risk-off flip: 2s10s bull steepener +1 (d).",
         "sizing_logic": "DV01-neutral steepener. Percent of risk U.",
         "sizing_tag": "d",
         "cost": "U",
@@ -158,7 +158,7 @@
       {
         "field": "credit",
         "instrument": "CDX HY and CDX IG protection; iTraxx U",
-        "purpose": "Risk-off flip: government +2, HY -2.",
+        "purpose": "Risk-off flip: government +2 (d), HY -2 (d).",
         "sizing_logic": "Protection sized to the HY underweight. Spread DV01 U because OAS is withheld.",
         "sizing_tag": "d",
         "cost": "U",

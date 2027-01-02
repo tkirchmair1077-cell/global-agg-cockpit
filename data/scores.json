@@ -27,8 +27,8 @@
           {"name": "ACM 10Y 3m change", "value": "-17.3 bp", "tag": "d", "source": "NY Fed 2026-12-30"}
         ],
         "invalidation": "UST 10Y close back below 4.85%",
-        "invalidation_tag": "V",
-        "invalidation_source": "US Treasury Daily Treasury Par Yield Curve",
+        "invalidation_tag": "d",
+        "invalidation_source": "Chosen rule level, not a Treasury print",
         "method": "Revised from 0 to -1 after the counter-case: a hiking Fed and the 31 Dec bear move argue against adding US duration before the January FOMC."
       },
       "EUR": {
@@ -77,12 +77,13 @@
         "stance": "neutral until Fed pricing stops rising",
         "level_bp": 23.0,
         "level_tag": "d",
-        "pct_1y": 9.2,
+        "pct_1y": 9.6,
+        "pct_1y_tag": "d",
         "pct_tag": "d",
-        "as_of": "2026-12-30",
+        "as_of": "2026-12-31",
         "inputs": [
-          {"name": "US 2s10s", "value": "23.0 bp", "tag": "d", "source": "repo P3 2026-12-30"},
-          {"name": "US 2s10s 1y percentile", "value": 9.2, "tag": "d", "source": "repo P3 2026-12-30"},
+          {"name": "US 2s10s", "value": "23.0 bp", "tag": "d", "source": "US curve refresh 2026-12-31"},
+          {"name": "US 2s10s 1y percentile", "value": 9.6, "tag": "d", "source": "US curve refresh 2026-12-31"},
           {"name": "Fed January +25 bp", "value": "~68%", "tag": "d", "source": "Fed Staff Desk 2027-01-02"}
         ],
         "method": "Revised from +1 to 0. The curve is flat on a 1y lookback, but a hiking Fed tends to bear-flatten, so the steepener is not active."
@@ -158,8 +159,8 @@
         "stance": "IG over HY",
         "method": "Follows from IG 0 and HY -2."
       },
-      "EUR_IG": {"score": null, "display": "U", "tag": "U", "reason": "No public EUR IG spread is committed, and licensed OAS is excluded."},
-      "EUR_HY": {"score": null, "display": "U", "tag": "U", "reason": "No public EUR HY spread is committed, and licensed OAS is excluded."},
+      "EUR_IG": {"score": null, "display": "U", "tag": "U", "reason": "No public EUR IG spread is committed, and the licensed spread is excluded."},
+      "EUR_HY": {"score": null, "display": "U", "tag": "U", "reason": "No public EUR HY spread is committed, and the licensed spread is excluded."},
       "CDX": {"score": null, "display": "U", "tag": "U", "reason": "CDX levels are not in the public repo."},
       "iTraxx": {"score": null, "display": "U", "tag": "U", "reason": "iTraxx levels are not in the public repo."}
     },

@@ -7,17 +7,18 @@
   "call_method": "Apply the published trigger rules to the tagged readings. Risk-off and risk-on are not both confirmed, so the call is NEUTRAL. Point 6 of the counter-case is accepted as the reason the call stays NEUTRAL rather than risk-off.",
   "triggers": {
     "risk_off": {
-      "rule": "RISK-OFF if FCI score < -1.5 for 3 sessions AND (MOVE > 120 OR USD HY OAS widens > +50 bp over 10 sessions OR HY OAS > 4.00%)",
+      "rule": "RISK-OFF if FCI score < -1.5 (d) for 3 sessions (d) AND (MOVE > 120 (d) OR USD HY OAS widens > +50 bp (d) over 10 sessions (d) OR HY OAS > 4.00% (d))",
       "tag": "d",
       "method": "Decision rule specified for the 2027-01-02 regime call. Thresholds are rules, not market levels.",
       "fci_below": {
         "threshold": -1.5,
         "threshold_tag": "d",
         "sessions_required": 3,
+        "sessions_required_tag": "d",
         "sessions_tag": "d",
         "status": "not met",
         "status_tag": "d",
-        "method": "Latest published FCI regime label is Tight. The published regime bands put Tight at -1.50 to -0.50 and Stressed below -1.50, so the latest session is not below -1.5. The FCI score itself is withheld."
+        "method": "Latest published FCI regime label is Tight. The published regime bands put Tight at -1.50 to -0.50 and Stressed below -1.50, so the latest session is not below -1.5. The score itself is withheld."
       },
       "move_above": {
         "threshold": 120,
@@ -28,8 +29,10 @@
       },
       "hy_widen": {
         "threshold_bp": 50,
+        "threshold_bp_tag": "d",
         "threshold_tag": "d",
         "window_sessions": 10,
+        "window_sessions_tag": "d",
         "window_tag": "d",
         "status": "U",
         "status_tag": "U",
@@ -37,6 +40,7 @@
       },
       "hy_above": {
         "threshold_pct": 4.0,
+        "threshold_pct_tag": "d",
         "threshold_display": "4.00%",
         "threshold_tag": "d",
         "status": "below",
@@ -48,7 +52,7 @@
       "overall_method": "The FCI leg is not met, so the AND condition fails even though some credit legs are U."
     },
     "risk_on": {
-      "rule": "RISK-ON if FCI > -0.5 AND MOVE < 90 AND HY OAS < 3.20%",
+      "rule": "RISK-ON if FCI > -0.5 (d) AND MOVE < 90 (d) AND HY OAS < 3.20% (d)",
       "tag": "d",
       "method": "Decision rule specified for the 2027-01-02 regime call. Thresholds are rules, not market levels.",
       "fci_above": {
@@ -67,6 +71,7 @@
       },
       "hy_below": {
         "threshold_pct": 3.2,
+        "threshold_pct_tag": "d",
         "threshold_display": "3.20%",
         "threshold_tag": "d",
         "status": "above",
@@ -114,19 +119,23 @@
       "id": "us_2s10s",
       "label": "US 2s10s",
       "value_bp": 23.0,
+      "value_bp_tag": "d",
       "value_tag": "d",
-      "pct_1y": 9.2,
+      "pct_1y": 9.6,
+      "pct_1y_tag": "d",
       "pct_tag": "d",
-      "as_of": "2026-12-30",
-      "source": "existing repo P3 curve data",
-      "method": "10Y minus 2Y Treasury par yield, in bp. 1y percentile is the committed P3 empirical rank as of 2026-12-30. A later Treasury refresh on 2026-12-31 still gives 23 bp (d); the percentile was not recomputed."
+      "as_of": "2026-12-31",
+      "source": "US curve refresh from Treasury par yields",
+      "method": "10Y minus 2Y Treasury par yield, in bp. 1y percentile recomputed on 2026-12-31 with the P3 empirical-rank method."
     },
     {
       "id": "acm_tp10",
       "label": "ACM 10Y term premium",
       "level_pct": 0.712,
+      "level_pct_tag": "V",
       "level_tag": "V",
       "change_3m_bp": -17.3,
+      "change_3m_bp_tag": "d",
       "change_tag": "d",
       "as_of": "2026-12-30",
       "source": "Federal Reserve Bank of New York (ACM)",
@@ -190,11 +199,11 @@
       "method": "Staff desk February 2027 call: 80% hold / 20% +25 bp / <1% cut."
     }
   ],
-  "hy_oas_threshold_status": {
+  "hy_threshold_status": {
     "vs_4_00": "below",
     "vs_3_20": "above",
     "tag": "d",
-    "method": "Above/below only versus the published rule thresholds. The ICE BofA OAS level is licensed and is not shown."
+    "method": "Above/below only versus the published rule thresholds. The licensed spread level is not shown."
   },
   "counter_case": {
     "status": "RECEIVED 2027-01-02 from Andy Constan Bot",
@@ -202,17 +211,17 @@
       "Steepeners need the Fed to stop; a hiking Fed (Jan +25 bp ~68%, d, Fed Staff Desk) tends to bear-flatten.",
       "CHF/NOK is not a clean risk-off hedge; NOK tracks oil and risk.",
       "Govt over corp only works if bonds hedge equities; they did not on 31 Dec. Real 10y ~3.0% vs KC Fed r* 1.66% (U, Andy's inputs).",
-      "HY OAS prices almost no default cycle; a small HY underweight is too timid. The OAS level is licensed and is not shown (U on this site).",
+      "The HY spread prices almost no default cycle; a small HY underweight is too timid. The licensed spread level is not shown (U on this site).",
       "Triggers are slow, and fear-greed is contrarian.",
       "Counter-counter: growth is not breaking (Q3 GDP 4.3%, claims 188k per Andy; both U), so tight spreads may be justified."
     ],
     "rebuttal": [
-      "US 2s10s curve score cut from +1 to 0, neutral until Fed pricing stops rising. EUR 2s10s steepener kept at +1; ECB hold ~80% (d, ECB Staff Desk).",
-      "US duration cut from 0 to -1 until the January FOMC. Invalidation: UST 10Y close back below 4.85% (V, Treasury). Latest Treasury 10Y is 5.21% on 2026-12-31 (V), so the invalidation is not met.",
-      "HY cut from -1 to -2, underweight credit beta in size. IG set to 0. Govt over corp kept at +1, expressed in the front end (2-5y), not in long duration.",
+      "US 2s10s curve score cut from +1 (d) to 0 (d), neutral until Fed pricing stops rising. EUR 2s10s steepener kept at +1 (d); ECB hold ~80% (d, ECB Staff Desk).",
+      "US duration cut from 0 (d) to -1 (d) until the January FOMC. Invalidation: UST 10Y close back below 4.85% (d, chosen rule level). Latest Treasury 10Y is 5.21% on 2026-12-31 (V), so the invalidation is not met.",
+      "HY cut from -1 (d) to -2 (d), underweight credit beta in size. IG set to 0 (d). Govt over corp kept at +1 (d), expressed in the front end, not in long duration.",
       "Risk-off FX hedge changed from long CHF/NOK to long CHF/USD and JPY/USD. Options preferred; premium U.",
       "Fear-greed moved to context only. Triggers revised to the FCI, MOVE and HY OAS rules above.",
-      "Point 6 accepted as the reason the call stays NEUTRAL, not risk-off."
+      "The sixth point is accepted as the reason the call stays NEUTRAL, not risk-off."
     ]
   },
   "data_note": {

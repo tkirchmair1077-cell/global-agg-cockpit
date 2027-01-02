@@ -1,5 +1,5 @@
 {
-  "fetched_at": "2027-01-02T12:00:41.285278+00:00",
+  "fetched_at": "2027-01-02T12:40:00+00:00",
   "files": [
     {
       "url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2026/all?type=daily_treasury_yield_curve&field_tdr_date_value=2026&page&_format=csv",
@@ -146,6 +146,13 @@
       "file": "data/snapshot/atlantafed_gdpnow_extract.txt",
       "sha256": "d1ec2b03e3f9d82b258135867b4f0597b80d8ecbd859e7c176aa005247e2574e",
       "bytes": 160
+    },
+    {
+      "url": "derived from Treasury daily par yield CSVs 1990-2026 and FRED DGS2/DGS5/DGS10/DGS30 before 1990",
+      "file": "data/snapshot/ust_curve_history.csv",
+      "sha256": "7b7fd008ac8e3d42ce81b36fcf0308e076cc22335dd90527f96437fdca402fea",
+      "bytes": 603946
     }
-  ]
+  ],
+  "built_at": "2027-01-02T12:40:00+00:00"
 }

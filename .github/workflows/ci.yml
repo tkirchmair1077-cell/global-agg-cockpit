@@ -10,6 +10,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -21,3 +23,5 @@ jobs:
         run: git diff --exit-code -- index.html reasoning assets
       - name: Consistency check
         run: python checks/consistency_check.py
+      - name: Injected-fault tests
+        run: python checks/test_auditor_faults.py

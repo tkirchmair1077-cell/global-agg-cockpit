@@ -55,8 +55,8 @@ def regime_banner(v1: dict, prefix: str = "") -> str:
 <div class="kicker">Regime call · as of {esc(r["as_of"])}</div>
 <div class="banner-call">{esc(r["call"])} {tag(r["call_tag"])}</div>
 <div class="banner-tilt">Tilt: {esc(r["tilt"])}</div>
-<p class="small">Risk-off: {esc(off["rule"])}. Status: <strong>{esc(off["overall"])}</strong> {tag(off["overall_tag"])}. FCI &lt; -1.5: {esc(off["fci_below"]["status"])}. MOVE &gt; 120: {esc(off["move_above"]["status"])}. HY OAS widen &gt; +50 bp / 10 sessions: {esc(off["hy_widen"]["status"])}. HY OAS vs 4.00%: {esc(off["hy_above"]["status"])}.</p>
-<p class="small">Risk-on: {esc(on["rule"])}. Status: <strong>{esc(on["overall"])}</strong> {tag(on["overall_tag"])}. FCI &gt; -0.5: {esc(on["fci_above"]["status"])}. MOVE &lt; 90: {esc(on["move_below"]["status"])}. HY OAS vs 3.20%: {esc(on["hy_below"]["status"])}.</p>
+<p class="small">Risk-off: {esc(off["rule"])} (d). Status: <strong>{esc(off["overall"])}</strong> {tag(off["overall_tag"])}. FCI &lt; -1.5: {esc(off["fci_below"]["status"])} (d). MOVE &gt; 120: {esc(off["move_above"]["status"])} (d). HY OAS widen &gt; +50 bp / 10 sessions: {esc(off["hy_widen"]["status"])} (d). HY OAS vs 4.00%: {esc(off["hy_above"]["status"])} (d).</p>
+<p class="small">Risk-on: {esc(on["rule"])} (d). Status: <strong>{esc(on["overall"])}</strong> {tag(on["overall_tag"])}. FCI &gt; -0.5: {esc(on["fci_above"]["status"])} (d). MOVE &lt; 90: {esc(on["move_below"]["status"])} (d). HY OAS vs 3.20%: {esc(on["hy_below"]["status"])} (d).</p>
 <p class="small">Else NEUTRAL. Fear-greed is context only (contrarian), not a trigger. FCI is shown as the regime label only. HY OAS is shown as above/below the rule thresholds; the level is not published. <a href="{prefix + 'reasoning/regime.html' if prefix == '' else 'regime.html'}">Why? Regime</a></p>
 </section>
 """
@@ -119,7 +119,7 @@ def hedges_table(v1: dict) -> str:
                 f"<td>{esc(item['purpose'])}</td>"
                 f"<td>{esc(item['sizing_logic'])}</td>"
                 f"<td>{esc(item['cost'])} {tag(item['cost_tag'])}</td>"
-                f"<td>{esc(item['invalidation'])}</td>"
+                f"<td>{esc(item['invalidation'])} (d)</td>"
                 "</tr>"
             )
     return (
@@ -140,9 +140,10 @@ def track_record_block(v1: dict, prefix: str = "") -> str:
         if idea["id"] == "desk-ust-2s10s-steepener":
             detail = (
                 f"{idea['instrument']}: {idea['status']}; first target {idea['first_target']} "
-                f"({idea['first_target_tag']}); trailing stop {idea['trailing_stop']} ({idea['trailing_stop_tag']}); "
+                f"({idea['first_target_tag']}); trailing stop {idea['trailing_stop']} "
+                f"(desk's mark, unverified (U)); "
                 f"+{idea['pnl_price_bp']} bp price / +{idea['pnl_with_carry_bp']} bp with carry "
-                f"({idea['pnl_price_tag']}, {idea['pnl_source']})."
+                f"(desk's mark, unverified (U))."
             )
         else:
             detail = (
@@ -299,12 +300,12 @@ def fx_z_chart(v1: dict) -> str:
 
 
 WRITEUPS = {
-    "duration_us": "US duration is scored -1 (d) until the January FOMC. The Fed Staff Desk puts a January +25 bp hike at about 68% (d, 2027-01-02), and the refreshed Treasury 10Y par yield is 5.21% on 2026-12-31 (V). ACM 10Y term premium is 0.712% on 2026-12-30 (V), with a 3-month change of -17.3 bp (d). The short is invalidated if the UST 10Y close is back below 4.85% (V, Treasury); that invalidation is not met. This is a discretionary mark, not a fitted model.",
+    "duration_us": "US duration is scored -1 (d) until the January FOMC. The Fed Staff Desk puts a January +25 bp hike at about 68% (d, 2027-01-02), and the refreshed Treasury 10Y par yield is 5.21% on 2026-12-31 (V). ACM 10Y term premium is 0.712% on 2026-12-30 (V), with a 3-month change of -17.3 bp (d). The short is invalidated if the UST 10Y close is back below 4.85% (d, chosen rule level); that invalidation is not met. This is a discretionary mark, not a fitted model.",
     "duration_ea": "Euro-area duration is scored +1 (d). The ECB Staff Desk February call is about 80% hold (d). The AAA 10Y spot rate in the committed snapshot is 3.34% on 2026-12-29 (V). The long is modest and is the offset to the US short, not a claim that euro yields cannot rise. No licensed spread is used.",
     "duration_uk": "UK duration is U. The latest committed UK 10Y is 5.00% on 2026-12-17 (V, Bank of England) and is stale. UK curve inputs are third-party and internal, so no UK duration score is published. The missing score is left unavailable rather than filled from another market.",
     "duration_jp": "Japan duration is scored -1 (d). The committed JGB 10Y is 2.77% on 2026-12-25 (V, MoF; tile value 2.765 displayed as 2.77%). Policy-normalisation risk keeps the score short. The JGB 2s5s10s fly cited by the desk is watch-only and is not a duration score.",
     "duration_ch": "Swiss duration is scored 0 (d). The committed 10Y Confederation spot rate is 0.64% on 2026-12-29 (V, SNB). The neutral regime does not take a Swiss duration view. Source: SNB (data.snb.ch), non-commercial use.",
-    "curve_us": "US 2s10s is scored 0 (d), revised from +1. The committed slope is 23.0 bp with a 1y percentile of 9.2 on 2026-12-30 (d). A refreshed Treasury print on 2026-12-31 still gives 23 bp (d, 5.21 minus 4.98); the percentile was not recomputed. The steepener stays off until Fed pricing stops rising, because a hiking Fed tends to bear-flatten.",
+    "curve_us": "US 2s10s is scored 0 (d), revised from +1. The refreshed slope is 23.0 bp with a 1y percentile of 9.6 on 2026-12-31 (d). US 5s30s is 55.0 bp, 10s30s is 38.0 bp, and the 2s5s10s fly is -11.0 bp on the same date (d). The steepener stays off until Fed pricing stops rising, because a hiking Fed tends to bear-flatten.",
     "curve_ea": "EUR 2s10s is scored +1 (d), a steepener. The committed slope is 31.2 bp with a 1y percentile of 11.3 on 2026-12-29 (d). The ECB Staff Desk hold probability is about 80% (d), so the steepener is kept even after the US curve score was cut to 0. Curve objects differ across markets, so the level is not compared one-for-one with the US slope.",
     "curve_uk": "UK curve score is U. P3 percentiles stay n/a because the inputs are third-party and internal. The public 5s10s reading, where shown, is the earlier BoE slope and is stale. No UK steepener or flattener is scored.",
     "curve_jp": "Japan 5s30s is scored 0 (d). The committed 5s30s slope is 186.8 bp on 2026-12-25 (d). The desk's JGB 2s5s10s fly at -32.9 bp on 2026-12-25 is watch-only and is not a CIO score. No directional Japan curve position is taken in the neutral regime.",
@@ -313,10 +314,10 @@ WRITEUPS = {
     "fx_eur": "The neutral-regime FX score versus CHF is 0 (d). EUR composite z versus CHF is -2.02 (d, P2), which is cheap on that scale, but cheapness alone does not open a pair while the regime score is 0. Risk-on and risk-off menus are listed on the hedges table and are not active.",
     "fx_gbp": "The neutral-regime FX score versus CHF is 0 (d). GBP composite z versus CHF is -0.37 (d, P2), near fair on that scale. No GBP pair is scored in the neutral regime.",
     "fx_jpy": "The neutral-regime FX score versus CHF is 0 (d). JPY composite z versus CHF is -2.33 (d, P2), the cheapest on that scale. The risk-off menu uses long JPY/USD, not a CHF cross, and that menu is not active while the call is NEUTRAL.",
-    "credit_usd_ig": "USD IG is scored 0 (d). Government over corporate is +1 (d), expressed in the front end (2-5y), not as long duration. The ICE OAS level is licensed and is not shown. CDX IG is U.",
-    "credit_usd_hy": "USD HY is scored -2 (d), revised from -1, an underweight of credit beta in size. HY OAS is above the 3.20% risk-on threshold and below the 4.00% risk-off threshold (d, status only). The OAS level is not published. IG over HY is +1 (d).",
-    "credit_eur_ig": "EUR IG is U. No public EUR IG spread is committed, and licensed OAS is excluded. No substitute level is invented. The government-over-corporate score is a USD expression and is not copied onto EUR IG.",
-    "credit_eur_hy": "EUR HY is U. No public EUR HY spread is committed, and licensed OAS is excluded. iTraxx is U. The USD HY score of -2 is not copied onto EUR HY without a public spread.",
+    "credit_usd_ig": "USD IG is scored 0 (d). Government over corporate is +1 (d), expressed in the front end, not as long duration. The licensed spread level is not shown. CDX IG is U.",
+    "credit_usd_hy": "USD HY is scored -2 (d), revised from -1, an underweight of credit beta in size. The HY spread is above the 3.20% risk-on threshold and below the 4.00% risk-off threshold (d, status only). The licensed spread level is not published. IG over HY is +1 (d).",
+    "credit_eur_ig": "EUR IG is U. No public EUR IG spread is committed, and the licensed spread is excluded. No substitute level is invented. The government-over-corporate score is a USD expression and is not copied onto EUR IG.",
+    "credit_eur_hy": "EUR HY is U. No public EUR HY spread is committed, and the licensed spread is excluded. iTraxx is U. The USD HY score of -2 (d) is not copied onto EUR HY without a public spread.",
 }
 
 
@@ -345,7 +346,7 @@ def chart_for(page_id: str, v1: dict) -> str:
     if page_id.startswith("fx_"):
         return fx_z_chart(v1)
     if page_id.startswith("credit_"):
-        return '<p class="muted">Chart n/a: credit OAS history is licensed and is not stored in this public repo.</p>'
+        return '<p class="muted">Chart n/a: licensed credit-spread history is not stored in this public repo.</p>'
     return '<p class="muted">No chart on this page.</p>'
 
 
@@ -383,7 +384,7 @@ def regime_page_body(v1: dict) -> str:
 <thead><tr><th>Reading</th><th>Value</th><th>As of</th><th>Source</th></tr></thead>
 <tbody>{''.join(rows)}</tbody></table></div>
 {counter_case_box(v1)}
-<div class="card"><p>The call is NEUTRAL with a tilt of bear-rates / credit-beta risk. Risk-off is not triggered because the FCI regime label is Tight, which is not the Stressed band below -1.5. Risk-on is not triggered because Tight is not above -0.5 and HY OAS is not below 3.20%. Fear-greed at 34.8 Fear (V, 2026-12-31 close) is context only. Point 6 of the counter-case is accepted as the reason the call stays NEUTRAL rather than risk-off. FCI scores, MOVE levels and OAS levels are not published.</p></div>
+<div class="card"><p>The call is NEUTRAL with a tilt of bear-rates / credit-beta risk. Risk-off is not triggered because the FCI regime label is Tight, which is not the Stressed band below -1.5 (d). Risk-on is not triggered because Tight is not above -0.5 (d) and the HY spread is not below 3.20% (d). Fear-greed at 34.8 Fear (V, 2026-12-31 close) is context only. The sixth counter-case point is accepted as the reason the call stays NEUTRAL rather than risk-off. Licensed scores and spread levels are not published.</p></div>
 """
 
 

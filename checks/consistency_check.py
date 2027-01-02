@@ -104,20 +104,126 @@ TAG_KEYS = {
 }
 
 
-def _has_tag(obj: dict) -> bool:
-    return any(k in TAG_KEYS or k.endswith("_tag") for k in obj)
-
-
 def _walk_numbers(obj, path: str, errors: list[str]) -> None:
     if isinstance(obj, dict):
-        numeric_here = [k for k, v in obj.items() if isinstance(v, (int, float)) and not isinstance(v, bool)]
-        if numeric_here and not _has_tag(obj):
-            fail(errors, f"{path}: numeric fields {numeric_here} have no tag")
+        for key, value in obj.items():
+            if isinstance(value, (int, float)) and not isinstance(value, bool):
+                if "tag" not in obj and f"{key}_tag" not in obj:
+                    fail(errors, f"{path}.{key}: numeric field has no tag key")
         for k, v in obj.items():
             _walk_numbers(v, f"{path}.{k}", errors)
     elif isinstance(obj, list):
         for i, v in enumerate(obj):
             _walk_numbers(v, f"{path}[{i}]", errors)
+
+
+LEAK_KEYWORDS = (
+    re.compile(r"OAS", re.I),
+    re.compile(r"FCI score", re.I),
+    re.compile(r"\bMOVE\b"),
+    re.compile(r"\bVIX\b"),
+)
+RULE_THRESHOLDS = {
+    "-1.5",
+    "1.5",
+    "-0.5",
+    "0.5",
+    "120",
+    "90",
+    "4.00",
+    "4.0",
+    "4",
+    "3.20",
+    "3.2",
+    "-1.50",
+    "1.50",
+    "-0.50",
+    "0.50",
+    "50",
+    "3",
+    "10",
+}
+DATE_RE = re.compile(r"\d{4}-\d{2}-\d{2}(?:T\d{2}:\d{2}:\d{2}(?:\+\d{2}:\d{2})?)?")
+NUMBER_RE = re.compile(r"(?<![A-Za-z0-9_.])[-+]?\d+(?:\.\d+)?(?![A-Za-z0-9])")
+
+
+def visible_text(text: str) -> str:
+    import html as html_lib
+    text = re.sub(r"<svg[\s\S]*?</svg>", " ", text, flags=re.I)
+    text = re.sub(r"<[^>]+>", " ", text)
+    return html_lib.unescape(text)
+
+
+def leak_hits(text: str) -> list[str]:
+    cleaned = DATE_RE.sub(" ", visible_text(text) if "<" in text else text)
+    hits = []
+    for cre in LEAK_KEYWORDS:
+        for match in cre.finditer(cleaned):
+            start = max(0, match.start() - 40)
+            end = min(len(cleaned), match.end() + 40)
+            while start > 0 and (cleaned[start - 1].isdigit() or cleaned[start - 1] in ".+-"):
+                start -= 1
+            while end < len(cleaned) and (cleaned[end].isdigit() or cleaned[end] == "."):
+                end += 1
+            window = cleaned[start:end]
+            for num in NUMBER_RE.findall(window):
+                token = num.lstrip("+")
+                if token not in RULE_THRESHOLDS and token.lstrip("-") not in RULE_THRESHOLDS:
+                    hits.append(f"{match.group(0)} near {num}")
+    return hits
+
+
+HTML_TAG_RE = re.compile(
+    r"(?:conf-V\">V|conf-d\">d|conf-U\">U|\(V|\(d|\(U|\bV\b|\bd\b|\bU\b)"
+)
+HTML_NUMBER_RE = re.compile(r"(?<![A-Za-z0-9_./-])[-+]?\d+(?:\.\d+)?%?(?![A-Za-z0-9])")
+
+
+def html_untagged_numbers(text: str) -> list[str]:
+    stripped = re.sub(r"<svg[\s\S]*?</svg>", " ", text, flags=re.I)
+    stripped = re.sub(r"<[^>]+>", " ", stripped)
+    stripped = DATE_RE.sub(" ", stripped)
+    missing = []
+    for match in HTML_NUMBER_RE.finditer(stripped):
+        after = stripped[match.end() : match.end() + 3]
+        token = match.group(0)
+        if after.startswith(" ·") or re.fullmatch(r"(?:19|20)\d{2}", token):
+            continue
+        window = stripped[max(0, match.start() - 24) : match.end() + 64]
+        if not HTML_TAG_RE.search(window):
+            missing.append(token)
+    return missing
+
+
+def ideas_append_only(previous: str, current: str) -> bool:
+    prev_lines = [ln for ln in previous.splitlines() if ln.strip()]
+    cur_lines = [ln for ln in current.splitlines() if ln.strip()]
+    return cur_lines[: len(prev_lines)] == prev_lines and len(cur_lines) >= len(prev_lines)
+
+
+def latest_ideas_baseline() -> str | None:
+    import subprocess
+
+    for ref in ("origin/main", "main"):
+        try:
+            base = subprocess.check_output(
+                ["git", "merge-base", "HEAD", ref],
+                cwd=ROOT,
+                text=True,
+                stderr=subprocess.DEVNULL,
+            ).strip()
+        except Exception:
+            continue
+        try:
+            return subprocess.check_output(
+                ["git", "show", f"{base}:data/ideas_log.jsonl"],
+                cwd=ROOT,
+                text=True,
+                stderr=subprocess.DEVNULL,
+            )
+        except Exception:
+            return ""
+    return None
 
 
 def check_v1(errors: list[str]) -> None:
@@ -151,29 +257,11 @@ def check_v1(errors: list[str]) -> None:
                 continue
             _walk_numbers(row, f"ideas_log.jsonl:{i}", errors)
 
-    # Append-only: previously committed rows must remain unchanged and in order.
-    import subprocess
-
-    try:
-        hist = subprocess.check_output(
-            ["git", "log", "--format=%H", "--", "data/ideas_log.jsonl"],
-            cwd=ROOT,
-            text=True,
-        ).split()
-    except Exception:
-        hist = []
-    if hist:
-        try:
-            old = subprocess.check_output(
-                ["git", "show", f"{hist[-1]}:data/ideas_log.jsonl"],
-                cwd=ROOT,
-                text=True,
-            )
-            old_lines = [ln for ln in old.splitlines() if ln.strip()]
-            if current_lines[: len(old_lines)] != old_lines:
-                fail(errors, "ideas_log.jsonl is append-only; an earlier row was modified or removed")
-        except Exception as exc:  # noqa: BLE001
-            fail(errors, f"ideas_log.jsonl history check failed: {exc}")
+    baseline = latest_ideas_baseline()
+    if baseline is None:
+        fail(errors, "ideas_log.jsonl baseline missing: need merge-base with main")
+    elif not ideas_append_only(baseline, log_path.read_text(encoding="utf-8") if log_path.exists() else ""):
+        fail(errors, "ideas_log.jsonl is append-only; an existing row was modified or removed")
 
     regime = json.loads((DATA / "regime.json").read_text(encoding="utf-8"))
     if regime.get("call") != "NEUTRAL":
@@ -185,6 +273,38 @@ def check_v1(errors: list[str]) -> None:
         fail(errors, "US duration score must be -1")
     if scores["neutral"]["curve"]["US_2s10s"]["score"] != 0:
         fail(errors, "US 2s10s score must be 0")
+    refresh_path = DATA / "us_curve_refresh.json"
+    if not refresh_path.exists():
+        fail(errors, "missing data/us_curve_refresh.json")
+    else:
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("refresh_us_curve", ROOT / "scripts" / "refresh_us_curve.py")
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        recomputed = mod.compute()
+        committed = json.loads(refresh_path.read_text(encoding="utf-8"))
+        if committed["measures"] != recomputed["measures"]:
+            fail(errors, "us_curve_refresh.json does not match recomputation from ust_curve_history.csv")
+        tiles_doc = json.loads((DATA / "tiles.json").read_text(encoding="utf-8"))
+        for measure, slug in (("2s10s", "2s10s"), ("5s30s", "5s30s"), ("10s30s", "10s30s"), ("fly", "fly")):
+            m = recomputed["measures"][measure]
+            expect = {
+                f"p3_us_{slug}_bp": m["level_bp"],
+                f"p3_us_{slug}_pct1y": m["pct_1y"],
+                f"p3_us_{slug}_pct5y": m["pct_5y"],
+                f"p3_us_{slug}_pctfull": m["pct_full"],
+            }
+            for tid, value in expect.items():
+                tile = tiles_doc["tiles"].get(tid) or {}
+                if tile.get("value") != value or tile.get("as_of") != "2026-12-31":
+                    fail(errors, f"{tid} must match the 2026-12-31 US curve refresh")
+    stamp = json.loads((DATA / "build_stamp.json").read_text(encoding="utf-8"))["built_at"]
+    manifest = json.loads((DATA / "snapshot" / "manifest.json").read_text(encoding="utf-8"))
+    if manifest.get("built_at") != stamp or manifest.get("fetched_at") != stamp:
+        fail(errors, "manifest timestamps must equal the build stamp")
+    index_text = (ROOT / "index.html").read_text(encoding="utf-8")
+    if index_text.count(stamp) < 2:
+        fail(errors, "index header and footer must use the build stamp")
     if scores["neutral"]["credit"]["HY"]["score"] != -2:
         fail(errors, "HY score must be -2")
     if scores["neutral"]["duration"]["UK"]["score"] is not None:
@@ -212,10 +332,20 @@ def check_v1(errors: list[str]) -> None:
         for needle in banned:
             if needle in text:
                 fail(errors, f"{path.relative_to(ROOT)}: licensed or FCI numeric level {needle} is not allowed")
+        for hit in leak_hits(text):
+            fail(errors, f"{path.relative_to(ROOT)}: licensed proximity leak: {hit}")
         if path.name == "template.html":
             continue
         if path.suffix == ".html" and "Views, not advice" not in text:
             fail(errors, f"{path.relative_to(ROOT)}: missing Views, not advice")
+        if path.name in {"index.html", "regime.html", "track-record.html", "trade_ideas.html"}:
+            missing = html_untagged_numbers(text)
+            if missing:
+                fail(errors, f"{path.relative_to(ROOT)}: untagged rendered numbers {missing[:8]}")
+        if path.suffix == ".html" and 'class="sc"' in text:
+            for score_html in re.findall(r'<span class="sc">[^<]+</span>(.{0,40})', text):
+                if "conf conf-" not in score_html:
+                    fail(errors, f"{path.relative_to(ROOT)}: rendered score has no V/d/U tag")
 
     index = (ROOT / "index.html").read_text(encoding="utf-8")
     for needle in (
