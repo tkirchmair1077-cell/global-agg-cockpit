@@ -86,7 +86,7 @@ def duration_block(model: dict, bench: dict, names: dict[str, str]) -> str:
             dur_cell = f'<span class="na">U</span>{tag("U")}'
             book_cell = bench_cell = active_cell = dur_cell
         else:
-            dur_cell = f'{dur:.2f}{tag("V")}<div class="meta">{esc(fund["duration"].get("as_of"))}</div>'
+            dur_cell = f'{dur:.2f}{tag(fund["duration"].get("tag") or "V")}<div class="meta">{esc(fund["duration"].get("as_of"))}</div>'
             book_cell = f'{book_w * dur:.3f}{tag("d")}'
             bench_cell = f'{bw * dur:.3f}{tag("d")}'
             active_cell = f'{aw * dur:+.3f}{tag("d")}'
@@ -125,11 +125,9 @@ def duration_block(model: dict, bench: dict, names: dict[str, str]) -> str:
         f"<td><span class=\"na\">n/a</span>{tag('d')}</td>"
         "</tr>"
     )
-    total = (
-        f'<span class="na">U</span>{tag("U")}'
-        if missing
-        else f'{known_active:+.3f} years {tag("d")}'
-    )
+    # The book total stays U while any duration input, including TYH7 DV01, is unpublished.
+    total = f'<span class="na">U</span>{tag("U")}'
+    partial = f'{known_active:+.3f} years {tag("d")}'
     missing_txt = ", ".join(missing) if missing else "none"
     bands = universe["VDTA.L"].get("maturity_bands") or {}
     band_rows = "".join(
@@ -139,7 +137,7 @@ def duration_block(model: dict, bench: dict, names: dict[str, str]) -> str:
     return f"""
 <section id="duration-book">
 <h3>Duration and spread duration</h3>
-<p>Active duration total: {total}. Contribution is weight times published ETF duration, in years {tag("d")}. Missing duration stays U and is not filled. Lines without a published duration: {esc(missing_txt)}.</p>
+<p>Active duration total: {total}. Known ETF active duration, excluding unpublished lines and TYH7: {partial}. Contribution is weight times duration, in years {tag("d")}. Missing duration stays U and is not filled. Lines without a published duration: {esc(missing_txt)}. TYH7 duration is U because futures DV01 was not retrieved.</p>
 <p>TYH7 duration uses contracts times futures DV01, divided by NAV. Futures DV01 is approximately CTD DV01 divided by the conversion factor {tag("d")}. The CTD DV01 was not retrieved, so the futures duration contribution is U. The contract is assigned to the 7-10 year bucket.</p>
 <div class="scroll"><table>
 <thead><tr><th>Sleeve</th><th class="num">Book weight</th><th class="num">Benchmark weight</th><th class="num">Duration</th><th class="num">Book duration</th><th class="num">Benchmark duration</th><th class="num">Active duration</th><th>Spread duration</th><th>DTS</th></tr></thead>
