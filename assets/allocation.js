@@ -50,7 +50,8 @@
     var view = "duration";
 
     function label(row) {
-      return row.name + "\n" + row.id;
+      var missing = view === "duration" && (row.bench_dur == null || row.book_dur == null);
+      return row.name + "\n" + row.id + (missing ? " · U" : "");
     }
     function value(row, side) {
       if (view === "duration") return side === "bench" ? row.bench_dur : row.book_dur;
