@@ -1,5 +1,5 @@
 {
-  "built_at": "2027-01-02T13:15:50Z",
+  "built_at": "2027-01-02T13:33:56Z",
   "built_at_tag": "V",
   "live_start": "2027-01-04",
   "live_start_tag": "V",
@@ -12,9 +12,9 @@
     "performance": null
   },
   "risk": {
-    "ex_ante_te_ewma60_pct": 1.003,
+    "ex_ante_te_ewma60_pct": 0.801,
     "ex_ante_te_ewma60_pct_tag": "d",
-    "ex_ante_te_1y_pct": 1.029,
+    "ex_ante_te_1y_pct": 0.822,
     "ex_ante_te_1y_pct_tag": "d",
     "te_cap_pct": 1.0,
     "te_cap_pct_tag": "d",
@@ -22,8 +22,8 @@
     "te_target_pct_tag": "d",
     "te_amber_pct": 0.9,
     "te_amber_pct_tag": "d",
-    "amber": true,
-    "breach": true,
+    "amber": false,
+    "breach": false,
     "method": "EWMA half-life 60 trading days on daily USD returns; 1y sample covariance check",
     "method_tag": "d",
     "as_of": "2026-12-30",
@@ -31,94 +31,94 @@
     "positions": [
       {
         "id": "VDTA.L",
-        "active_pct_nav": -1.19,
+        "active_pct_nav": -0.95,
         "active_pct_nav_tag": "d",
         "rc_pct": 3.29,
         "rc_pct_tag": "d"
       },
       {
         "id": "LQDA.L",
-        "active_pct_nav": -3.58,
+        "active_pct_nav": -2.86,
         "active_pct_nav_tag": "d",
-        "rc_pct": 14.37,
+        "rc_pct": 14.38,
         "rc_pct_tag": "d"
       },
       {
         "id": "XGLE.DE",
-        "active_pct_nav": 3.58,
+        "active_pct_nav": 2.86,
         "active_pct_nav_tag": "d",
-        "rc_pct": -0.1,
+        "rc_pct": -0.12,
         "rc_pct_tag": "d"
       },
       {
         "id": "IEAA.L",
-        "active_pct_nav": -2.39,
+        "active_pct_nav": -1.91,
         "active_pct_nav_tag": "d",
-        "rc_pct": -1.57,
+        "rc_pct": -1.55,
         "rc_pct_tag": "d"
       },
       {
         "id": "XJSE.DE",
-        "active_pct_nav": -2.39,
+        "active_pct_nav": -1.91,
         "active_pct_nav_tag": "d",
-        "rc_pct": 4.61,
+        "rc_pct": 4.63,
         "rc_pct_tag": "d"
       },
       {
         "id": "SJB",
-        "active_pct_nav": 3.58,
+        "active_pct_nav": 2.86,
         "active_pct_nav_tag": "d",
-        "rc_pct": 7.15,
+        "rc_pct": 7.16,
         "rc_pct_tag": "d"
       },
       {
         "id": "XTC5.DE",
-        "active_pct_nav": 2.39,
+        "active_pct_nav": 1.91,
         "active_pct_nav_tag": "d",
-        "rc_pct": 7.99,
+        "rc_pct": 7.98,
         "rc_pct_tag": "d"
       },
       {
         "id": "ZN=F",
-        "active_pct_nav": -9.5,
+        "active_pct_nav": -7.6,
         "active_pct_nav_tag": "d",
-        "rc_pct": 36.46,
+        "rc_pct": 36.53,
         "rc_pct_tag": "d"
       },
       {
         "id": "CHFUSD",
-        "active_pct_nav": 4.78,
+        "active_pct_nav": 3.81,
         "active_pct_nav_tag": "d",
-        "rc_pct": 17.49,
+        "rc_pct": 17.42,
         "rc_pct_tag": "d"
       },
       {
         "id": "JPYUSD",
-        "active_pct_nav": 3.58,
+        "active_pct_nav": 2.86,
         "active_pct_nav_tag": "d",
-        "rc_pct": 10.29,
+        "rc_pct": 10.27,
         "rc_pct_tag": "d"
       }
     ],
     "sleeves": [
       {
         "sleeve": "Duration and cross-market",
-        "rc_pct": 44.27,
+        "rc_pct": 44.34,
         "rc_pct_tag": "d"
       },
       {
         "sleeve": "Credit investment-grade underweight",
-        "rc_pct": 12.81,
+        "rc_pct": 12.83,
         "rc_pct_tag": "d"
       },
       {
         "sleeve": "Credit shorts lower-rated and crossover",
-        "rc_pct": 15.15,
+        "rc_pct": 15.14,
         "rc_pct_tag": "d"
       },
       {
         "sleeve": "FX forwards",
-        "rc_pct": 27.78,
+        "rc_pct": 27.7,
         "rc_pct_tag": "d"
       }
     ]
@@ -128,7 +128,7 @@
     "label_tag": "d",
     "start": "2022-01-05",
     "end": "2026-12-30",
-    "note": "Uses the frozen 2026-12 weights and the GAC-0003 tilts on earlier prices. Not linked into live TWR. Days with missing FX carry are omitted, not filled.",
+    "note": "Uses the frozen 2026-12 weights and the GAC-0004 tilts on earlier prices. Not linked into live TWR. Days with missing FX carry are omitted, not filled.",
     "note_tag": "d",
     "fx_carry_omitted_days": 0,
     "fx_carry_omitted_days_tag": "d",
@@ -157,7 +157,7 @@
     "action": "Daily job flags breaches only. It does not change allocations.",
     "action_tag": "d"
   },
-  "model_id": "GAC-0003",
+  "model_id": "GAC-0004",
   "model_id_tag": "V",
   "benchmark_sha256": "b39508bd08cee7e0f7f7483ab8d5c0e801421695a4a4bd6716b8abdf6c268afa",
   "benchmark_sha256_tag": "V",

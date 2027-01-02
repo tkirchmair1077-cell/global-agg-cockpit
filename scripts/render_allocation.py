@@ -99,11 +99,21 @@ def allocation_page(generated_at: str) -> str:
         if not line.strip():
             continue
         row = json.loads(line)
+        model_id = row.get("model_id")
+        status = row.get("status") or ""
+        if model_id in ("GAC-0001", "GAC-0002") and row.get("event_type") != "MODEL_SUPERSEDE":
+            status = "superseded before effective, never counted"
+        elif model_id == "GAC-0002":
+            status = "superseded before effective, never counted"
+        elif model_id == "GAC-0003" and row.get("event_type") == "MODEL_OPEN":
+            status = "superseded, never scored. Reason: ex-ante TE 1.003% > 1.00% cap"
+        elif model_id == "GAC-0003":
+            status = "superseded, never scored. Reason: ex-ante TE 1.003% > 1.00% cap"
         log_rows.append(
             "<tr>"
             f"<td>{esc(row.get('timestamp_utc'))}{tag('V')}</td>"
             f"<td>{esc(row.get('event_type'))}</td>"
-            f"<td>{esc(row.get('model_id') or row.get('weights_file'))} · {esc(row.get('status') or ('superseded before effective, never counted' if row.get('model_id') in ('GAC-0001', 'GAC-0002') else ''))}</td>"
+            f"<td>{esc(model_id or row.get('weights_file'))} · {esc(status)}</td>"
             f"<td>{esc(row.get('price_source'))}</td>"
             f"<td>{esc(row.get('note'))}</td>"
             "</tr>"
@@ -175,7 +185,7 @@ def allocation_page(generated_at: str) -> str:
 </section>
 <section id="weights">
 <h2>4 · Active weights</h2>
-<p>GAC-0003 versus the frozen benchmark. NAV USD 100 million {tag("V")}. GAC-0001 and GAC-0002 were superseded before the effective close and never counted. GAC-0003 is open from the first close on 2027-01-04. {tag("V")} Funded tilts net to zero. TYH7 is -95 contracts, face USD 100,000 each, equal to -9.50% NAV {tag("d")}. Pricing uses ZN=F continuous. Roll to TYM7 is 5 business days before first notice {tag("d")}; the first-notice date is U. FX 1-month forwards: long CHF/USD USD 4.78 million {tag("V")}, long JPY/USD USD 3.58 million {tag("V")}.</p>
+<p>GAC-0004 versus the frozen benchmark. NAV USD 100 million {tag("V")}. GAC-0004 equals GAC-0003 times 0.7978 {tag("V")}. GAC-0003 was superseded before the effective close and is never scored. Reason: ex-ante TE 1.003% &gt; 1.00% cap {tag("d")}. GAC-0001 and GAC-0002 never counted. GAC-0004 is open from the first close on 2027-01-04. {tag("V")} Funded tilts net to zero. TYH7 is -76 contracts, face USD 100,000 each, equal to -7.60% NAV {tag("d")}. Pricing uses ZN=F continuous. Roll to TYM7 is 5 business days before first notice {tag("d")}; the first-notice date is U. FX 1-month forwards: long CHF/USD USD 3.81 million {tag("V")}, long JPY/USD USD 2.86 million {tag("V")}.</p>
 <div class="scroll"><table>
 <thead><tr><th>Position</th><th>Kind</th><th class="num">Active % NAV</th></tr></thead>
 <tbody>{''.join(weight_rows)}</tbody></table></div>
@@ -237,7 +247,7 @@ def allocation_page(generated_at: str) -> str:
 <header class="top"><div class="wrap alloc-wrap">
 <div class="kicker">Global aggregate fixed income · allocation</div>
 <h1>Allocation</h1>
-<div class="sub">Shadow benchmark and GAC-0003 · built {esc(generated_at)} · public sources only</div>
+<div class="sub">Shadow benchmark and GAC-0004 · built {esc(generated_at)} · public sources only</div>
 <span class="draft">LIVE RECORD STARTS 2027-01-04</span>
 </div></header>
 <div class="wrap alloc-wrap">
@@ -284,7 +294,7 @@ def reasoning_page(generated_at: str) -> str:
 <section>
 <h2>2 · Model portfolio</h2>
 <div class="card">
-<p>GAC-0003 supersedes GAC-0002 and GAC-0001. Neither earlier call ever counted. GAC-0003 is open from the first close on 2027-01-04. {tag("V")}</p>
+<p>GAC-0004 supersedes GAC-0003, GAC-0002 and GAC-0001. GAC-0003 is never scored. Reason: ex-ante TE 1.003% &gt; 1.00% cap {tag("d")}. GAC-0001 and GAC-0002 never counted. GAC-0004 is open from the first close on 2027-01-04. {tag("V")}</p>
 <p>Funded tilts net to zero. Futures and FX forwards are unfunded overlays. FX forwards are marked spot plus covered-interest carry from SOFR, SARON and TONA. If a carry input is missing, that forward return is U. {tag("d")}</p>
 <p>Live out-of-sample TWR starts at the first close on 2027-01-04. The 2022-01-05 to 2026-12-30 history is an illustrative backtest and is not a track record. {tag("d")}</p>
 </div>

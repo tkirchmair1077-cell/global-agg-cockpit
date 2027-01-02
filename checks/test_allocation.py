@@ -52,9 +52,10 @@ def test_weights():
     model = json.loads((ROOT / "data" / "portfolio" / "model_weights.json").read_text())
     tilt = sum(row["active_pct_nav"] for row in model["funded_tilts"])
     assert_true(abs(tilt) < 1e-9, f"funded tilts net {tilt}")
-    assert_true(model["id"] == "GAC-0003", "active model must be GAC-0003")
+    assert_true(model["id"] == "GAC-0004", "active model must be GAC-0004")
     assert_true(model["te_cap_pct"] == 1.0 and model["te_target_pct"] == 0.8, "TE mandate")
-    assert_true(model["overlays"][0]["contracts"] == -95, "TYH7 contract count")
+    assert_true(model["overlays"][0]["contracts"] == -76, "TYH7 contract count")
+    assert_true(model["scale_vs_gac_0003"] == 0.7978, "GAC-0004 scale")
     digest = ENG.sha256_file(ROOT / "data" / "benchmark" / "weights_2026-12.json")
     assert_true(digest == ENG.FROZEN_SHA256, "frozen hash changed")
 

@@ -15,11 +15,11 @@
     {
       "contract": "TYH7",
       "yahoo_ticker": "ZN=F",
-      "contracts": -95,
+      "contracts": -76,
       "contracts_tag": "V",
       "face_usd": 100000,
       "face_usd_tag": "V",
-      "notional_pct_nav": -9.5,
+      "notional_pct_nav": -7.6,
       "notional_pct_nav_tag": "d",
       "roll": "Roll to TYM7 5 business days before first notice. First notice date U.",
       "roll_tag": "d",

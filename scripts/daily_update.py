@@ -413,7 +413,7 @@ def compute(as_of: date | None = None) -> dict:
             "label_tag": "d",
             "start": ILLUSTRATIVE_START.isoformat(),
             "end": ILLUSTRATIVE_END.isoformat(),
-            "note": "Uses the frozen 2026-12 weights and the GAC-0003 tilts on earlier prices. Not linked into live TWR. Days with missing FX carry are omitted, not filled.",
+            "note": "Uses the frozen 2026-12 weights and the GAC-0004 tilts on earlier prices. Not linked into live TWR. Days with missing FX carry are omitted, not filled.",
             "note_tag": "d",
             "fx_carry_omitted_days": fx_u_days,
             "fx_carry_omitted_days_tag": "d",

@@ -10,9 +10,9 @@
     {
       "pair": "CHF/USD",
       "direction": "LONG_CHF_SHORT_USD",
-      "notional_usd": 4780000,
+      "notional_usd": 3810000,
       "notional_usd_tag": "V",
-      "notional_pct_nav": 4.78,
+      "notional_pct_nav": 3.81,
       "notional_pct_nav_tag": "V",
       "spot_source": "Yahoo CHF=X",
       "spot_source_tag": "V",
@@ -22,9 +22,9 @@
     {
       "pair": "JPY/USD",
       "direction": "LONG_JPY_SHORT_USD",
-      "notional_usd": 3580000,
+      "notional_usd": 2860000,
       "notional_usd_tag": "V",
-      "notional_pct_nav": 3.58,
+      "notional_pct_nav": 2.86,
       "notional_pct_nav_tag": "V",
       "spot_source": "Yahoo JPY=X",
       "spot_source_tag": "V",

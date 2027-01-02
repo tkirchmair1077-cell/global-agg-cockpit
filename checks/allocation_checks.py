@@ -31,10 +31,14 @@ def check_allocation(errors: list[str]) -> None:
         text = page.read_text(encoding="utf-8")
         if "Risk-control status" not in text:
             cc.fail(errors, "allocation.html missing risk-control status panel")
-        if "GAC-0003" not in text:
-            cc.fail(errors, "allocation.html must name GAC-0003")
+        if "GAC-0004" not in text:
+            cc.fail(errors, "allocation.html must name GAC-0004")
+        if "never scored" not in text:
+            cc.fail(errors, "allocation.html must say GAC-0003 is never scored")
         if "never counted" not in text:
             cc.fail(errors, "allocation.html must say superseded calls never counted")
+        if "GTB-0002" in text:
+            cc.fail(errors, "allocation.html must not show the Treasury book")
         if "Live record starts 2027-01-04" not in text:
             cc.fail(errors, "allocation.html must say Live record starts 2027-01-04")
         if "Eligible ETF universe" not in text:
