@@ -267,7 +267,7 @@ def positioning_chart_html(stats: dict, model: dict, names: dict[str, str]) -> s
     payload = json.dumps(rows, ensure_ascii=False)
     return f"""
 <h3>Benchmark versus book</h3>
-<p>Grouped bars compare the benchmark and the book for every holding, including sleeves held at benchmark weight, the off-benchmark funds, TYH7 and the FX forwards. Duration contribution is in years {tag("d")}. The weight view is percent of NAV {tag("d")}. FX forwards have zero duration and are shown in percent of NAV. A missing duration is U and is not drawn as a bar.</p>
+<p>Grouped bars compare the benchmark and the book for every holding, including sleeves held at benchmark weight, the off-benchmark funds, TYH7 and the FX forwards. Duration contribution is in years {tag("d")}. The weight view is percent of NAV {tag("d")}. The label at the end of each pair is book minus benchmark. FX forwards have zero duration and are shown in percent of NAV. A missing duration is marked U and is not drawn as a bar.</p>
 <div class="chart-toggle" role="group" aria-label="Chart view">
 <button type="button" class="chart-toggle-btn cur" data-view="duration">Duration contribution</button>
 <button type="button" class="chart-toggle-btn" data-view="weight">Weight</button>

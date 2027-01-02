@@ -62,7 +62,8 @@
       if (bench == null || book == null) return "U";
       var diff = book - bench;
       var unit = view === "duration" ? "y" : "%";
-      return (diff >= 0 ? "+" : "") + diff.toFixed(2) + unit;
+      var digits = view === "duration" ? 3 : 2;
+      return (diff >= 0 ? "+" : "") + diff.toFixed(digits) + unit;
     }
     function render() {
       var mobile = window.innerWidth < 760;
@@ -106,7 +107,11 @@
               position: "right",
               color: "#1b2a4a",
               fontSize: mobile ? 10 : 11,
-              formatter: function (item) { return activeText(rows[item.dataIndex]); }
+              formatter: function (item) {
+                var row = rows[item.dataIndex];
+                if (value(row, "bench") == null || value(row, "book") == null) return "U";
+                return activeText(row);
+              }
             }
           }
         ]
