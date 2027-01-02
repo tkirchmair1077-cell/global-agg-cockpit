@@ -209,7 +209,7 @@ def leak_units(text: str) -> list[str]:
     units = _table_units(text)
     # Strip tags inside each block so "HY <b>3.1</b>%" is one string.
     blocks = re.findall(
-        r"<(?:p|li|h[1-6]|td|th|figcaption|blockquote)[^>]*>([\s\S]*?)</(?:p|li|h[1-6]|td|th|figcaption|blockquote)>",
+        r"<(?:p|li|h[1-6]|td|th|figcaption|blockquote|div|span|dt|dd)[^>]*>([\s\S]*?)</(?:p|li|h[1-6]|td|th|figcaption|blockquote|div|span|dt|dd)>",
         text,
         flags=re.I,
     )
@@ -217,9 +217,31 @@ def leak_units(text: str) -> list[str]:
         cleaned = _strip_tags(block).strip()
         if cleaned:
             units.append(cleaned)
+    for term, detail in re.findall(r"<dt[^>]*>([\s\S]*?)</dt>\s*<dd[^>]*>([\s\S]*?)</dd>", text, flags=re.I):
+        units.append(f"{_strip_tags(term).strip()} {_strip_tags(detail).strip()}".strip())
     if not units:
         units.append(visible_text(text))
     return units
+
+
+def served_leak_files() -> list[Path]:
+    """HTML pages plus every served markdown, JSON, and CSV file."""
+    files = [ROOT / "index.html", *sorted((ROOT / "reasoning").glob("*.html"))]
+    for path in sorted(ROOT.rglob("*")):
+        if not path.is_file():
+            continue
+        if any(part in {".git", "_site", "__pycache__"} for part in path.parts):
+            continue
+        if path.suffix.lower() in {".md", ".json", ".csv", ".jsonl"}:
+            files.append(path)
+    # Keep order stable and drop duplicates.
+    seen = set()
+    ordered = []
+    for path in files:
+        if path not in seen:
+            seen.add(path)
+            ordered.append(path)
+    return ordered
 
 
 def leak_hits(text: str) -> list[str]:
@@ -482,11 +504,17 @@ def check_v1(errors: list[str]) -> None:
         for needle in banned:
             if needle in text:
                 fail(errors, f"{path.relative_to(ROOT)}: licensed or FCI numeric level {needle} is not allowed")
+    for path in served_leak_files():
+        if not path.exists():
+            continue
+        text = path.read_text(encoding="utf-8", errors="replace")
         for hit in leak_hits(text):
             fail(errors, f"{path.relative_to(ROOT)}: licensed proximity leak: {hit}")
+        if path.suffix != ".html":
+            continue
         if path.name == "template.html":
             continue
-        if path.suffix == ".html" and "Views, not advice" not in text:
+        if "Views, not advice" not in text:
             fail(errors, f"{path.relative_to(ROOT)}: missing Views, not advice")
         if path.suffix == ".html" and path.name != "template.html":
             missing = html_untagged_numbers(text)

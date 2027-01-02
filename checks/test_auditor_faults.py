@@ -38,6 +38,25 @@ def test_leak() -> None:
     )
     injected = clean.replace("</body>", table + "</body>")
     assert_true(MOD.leak_hits(injected), "table header keyword plus same-column value was not caught")
+    for sample in (
+        "<div>HY <span>3.1</span>%</div>",
+        "<dl><dt>USD HY OAS</dt><dd>2.95%</dd></dl>",
+    ):
+        injected = clean.replace("</body>", sample + "</body>")
+        assert_true(MOD.leak_hits(injected), f"markup leak was not caught: {sample}")
+    writeup = ROOT / "data" / "p3_curve" / "writeups" / "us.md"
+    assert_true(writeup in MOD.served_leak_files(), "served leak scan must include writeups/us.md")
+    original = writeup.read_text(encoding="utf-8")
+    try:
+        writeup.write_text(original + "\nUSD HY OAS 2.95% (d)\n", encoding="utf-8")
+        errors: list[str] = []
+        MOD.check_v1(errors)
+        assert_true(
+            any("writeups/us.md" in err and "leak" in err for err in errors),
+            "appending USD HY OAS 2.95% (d) to writeups/us.md did not fail the consistency check",
+        )
+    finally:
+        writeup.write_text(original, encoding="utf-8")
     for page in sorted((ROOT / "reasoning").glob("*.html")):
         if page.name == "template.html":
             continue
