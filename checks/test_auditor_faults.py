@@ -26,11 +26,18 @@ def test_leak() -> None:
         "HY spread 295bp",
         "US high-yield credit spread 2.95%",
         "OAS " + ("level " * 12) + "2.95%",
+        "HY <b>3.1</b>%",
     ]
     for sample in injections:
         injected = clean.replace("</body>", f"<p>{sample}</p></body>")
         hits = MOD.leak_hits(injected)
         assert_true(hits, f"injection was not caught: {sample}")
+    table = (
+        "<table><thead><tr><th>Segment</th><th>HY spread</th></tr></thead>"
+        "<tbody><tr><td>USD</td><td>3.1%</td></tr></tbody></table>"
+    )
+    injected = clean.replace("</body>", table + "</body>")
+    assert_true(MOD.leak_hits(injected), "table header keyword plus same-column value was not caught")
     for page in sorted((ROOT / "reasoning").glob("*.html")):
         if page.name == "template.html":
             continue
@@ -55,6 +62,31 @@ def test_missing_score_tag() -> None:
     assert_true(any("duration.US.score" in err for err in errors), "removing US duration tag was not caught")
 
 
+def test_month_end_reference() -> None:
+    spec = importlib.util.spec_from_file_location("refresh_us_curve", ROOT / "scripts" / "refresh_us_curve.py")
+    refresh = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(refresh)
+    from datetime import date
+    assert_true(refresh.shift_months(date(2026, 12, 31), 3) == date(2026, 9, 30), "31 Dec should clip to 30 Sep")
+    assert_true(refresh.shift_months(date(2026, 5, 31), 3) == date(2026, 2, 28), "31 May should clip to 28 Feb")
+    assert_true(refresh.shift_months(date(2024, 5, 31), 3) == date(2024, 2, 29), "31 May in a leap year should clip to 29 Feb")
+    history = [row["date"] for row in refresh.load_history()]
+    assert_true(
+        refresh.three_month_reference(date(2026, 12, 31), history) == date(2026, 9, 30),
+        "31 Dec reference should be 30 Sep",
+    )
+    assert_true(
+        refresh.three_month_reference(date(2026, 5, 31), history) == date(2026, 2, 27),
+        "31 May reference should be the last business day on or before 28 Feb",
+    )
+    payload = refresh.compute()
+    expected = {"2s10s": -18.0, "5s30s": 0.0, "10s30s": 3.0, "fly": -12.0}
+    for key, change in expected.items():
+        got = payload["measures"][key]["change_3m_bp"]
+        assert_true(got == change, f"{key} 3m change {got} != {change}")
+        assert_true(payload["measures"][key]["change_3m_ref"] == "2026-09-30", f"{key} 3m ref is not 30 Sep")
+
+
 def test_ideas_edit() -> None:
     previous = '{"id":"a","status":"open"}\n'
     edited = '{"id":"a","status":"hit"}\n'
@@ -71,6 +103,7 @@ def test_ideas_edit() -> None:
 def main() -> int:
     test_leak()
     test_missing_score_tag()
+    test_month_end_reference()
     test_ideas_edit()
     print("AUDITOR FAULT TESTS PASSED")
     return 0

@@ -157,8 +157,32 @@ def trigger_sentences() -> list[str]:
     return rendered
 
 
+def _strip_tags(fragment: str) -> str:
+    import html as html_lib
+    return html_lib.unescape(re.sub(r"<[^>]+>", "", fragment))
+
+
+def _table_units(text: str) -> list[str]:
+    """Header cell plus the body cell in the same column, and each full row."""
+    units = []
+    for table in re.findall(r"<table[\s\S]*?</table>", text, flags=re.I):
+        rows = re.findall(r"<tr[\s\S]*?</tr>", table, flags=re.I)
+        parsed = []
+        for row in rows:
+            cells = re.findall(r"<t[hd][^>]*>([\s\S]*?)</t[hd]>", row, flags=re.I)
+            parsed.append([_strip_tags(cell).strip() for cell in cells])
+        if not parsed:
+            continue
+        headers = parsed[0]
+        units.append(" ".join(headers))
+        for row in parsed[1:]:
+            for header, cell in zip(headers, row):
+                units.append(f"{header} {cell}".strip())
+    return units
+
+
 def leak_units(text: str) -> list[str]:
-    """Return text nodes, JSON strings, or the whole string."""
+    """Return stripped block text, table column pairs, JSON strings, or the whole string."""
     stripped = text.lstrip()
     if stripped.startswith("{") or stripped.startswith("["):
         try:
@@ -176,15 +200,26 @@ def leak_units(text: str) -> list[str]:
                     for value in obj:
                         walk(value)
                 elif isinstance(obj, str):
-                    found.append(obj)
+                    found.append(_strip_tags(obj) if "<" in obj else obj)
 
             walk(payload)
             return found
     if "<" not in text:
         return [text]
-    import html as html_lib
-    nodes = re.findall(r">([^<]+)<", text)
-    return [html_lib.unescape(node) for node in nodes if node.strip()]
+    units = _table_units(text)
+    # Strip tags inside each block so "HY <b>3.1</b>%" is one string.
+    blocks = re.findall(
+        r"<(?:p|li|h[1-6]|td|th|figcaption|blockquote)[^>]*>([\s\S]*?)</(?:p|li|h[1-6]|td|th|figcaption|blockquote)>",
+        text,
+        flags=re.I,
+    )
+    for block in blocks:
+        cleaned = _strip_tags(block).strip()
+        if cleaned:
+            units.append(cleaned)
+    if not units:
+        units.append(visible_text(text))
+    return units
 
 
 def leak_hits(text: str) -> list[str]:
@@ -548,8 +583,8 @@ def main() -> int:
 
     # Public subset of audited d49afb43/b83450a8. UK rows are not committed.
     expected_p3 = {
-        "curve_table.csv": "1ee9a27227b01e09cd2c5b567659d35e78446b0f8c7faad9207e18b8cc466b50",
-        "curve_table.json": "029abb89b3861ef0fe1452419df4681a7788e8796155eb9464e741db0b520737",
+        "curve_table.csv": "3ec2b2845ad93f2cc87f158986664d023cdb05975266e4f81c98c9aec8e32fed",
+        "curve_table.json": "1649a9009b5df9618357afe5aac4d6b6f5d64b44a090a9432fd36fc4929acb15",
     }
     for name, expected in expected_p3.items():
         path = DATA / "p3_curve" / name

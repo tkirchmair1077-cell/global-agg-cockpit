@@ -2,6 +2,7 @@
 """Recompute US curve slopes and percentiles from the committed yield history."""
 from __future__ import annotations
 
+import calendar
 import csv
 import json
 from datetime import date
@@ -50,6 +51,27 @@ def shift_years(d: date, years: int) -> date:
     return date(d.year - years, d.month, d.day)
 
 
+def shift_months(d: date, months: int) -> date:
+    """Same calendar day, clipped to the last day of the target month."""
+    month_index = d.month - 1 - months
+    year = d.year + month_index // 12
+    month = month_index % 12 + 1
+    last = calendar.monthrange(year, month)[1]
+    return date(year, month, min(d.day, last))
+
+
+def last_business_day_on_or_before(target: date, available: list[date]) -> date:
+    prior = sorted(d for d in available if d <= target)
+    if not prior:
+        raise SystemExit(f"no business day on or before {target.isoformat()}")
+    return prior[-1]
+
+
+def three_month_reference(as_of: date, available: list[date]) -> date:
+    """Last business day on or before the same calendar day three months back."""
+    return last_business_day_on_or_before(shift_months(as_of, 3), available)
+
+
 def compute(as_of: date = AS_OF) -> dict:
     rows = load_history()
     measures = {}
@@ -59,14 +81,8 @@ def compute(as_of: date = AS_OF) -> dict:
         p1, n1 = percentile(series, latest, shift_years(as_of, 1), as_of)
         p5, n5 = percentile(series, latest, shift_years(as_of, 5), as_of)
         pf, nf = percentile(series, latest, None, as_of)
-        month = as_of.month - 3
-        year = as_of.year
-        if month <= 0:
-            month += 12
-            year -= 1
-        day = min(as_of.day, 28)
-        ref = date(year, month, day)
-        prior = [v for d, v in series if d <= ref]
+        ref = three_month_reference(as_of, [d for d, _ in series])
+        prior = [v for d, v in series if d == ref]
         change_3m = round(latest - prior[-1], 1) if prior else None
         measures[measure] = {
             "level_bp": latest,

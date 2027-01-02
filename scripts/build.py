@@ -983,7 +983,7 @@ def us_curve_writeup() -> str:
         f"<p>Yields {latest['Date']}: 2y {latest['2 Yr']} (V), 5y {latest['5 Yr']} (V), "
         f"10y {latest['10 Yr']} (V), 30y {latest['30 Yr']} (V).</p>"
         "<p>Source: U.S. Treasury daily par yield curve, with FRED DGS history before 1990. "
-        "The audited P3 package remains the 30 Dec snapshot and is not the figure shown here.</p></div>"
+        "3-month changes use the last business day on or before 30 Sep 2026.</p></div>"
     )
 
 

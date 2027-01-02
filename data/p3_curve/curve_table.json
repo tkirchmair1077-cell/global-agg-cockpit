@@ -28,7 +28,7 @@
         "https://fred.stlouisfed.org/series/DGS2, DGS5, DGS10, DGS30 (Treasury CMT via FRED; used only before 1990-01-02)"
       ],
       "frequency": "daily",
-      "curve_last_date": "2026-12-30",
+      "curve_last_date": "2026-12-31",
       "retrieval": {
         "retrieved": "2026-12-31 07:41 Europe/Vienna",
         "detail": "Treasury daily par yield curve CSV 1990-2026 pulled 2026-12-31 07:41 (2026 file identical to the copy retrieved 2026-12-31 06:17); FRED DGS2/5/10/30 copies from https://fred.stlouisfed.org/series/DGS10, retrieved 2026-12-31 07:44, used only before 1990-01-02"
@@ -39,38 +39,38 @@
           "status": "ok",
           "level_bp": 23.0,
           "level_label": "d",
-          "as_of": "2026-12-30",
-          "staleness_days": 1,
+          "as_of": "2026-12-31",
+          "staleness_days": 0,
           "stale": false,
           "tenor_yields_pct": {
-            "2y": 4.83,
-            "10y": 5.06
+            "2y": 4.98,
+            "10y": 5.21
           },
           "tenor_label": "V",
           "percentiles": {
             "1y": {
-              "percentile": 9.2,
+              "percentile": 9.6,
               "n_obs": 250,
               "window_start": "2025-12-31",
-              "window_end": "2026-12-30",
+              "window_end": "2026-12-31",
               "min_bp": 14.0,
               "max_bp": 74.0,
               "label": "d"
             },
             "5y": {
-              "percentile": 55.6,
+              "percentile": 55.7,
               "n_obs": 1248,
               "window_start": "2021-12-31",
-              "window_end": "2026-12-30",
+              "window_end": "2026-12-31",
               "min_bp": -108.0,
               "max_bp": 89.0,
               "label": "d"
             },
             "full": {
               "percentile": 27.2,
-              "n_obs": 12641,
+              "n_obs": 12642,
               "window_start": "1976-06-01",
-              "window_end": "2026-12-30",
+              "window_end": "2026-12-31",
               "min_bp": -241.0,
               "max_bp": 291.0,
               "label": "d"
@@ -87,8 +87,8 @@
             "label": "d"
           },
           "change_1y": {
-            "ref_date": "2025-12-30",
-            "change_bp": -46.0,
+            "ref_date": "2025-12-31",
+            "change_bp": -48.0,
             "label": "d"
           },
           "curve_object": "U.S. Treasury daily par yield curve (CMT): par yields, semi-annual bond-equivalent basis, % p.a.",
@@ -101,40 +101,40 @@
         },
         "5s30s": {
           "status": "ok",
-          "level_bp": 60.0,
+          "level_bp": 55.0,
           "level_label": "d",
-          "as_of": "2026-12-30",
-          "staleness_days": 1,
+          "as_of": "2026-12-31",
+          "staleness_days": 0,
           "stale": false,
           "tenor_yields_pct": {
-            "5y": 4.87,
-            "30y": 5.47
+            "5y": 5.04,
+            "30y": 5.59
           },
           "tenor_label": "V",
           "percentiles": {
             "1y": {
-              "percentile": 27.6,
+              "percentile": 19.2,
               "n_obs": 250,
               "window_start": "2025-12-31",
-              "window_end": "2026-12-30",
+              "window_end": "2026-12-31",
               "min_bp": 41.0,
               "max_bp": 114.0,
               "label": "d"
             },
             "5y": {
-              "percentile": 69.6,
+              "percentile": 66.0,
               "n_obs": 1248,
               "window_start": "2021-12-31",
-              "window_end": "2026-12-30",
+              "window_end": "2026-12-31",
               "min_bp": -46.0,
               "max_bp": 124.0,
               "label": "d"
             },
             "full": {
-              "percentile": 51.7,
-              "n_obs": 11469,
+              "percentile": 47.9,
+              "n_obs": 11470,
               "window_start": "1977-02-15",
-              "window_end": "2026-12-30",
+              "window_end": "2026-12-31",
               "min_bp": -156.0,
               "max_bp": 302.0,
               "label": "d"
@@ -142,17 +142,17 @@
           },
           "change_1m": {
             "ref_date": "2026-11-30",
-            "change_bp": 5.0,
+            "change_bp": 0.0,
             "label": "d"
           },
           "change_3m": {
             "ref_date": "2026-09-30",
-            "change_bp": 5.0,
+            "change_bp": 0.0,
             "label": "d"
           },
           "change_1y": {
-            "ref_date": "2025-12-30",
-            "change_bp": -53.0,
+            "ref_date": "2025-12-31",
+            "change_bp": -56.0,
             "label": "d"
           },
           "curve_object": "U.S. Treasury daily par yield curve (CMT): par yields, semi-annual bond-equivalent basis, % p.a.",
@@ -165,40 +165,40 @@
         },
         "10s30s": {
           "status": "ok",
-          "level_bp": 41.0,
+          "level_bp": 38.0,
           "level_label": "d",
-          "as_of": "2026-12-30",
-          "staleness_days": 1,
+          "as_of": "2026-12-31",
+          "staleness_days": 0,
           "stale": false,
           "tenor_yields_pct": {
-            "10y": 5.06,
-            "30y": 5.47
+            "10y": 5.21,
+            "30y": 5.59
           },
           "tenor_label": "V",
           "percentiles": {
             "1y": {
-              "percentile": 30.0,
+              "percentile": 22.4,
               "n_obs": 250,
               "window_start": "2025-12-31",
-              "window_end": "2026-12-30",
+              "window_end": "2026-12-31",
               "min_bp": 29.0,
               "max_bp": 68.0,
               "label": "d"
             },
             "5y": {
-              "percentile": 71.3,
+              "percentile": 69.3,
               "n_obs": 1248,
               "window_start": "2021-12-31",
-              "window_end": "2026-12-30",
+              "window_end": "2026-12-31",
               "min_bp": -16.0,
               "max_bp": 69.0,
               "label": "d"
             },
             "full": {
-              "percentile": 62.2,
-              "n_obs": 11469,
+              "percentile": 60.2,
+              "n_obs": 11470,
               "window_start": "1977-02-15",
-              "window_end": "2026-12-30",
+              "window_end": "2026-12-31",
               "min_bp": -84.0,
               "max_bp": 160.0,
               "label": "d"
@@ -206,17 +206,17 @@
           },
           "change_1m": {
             "ref_date": "2026-11-30",
-            "change_bp": 3.0,
+            "change_bp": 0.0,
             "label": "d"
           },
           "change_3m": {
             "ref_date": "2026-09-30",
-            "change_bp": 6.0,
+            "change_bp": 3.0,
             "label": "d"
           },
           "change_1y": {
-            "ref_date": "2025-12-30",
-            "change_bp": -26.0,
+            "ref_date": "2025-12-31",
+            "change_bp": -28.0,
             "label": "d"
           },
           "curve_object": "U.S. Treasury daily par yield curve (CMT): par yields, semi-annual bond-equivalent basis, % p.a.",
@@ -229,41 +229,41 @@
         },
         "fly_2s5s10s": {
           "status": "ok",
-          "level_bp": -15.0,
+          "level_bp": -11.0,
           "level_label": "d",
-          "as_of": "2026-12-30",
-          "staleness_days": 1,
+          "as_of": "2026-12-31",
+          "staleness_days": 0,
           "stale": false,
           "tenor_yields_pct": {
-            "2y": 4.83,
-            "5y": 4.87,
-            "10y": 5.06
+            "2y": 4.98,
+            "5y": 5.04,
+            "10y": 5.21
           },
           "tenor_label": "V",
           "percentiles": {
             "1y": {
-              "percentile": 62.4,
+              "percentile": 76.8,
               "n_obs": 250,
               "window_start": "2025-12-31",
-              "window_end": "2026-12-30",
+              "window_end": "2026-12-31",
               "min_bp": -33.0,
               "max_bp": 2.0,
               "label": "d"
             },
             "5y": {
-              "percentile": 71.1,
+              "percentile": 76.4,
               "n_obs": 1248,
               "window_start": "2021-12-31",
-              "window_end": "2026-12-30",
+              "window_end": "2026-12-31",
               "min_bp": -59.0,
               "max_bp": 37.0,
               "label": "d"
             },
             "full": {
-              "percentile": 24.6,
-              "n_obs": 12641,
+              "percentile": 28.9,
+              "n_obs": 12642,
               "window_start": "1976-06-01",
-              "window_end": "2026-12-30",
+              "window_end": "2026-12-31",
               "min_bp": -123.0,
               "max_bp": 103.0,
               "label": "d"
@@ -271,16 +271,16 @@
           },
           "change_1m": {
             "ref_date": "2026-11-30",
-            "change_bp": 0.0,
+            "change_bp": 4.0,
             "label": "d"
           },
           "change_3m": {
             "ref_date": "2026-09-30",
-            "change_bp": -16.0,
+            "change_bp": -12.0,
             "label": "d"
           },
           "change_1y": {
-            "ref_date": "2025-12-30",
+            "ref_date": "2025-12-31",
             "change_bp": 8.0,
             "label": "d"
           },
