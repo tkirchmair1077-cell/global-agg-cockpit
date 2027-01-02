@@ -55,13 +55,13 @@
       },
       {
         "field": "options",
-        "instrument": "USD payer swaptions, or a VIX-style equity-vol hedge",
+        "instrument": "USD payer swaptions, or an equity-vol hedge",
         "purpose": "Cover a further bear-rates shift while the duration score is -1 (d).",
         "sizing_logic": "Premium budget as a percent of risk is U. No notional is invented.",
         "sizing_tag": "d",
         "cost": "U",
         "cost_tag": "U",
-        "cost_reason": "Swaption and VIX-style premiums are not sourced.",
+        "cost_reason": "Swaption and equity-vol premiums are not sourced.",
         "invalidation": "UST 10Y close back below 4.85% (d, chosen rule level), or the January FOMC outcome.",
         "invalidation_tag": "d"
       }
@@ -181,7 +181,7 @@
       },
       {
         "field": "options",
-        "instrument": "Receiver swaptions, CHF/USD and JPY/USD options, or a VIX-style hedge",
+        "instrument": "Receiver swaptions, CHF/USD and JPY/USD options, or an equity-vol hedge",
         "purpose": "Convex risk-off protection. Options preferred for the FX hedge.",
         "sizing_logic": "Premium budget as a percent of risk U.",
         "sizing_tag": "d",

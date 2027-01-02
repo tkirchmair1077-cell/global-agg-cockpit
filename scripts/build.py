@@ -33,6 +33,7 @@ TEMPLATE = (REASONING / "template.html").read_text(encoding="utf-8")
 
 NAV_ITEMS = [
     ("index.html", "Cockpit"),
+    ("allocation.html", "Allocation"),
     ("index.html#regime", "Regime"),
     ("index.html#duration", "Duration"),
     ("index.html#curve", "Curve"),
@@ -213,7 +214,20 @@ def tile_cell(tile: dict, build_date: date) -> str:
     )
 
 
+BOOK_NAV = [
+    ("index.html", "Cockpit"),
+    ("allocation.html", "Global Agg allocation"),
+    ("treasury/index.html", "Global Treasury"),
+]
+
+
 def nav_html(current: str, prefix: str) -> str:
+    if current == "index.html":
+        links = []
+        for href, label in BOOK_NAV:
+            cls = ' class="cur" aria-current="page"' if href == current else ""
+            links.append(f'<a href="{esc(href)}"{cls}>{esc(label)}</a>')
+        return '<nav class="topnav" aria-label="Site"><div class="wrap">' + "".join(links) + "</div></nav>"
     items = list(NAV_ITEMS)
     if current.startswith("reasoning/") and current != "reasoning/duration_us.html":
         items.insert(1, (current, "This page"))
@@ -326,7 +340,7 @@ def page_shell_index(body: str, build_date: date, generated_at: str) -> str:
 <div class="wrap">
 {body}
 <footer>
-Global Agg Cockpit v1 · data generated {esc(generated_at)} · Views, not advice. Public sources only: no licensed spread levels, FCI scores, Bloomberg or ISM data.
+Global Agg Cockpit v1 · data generated {esc(generated_at)} · Views, not advice. Public sources only: no licensed spread levels, FCI scores, or survey data.
 </footer>
 </div>
 </body>
@@ -761,32 +775,32 @@ REASONING_PAGES = {
     },
     "credit_usd_ig": {
         "file": "credit_usd_ig.html",
-        "title": "Reasoning: USD IG vs governments",
-        "heading": "USD IG vs governments",
+        "title": "Reasoning: USD higher-rated vs governments",
+        "heading": "USD higher-rated vs governments",
         "badge": "SCORE 0 (d) · LEVEL WITHHELD",
         "tiles": ["oas_usd_ig", "score_credit_usd_ig"],
         "links": [],
     },
     "credit_usd_hy": {
         "file": "credit_usd_hy.html",
-        "title": "Reasoning: USD HY vs governments",
-        "heading": "USD HY vs governments",
+        "title": "Reasoning: USD lower-rated vs governments",
+        "heading": "USD lower-rated vs governments",
         "badge": "SCORE -2 (d) · LEVEL WITHHELD",
         "tiles": ["oas_usd_hy", "score_credit_usd_hy"],
         "links": [],
     },
     "credit_eur_ig": {
         "file": "credit_eur_ig.html",
-        "title": "Reasoning: EUR IG vs governments",
-        "heading": "EUR IG vs governments",
+        "title": "Reasoning: EUR higher-rated vs governments",
+        "heading": "EUR higher-rated vs governments",
         "badge": "SCORE U · NO PUBLIC SERIES",
         "tiles": ["oas_eur_ig", "score_credit_eur_ig"],
         "links": [],
     },
     "credit_eur_hy": {
         "file": "credit_eur_hy.html",
-        "title": "Reasoning: EUR HY vs governments",
-        "heading": "EUR HY vs governments",
+        "title": "Reasoning: EUR lower-rated vs governments",
+        "heading": "EUR lower-rated vs governments",
         "badge": "SCORE U · NO PUBLIC SERIES",
         "tiles": ["oas_eur_hy", "score_credit_eur_hy"],
         "links": [],
@@ -1069,7 +1083,7 @@ def reasoning_text(page_id: str, tiles: dict, build_date: date) -> str:
             "<p>The public UK 5s10s reading above, where present, is the earlier BoE par-yield slope. It is not a P3 percentile.</p></div>"
         )
     if page_id == "risk_overlay":
-        return '<div class="card"><p>The public site shows the FCI regime label only. The FCI score and its inputs are not published. See <a href="regime.html">regime</a>.</p></div>'
+        return '<div class="card"><p>The public site shows the conditions-index regime label only. The conditions-index score and its inputs are not published. See <a href="regime.html">regime</a>.</p></div>'
     if page_id == "trade_ideas":
         return track_record_page_body(load_v1())
     return '<div class="card"><p>P0 stub. Live public inputs for this field are in the table above. The composite score is n/a because P0 does not compute scores. A full write-up is P4.</p></div>'
@@ -1182,6 +1196,11 @@ def main() -> None:
             }
         )
         (REASONING / filename).write_text(html_out, encoding="utf-8")
+    from render_allocation import allocation_page, reasoning_page
+    snap_path = DATA / "allocation" / "snapshot.json"
+    if snap_path.exists():
+        (ROOT / "allocation.html").write_text(allocation_page(generated_at), encoding="utf-8")
+        (REASONING / "allocation.html").write_text(reasoning_page(generated_at), encoding="utf-8")
     print(f"built index.html and {len(REASONING_PAGES) + 2} reasoning pages")
 
 

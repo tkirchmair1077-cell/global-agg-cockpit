@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reasoning: allocation</title>
+<link rel="stylesheet" href="../assets/cockpit.css">
+</head>
+<body>
+<nav class="topnav" aria-label="Site"><div class="wrap"><a href="../index.html">Cockpit</a><a href="../allocation.html">Global Agg allocation</a><a href="../treasury/index.html">Global Treasury</a><a href="../index.html#regime">Regime</a><a href="../index.html#duration">Duration</a><a href="../index.html#curve">Curve</a><a href="../index.html#fx">FX</a><a href="../index.html#credit">Credit</a><a href="../index.html#risk">Risk</a><a href="../index.html#ideas">Ideas</a><a href="allocation.html" class="cur" aria-current="page">Allocation note</a><a href="regime.html">Regime note</a><a href="duration_us.html">US duration</a></div></nav>
+<header class="top"><div class="wrap">
+<div class="kicker">Global Agg Cockpit · reasoning page</div>
+<h1>Allocation method</h1>
+<div class="sub">built 2027-01-02T12:40:00+00:00 · public sources only</div>
+<span class="draft">METHOD NOTE</span>
+</div></header>
+<div class="wrap">
+<a class="back" href="../allocation.html">← Back to allocation</a>
+<div class="note">Every number on this page follows the data contract. Missing data is U. Confidence labels: V verified, U unavailable, d derived. Views, not advice.</div>
+<section>
+<h2>1 · Benchmark</h2>
+<div class="card">
+<p>The benchmark is the frozen USD unhedged ETF basket. Weights are read from data/benchmark/weights_YYYY-MM.json by effective date. The December 2026 file hash is b39508bd08cee7e0f7f7483ab8d5c0e801421695a4a4bd6716b8abdf6c268afa. <span class="conf conf-V">V</span></p>
+<p>Total return uses the accumulating close, or Yahoo adjusted close for distributing lines, converted to USD at the same-day FX close. Missing prints are omitted. They are not filled. <span class="conf conf-d">d</span></p>
+<p>Weights drift daily and reset to target at the month-end close. <span class="conf conf-d">d</span></p>
+</div>
+</section>
+<section>
+<h2>2 · Model portfolio</h2>
+<div class="card">
+<p>GAC-0004 supersedes GAC-0003, GAC-0002 and GAC-0001. GAC-0003 is never scored. Reason: ex-ante TE 1.003% &gt; 1.00% cap <span class="conf conf-d">d</span>. GAC-0001 and GAC-0002 never counted. GAC-0004 is open from the first close on 2027-01-04. <span class="conf conf-V">V</span></p>
+<p>Funded tilts net to zero. Futures and FX forwards are unfunded overlays. FX forwards are marked spot plus covered-interest carry from SOFR, SARON and TONA. If a carry input is missing, that forward return is U. <span class="conf conf-d">d</span></p>
+<p>Live out-of-sample TWR starts at the first close on 2027-01-04. The 2022-01-05 to 2026-12-30 history is an illustrative backtest and is not a track record. <span class="conf conf-d">d</span></p>
+</div>
+</section>
+<section>
+<h2>3 · Risk</h2>
+<div class="card">
+<p>Ex-ante tracking error uses the covariance of daily USD returns. The primary estimate is EWMA with a 60-day half-life. The check is a one-year sample covariance. Cap 1.00%, target 0.80%, amber above 0.90%. <span class="conf conf-d">d</span></p>
+<p>Active-return risk controls watch YTD cumulative active return and drawdown from peak active on daily TWR. Thresholds are -50 bp to halve risk, -80 bp to go flat to the benchmark, and -100 bp as the hard floor. The active-return target is +50 to +100 bp per year. The daily job only flags a breach. <span class="conf conf-d">d</span></p>
+<p>Risk contributions use the Euler split by position and by sleeve. <span class="conf conf-d">d</span></p>
+<p>Book duration is weight times rate duration. TYH7 uses contracts × 100,000 × 6.25 / NAV, a forward modified-duration proxy pending a CTD DV01 and conversion-factor source. The proxy contribution is placed in the 10y bucket. Key-rate buckets use the committed curve-bucket shares. The short crossover sleeve has rate duration zero and spread duration -4.20 years. DTS stays U. <span class="conf conf-d">d</span></p>
+<p>Book pages put positioning first and performance second. Positioning starts with the positions table, chart and tracking-error gauge, then a short argument for each main position. Each argument line is tagged [Fundamental], [Technical] or [Political] when the committed record supports that tag. A tag is omitted rather than forced. Technical lines use trend, levels and invalidation. Political lines cover policy, fiscal or election risk. Links go only to pages that exist. Views, not advice. <span class="conf conf-d">d</span></p>
+</div>
+</section>
+<footer>Reasoning page · Allocation method · data generated 2027-01-02T12:40:00+00:00 · Views, not advice.</footer>
+</div>
+</body>
+</html>

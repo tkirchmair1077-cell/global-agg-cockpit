@@ -30,7 +30,7 @@ Every tile carries `value`, `unit`, `as_of`, `source`, `source_url`, `confidence
 - P1 term premium is live: ACM and Kim-Wright 10Y, shown separately. ACM is the NY Fed refresh of 30 Dec 2026. The ex-US proxy is n/a.
 - P3 curve percentiles are live for US, euro area, Japan and Switzerland. The committed curve tables are the public subset of audited d49afb43/b83450a8, with UK rows removed. The UK slot is n/a because its inputs are third-party and internal.
 - P2 FX valuation is live: G10 composite z vs CHF and vs USD, positive = rich. PPP z uses 5 annual points and is indicative.
-- This public repo uses no ICE, Bloomberg or ISM data and no secrets.
+- This public repo uses no licensed credit, index-vendor, or survey data and no secrets.
 
 ## Build
 

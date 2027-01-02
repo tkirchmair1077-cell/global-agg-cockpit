@@ -1,0 +1,1323 @@
+{
+  "as_of": "2027-01-02",
+  "as_of_tag": "V",
+  "note": "Eligible ETF universe. Each field is V with source and date, or U if the issuer page did not publish it. Nothing is invented.",
+  "note_tag": "d",
+  "funds": [
+    {
+      "ticker": "VDTA.L",
+      "sleeve": "duration",
+      "eligibility": "benchmark",
+      "isin": {
+        "value": "IE00BGYWFS63",
+        "tag": "V",
+        "source": "Frozen benchmark weights file, Auditor sha256 b39508bd",
+        "as_of": "2026-12-31"
+      },
+      "exchange": {
+        "value": "London Stock Exchange",
+        "tag": "V",
+        "source": "Yahoo Finance listing VDTA.L",
+        "as_of": "2026-12-31"
+      },
+      "name": {
+        "value": "Vanguard USD Treasury Bond UCITS ETF (USD) Accumulating",
+        "tag": "V",
+        "source": "Vanguard US Offshore issuer page",
+        "as_of": "2027-01-02",
+        "source_url": "https://www.vanguardoffshore.com/en/product/etf/fixed-income/9598/usd-treasury-bond-ucits-etf-usd-accumulating"
+      },
+      "currency": {
+        "value": "USD",
+        "tag": "V",
+        "source": "Frozen benchmark weights file",
+        "as_of": "2026-12-31"
+      },
+      "hedged": {
+        "value": null,
+        "tag": "U",
+        "reason": "Issuer overview page did not state hedged or unhedged"
+      },
+      "ter": {
+        "value": "0.05%",
+        "tag": "V",
+        "source": "Vanguard UK issuer page, ongoing charge",
+        "as_of": "2026-12-31",
+        "source_url": "https://www.vanguardinvestor.co.uk/investments/vanguard-usd-treasury-bond-ucits-etf-usd-accumulating"
+      },
+      "duration": {
+        "value": "5.6 years",
+        "tag": "V",
+        "as_of": "2026-11-30",
+        "source": "Vanguard US Offshore issuer page, average duration",
+        "source_url": "https://www.vanguardoffshore.com/en/product/etf/fixed-income/9598/usd-treasury-bond-ucits-etf-usd-accumulating"
+      },
+      "average_rating": {
+        "value": null,
+        "tag": "U",
+        "reason": "Issuer page did not publish an average rating"
+      },
+      "aum": {
+        "value": "USD 1.6 billion",
+        "tag": "V",
+        "source": "Vanguard UK issuer page, total assets",
+        "as_of": "2026-12-31",
+        "source_url": "https://www.vanguardinvestor.co.uk/investments/vanguard-usd-treasury-bond-ucits-etf-usd-accumulating"
+      },
+      "source_url": "https://www.vanguardinvestor.co.uk/investments/vanguard-usd-treasury-bond-ucits-etf-usd-accumulating",
+      "factsheet_date": {
+        "value": "2026-11-30",
+        "tag": "V",
+        "as_of": "2026-11-30",
+        "source": "Vanguard US Offshore issuer page, average duration"
+      },
+      "spread_duration": {
+        "value": "0.00 years",
+        "tag": "d",
+        "as_of": "2027-01-02",
+        "source": "Derived: sovereign government sleeve. Spread duration set to zero."
+      },
+      "oas": {
+        "value": null,
+        "tag": "U",
+        "reason": "No public issuer-factsheet spread was published. Licensed spread levels are not used."
+      },
+      "maturity_bands": {
+        "as_of": "2026-11-30",
+        "as_of_tag": "V",
+        "source": "Vanguard US Offshore issuer page, distribution by credit maturity",
+        "source_tag": "V",
+        "bands": [
+          {
+            "band": "Under 1 Year",
+            "weight_pct": 0.21,
+            "weight_pct_tag": "V"
+          },
+          {
+            "band": "1 - 5 Years",
+            "weight_pct": 57.59,
+            "weight_pct_tag": "V"
+          },
+          {
+            "band": "5 - 10 Years",
+            "weight_pct": 21.23,
+            "weight_pct_tag": "V"
+          },
+          {
+            "band": "10 - 15 Years",
+            "weight_pct": 2.71,
+            "weight_pct_tag": "V"
+          },
+          {
+            "band": "15 - 20 Years",
+            "weight_pct": 6.86,
+            "weight_pct_tag": "V"
+          },
+          {
+            "band": "20 - 25 Years",
+            "weight_pct": 3.92,
+            "weight_pct_tag": "V"
+          },
+          {
+            "band": "Over 25 Years",
+            "weight_pct": 7.47,
+            "weight_pct_tag": "V"
+          }
+        ]
+      }
+    },
+    {
+      "ticker": "LQDA.L",
+      "sleeve": "credit",
+      "eligibility": "benchmark",
+      "isin": {
+        "value": "IE00BYXYYJ35",
+        "tag": "V",
+        "source": "iShares UK issuer page",
+        "as_of": "2026-12-31",
+        "source_url": "https://www.ishares.com/uk/individual/en/products/287338/ishares-corp-bond-ucits-etf-lqda"
+      },
+      "exchange": {
+        "value": "London Stock Exchange",
+        "tag": "V",
+        "source": "iShares UK issuer page listing",
+        "as_of": "2026-12-31"
+      },
+      "name": {
+        "value": "iShares $ Corp Bond UCITS ETF",
+        "tag": "V",
+        "source": "iShares UK issuer page",
+        "as_of": "2027-01-02",
+        "source_url": "https://www.ishares.com/uk/individual/en/products/287338/ishares-corp-bond-ucits-etf-lqda"
+      },
+      "currency": {
+        "value": "USD",
+        "tag": "V",
+        "source": "iShares UK issuer page, share class currency",
+        "as_of": "2026-12-31"
+      },
+      "hedged": {
+        "value": null,
+        "tag": "U",
+        "reason": "Issuer page did not state hedged or unhedged"
+      },
+      "ter": {
+        "value": "0.20%",
+        "tag": "V",
+        "source": "iShares UK issuer page",
+        "as_of": "2026-12-31",
+        "source_url": "https://www.ishares.com/uk/individual/en/products/287338/ishares-corp-bond-ucits-etf-lqda"
+      },
+      "duration": {
+        "value": "7.44 years",
+        "tag": "V",
+        "source": "iShares UK issuer page, effective duration",
+        "as_of": "2026-12-31"
+      },
+      "average_rating": {
+        "value": null,
+        "tag": "U",
+        "reason": "Issuer page did not publish an average rating"
+      },
+      "aum": {
+        "value": "USD 6,262 million share class",
+        "tag": "V",
+        "source": "iShares UK issuer page",
+        "as_of": "2026-12-31"
+      },
+      "source_url": "https://www.ishares.com/uk/individual/en/products/287338/ishares-corp-bond-ucits-etf-lqda",
+      "factsheet_date": {
+        "value": "2026-12-31",
+        "tag": "V",
+        "source": "iShares UK issuer page portfolio date",
+        "as_of": "2026-12-31"
+      },
+      "spread_duration": {
+        "value": "7.44 years",
+        "tag": "d",
+        "as_of": "2026-12-31",
+        "source": "Derived: spread duration set equal to effective duration. DTS stays U."
+      },
+      "oas": {
+        "value": null,
+        "tag": "U",
+        "reason": "No public issuer-factsheet spread was published. Licensed spread levels are not used."
+      }
+    },
+    {
+      "ticker": "IMBS.L",
+      "sleeve": "duration",
+      "eligibility": "benchmark",
+      "isin": {
+        "value": "IE00BZ6V7883",
+        "tag": "V",
+        "source": "iShares issuer page",
+        "as_of": "2026-12-31",
+        "source_url": "https://www.ishares.com/uk/professionals/en/products/283722"
+      },
+      "exchange": {
+        "value": null,
+        "tag": "U",
+        "reason": "Issuer page was not fully retrieved in this build; figure left unpublished"
+      },
+      "name": {
+        "value": "iShares US Mortgage Backed Securities UCITS ETF",
+        "tag": "V",
+        "source": "iShares UK issuer page",
+        "as_of": "2027-01-02",
+        "source_url": "https://www.ishares.com/uk/individual/en/products/283722"
+      },
+      "currency": {
+        "value": null,
+        "tag": "U",
+        "reason": "Issuer page was not fully retrieved in this build; figure left unpublished"
+      },
+      "hedged": {
+        "value": null,
+        "tag": "U",
+        "reason": "Issuer page did not state hedged or unhedged"
+      },
+      "ter": {
+        "value": null,
+        "tag": "U",
+        "reason": "Issuer page was not fully retrieved in this build; figure left unpublished"
+      },
+      "duration": {
+        "value": "5.91 years",
+        "tag": "V",
+        "as_of": "2026-12-31",
+        "source": "iShares UK issuer page, effective duration",
+        "source_url": "https://www.ishares.com/uk/individual/en/products/283722"
+      },
+      "average_rating": {
+        "value": null,
+        "tag": "U",
+        "reason": "Issuer page did not publish an average rating"
+      },
+      "aum": {
+        "value": null,
+        "tag": "U",
+        "reason": "Issuer page was not fully retrieved in this build; figure left unpublished"
+      },
+      "source_url": "https://www.ishares.com/uk/professionals/en/products/283722",
+      "factsheet_date": {
+        "value": "2026-12-31",
+        "tag": "V",
+        "as_of": "2026-12-31",
+        "source": "iShares UK issuer page, effective duration"
+      },
+      "spread_duration": {
+        "value": "5.91 years",
+        "tag": "d",
+        "as_of": "2026-12-31",
+        "source": "Derived: spread duration set equal to effective duration. DTS stays U."
+      },
+      "oas": {
+        "value": null,
+        "tag": "U",
+        "reason": "No public issuer-factsheet spread was published. Licensed spread levels are not used."
+      }
+    },
+    {
+      "ticker": "XGLE.DE",
+      "sleeve": "duration",
+      "eligibility": "benchmark",
+      "isin": {
+        "value": "LU0290355717",
+        "tag": "V",
+        "source": "Frozen benchmark weights file and Xtrackers issuer page",
+        "as_of": "2026-12-31",
+        "source_url": "https://etf.dws.com/en-gb/LU0290355717-eurozone-government-bond-ucits-etf-1c/"
+      },
+      "exchange": {
+        "value": "Xetra",
+        "tag": "V",
+        "source": "Frozen benchmark weights file listing XGLE.DE",
+        "as_of": "2026-12-31"
+      },
+      "name": {
+        "value": "Xtrackers II Eurozone Government Bond UCITS ETF 1C",
+        "tag": "V",
+        "source": "Xtrackers issuer factsheet, 30 November 2026",
+        "as_of": "2027-01-02",
+        "source_url": "https://docs.extraetf.com/download/LU0290355717/en/MR"
+      },
+      "currency": {
+        "value": "EUR",
+        "tag": "V",
+        "source": "Frozen benchmark weights file",
+        "as_of": "2026-12-31"
+      },
+      "hedged": {
+        "value": null,
+        "tag": "U",
+        "reason": "Issuer page render did not publish hedge status"
+      },
+      "ter": {
+        "value": null,
+        "tag": "U",
+        "reason": "Issuer page render did not publish TER"
+      },
+      "duration": {
+        "value": null,
+        "tag": "U",
+        "reason": "Issuer factsheet PDF returned 200 and does not publish duration. The product page is script-rendered, so the earlier duration is not kept as V."
+      },
+      "average_rating": {
+        "value": null,
+        "tag": "U",
+        "reason": "Issuer page did not publish an average rating"
+      },
+      "aum": {
+        "value": null,
+        "tag": "U",
+        "reason": "Issuer page render did not publish AUM"
+      },
+      "source_url": "https://etf.dws.com/en-gb/LU0290355717-eurozone-government-bond-ucits-etf-1c/",
+      "factsheet_date": {
+        "value": "2026-12-30",
+        "tag": "V",
+        "as_of": "2026-12-30",
+        "source": "Xtrackers issuer page, effective duration"
+      },
+      "spread_duration": {
+        "value": "0.00 years",
+        "tag": "d",
+        "as_of": "2027-01-02",
+        "source": "Derived: sovereign government sleeve. Spread duration set to zero."
+      },
+      "oas": {
+        "value": null,
+        "tag": "U",
+        "reason": "No public issuer-factsheet spread was published. Licensed spread levels are not used."
+      }
+    },
+    {
+      "ticker": "IEAA.L",
+      "sleeve": "credit",
+      "eligibility": "benchmark",
+      "isin": {
+        "value": "IE00BF11F565",
+        "tag": "V",
+        "source": "iShares UK issuer page",
+        "as_of": "2026-12-31",
+        "source_url": "https://www.ishares.com/uk/individual/en/products/290619/ishares-core-corp-bond-ucits-etf-ieaa"
+      },
+      "exchange": {
+        "value": null,
+        "tag": "U",
+        "reason": "Issuer page was not fully retrieved in this build; figure left unpublished"
+      },
+      "name": {
+        "value": "iShares Core \u20ac Corp Bond UCITS ETF",
+        "tag": "V",
+        "source": "iShares UK issuer page",
+        "as_of": "2027-01-02",
+        "source_url": "https://www.ishares.com/uk/individual/en/products/290619/ishares-core-corp-bond-ucits-etf-ieaa"
+      },
+      "currency": {
+        "value": null,
+        "tag": "U",
+        "reason": "Issuer page was not fully retrieved in this build; figure left unpublished"
+      },
+      "hedged": {
+        "value": null,
+        "tag": "U",
+        "reason": "Issuer page did not state hedged or unhedged"
+      },
+      "ter": {
+        "value": null,
+        "tag": "U",
+        "reason": "Issuer page was not fully retrieved in this build; figure left unpublished"
+      },
+      "duration": {
+        "value": "4.32 years",
+        "tag": "V",
+        "as_of": "2026-12-31",
+        "source": "iShares UK issuer page, effective duration",
+        "source_url": "https://www.ishares.com/uk/individual/en/products/290619/ishares-core-corp-bond-ucits-etf-ieaa"
+      },
+      "average_rating": {
+        "value": null,
+        "tag": "U",
+        "reason": "Issuer page did not publish an average rating"
+      },
+      "aum": {
+        "value": null,
+        "tag": "U",
+        "reason": "Issuer page was not fully retrieved in this build; figure left unpublished"
+      },
+      "source_url": "https://www.ishares.com/uk/individual/en/products/290619/ishares-core-corp-bond-ucits-etf-ieaa",
+      "factsheet_date": {
+        "value": "2026-12-31",
+        "tag": "V",
+        "as_of": "2026-12-31",
+        "source": "iShares UK issuer page, effective duration"
+      },
+      "spread_duration": {
+        "value": "4.32 years",
+        "tag": "d",
+        "as_of": "2026-12-31",
+        "source": "Derived: spread duration set equal to effective duration. DTS stays U."
+      },
+      "oas": {
+        "value": null,
+        "tag": "U",
+        "reason": "No public issuer-factsheet spread was published. Licensed spread levels are not used."
+      }
+    },
+    {
+      "ticker": "CNYB.AS",
+      "sleeve": "SSA",
+      "eligibility": "benchmark",
+      "isin": {
+        "value": "IE00BYPC1H27",
+        "tag": "V",
+        "source": "iShares UK issuer page",
+        "as_of": "2026-12-30",
+        "source_url": "https://www.ishares.com/uk/individual/en/products/308851/ishares-china-cny-bond-ucits-etf-cnyb"
+      },
+      "exchange": {
+        "value": null,
+        "tag": "U",
+        "reason": "Issuer page was not fully retrieved in this build; figure left unpublished"
+      },
+      "name": {
+        "value": "iShares China CNY Bond UCITS ETF",
+        "tag": "V",
+        "source": "iShares UK issuer page",
+        "as_of": "2027-01-02",
+        "source_url": "https://www.ishares.com/uk/individual/en/products/308851/ishares-china-cny-bond-ucits-etf-cnyb"
+      },
+      "currency": {
+        "value": null,
+        "tag": "U",
+        "reason": "Issuer page was not fully retrieved in this build; figure left unpublished"
+      },
+      "hedged": {
+        "value": null,
+        "tag": "U",
+        "reason": "Issuer page did not state hedged or unhedged"
+      },
+      "ter": {
+        "value": null,
+        "tag": "U",
+        "reason": "Issuer page was not fully retrieved in this build; figure left unpublished"
+      },
+      "duration": {
+        "value": "5.92 years",
+        "tag": "V",
+        "as_of": "2026-12-31",
+        "source": "iShares UK issuer page, effective duration",
+        "source_url": "https://www.ishares.com/uk/individual/en/products/308851/ishares-china-cny-bond-ucits-etf-cnyb"
+      },
+      "average_rating": {
+        "value": null,
+        "tag": "U",
+        "reason": "Issuer page did not publish an average rating"
+      },
+      "aum": {
+        "value": null,
+        "tag": "U",
+        "reason": "Issuer page was not fully retrieved in this build; figure left unpublished"
+      },
+      "source_url": "https://www.ishares.com/uk/individual/en/products/308851/ishares-china-cny-bond-ucits-etf-cnyb",
+      "factsheet_date": {
+        "value": "2026-12-31",
+        "tag": "V",
+        "as_of": "2026-12-31",
+        "source": "iShares UK issuer page, effective duration"
+      },
+      "spread_duration": {
+        "value": "2.43 years",
+        "tag": "d",
+        "as_of": "2027-01-02",
+        "source": "Derived: the policy-bank share of effective duration. DTS stays U."
+      },
+      "oas": {
+        "value": null,
+        "tag": "U",
+        "reason": "No public issuer-factsheet spread was published. Licensed spread levels are not used."
+      }
+    },
+    {
+      "ticker": "XJSE.DE",
+      "sleeve": "duration",
+      "eligibility": "benchmark",
+      "isin": {
+        "value": "LU0952581584",
+        "tag": "V",
+        "source": "Frozen benchmark weights file and Xtrackers issuer page",
+        "as_of": "2026-12-31",
+        "source_url": "https://etf.dws.com/en-gb/LU0952581584-japan-government-bond-ucits-etf-1c/"
+      },
+      "exchange": {
+        "value": "Xetra",
+        "tag": "V",
+        "source": "Frozen benchmark weights file listing XJSE.DE",
+        "as_of": "2026-12-31"
+      },
+      "name": {
+        "value": "Xtrackers II Japan Government Bond UCITS ETF 1C",
+        "tag": "V",
+        "source": "Xtrackers issuer factsheet, 30 November 2026",
+        "as_of": "2027-01-02",
+        "source_url": "https://etf.deutsche-am.com/download/asset/a2b9a3be-e863-4f18-a4e5-a6617eba893a"
+      },
+      "currency": {
+        "value": "EUR",
+        "tag": "V",
+        "source": "Frozen benchmark weights file, listing currency",
+        "as_of": "2026-12-31"
+      },
+      "hedged": {
+        "value": null,
+        "tag": "U",
+        "reason": "Issuer page render did not publish hedge status"
+      },
+      "ter": {
+        "value": null,
+        "tag": "U",
+        "reason": "Issuer page render did not publish TER"
+      },
+      "duration": {
+        "value": null,
+        "tag": "U",
+        "reason": "Issuer factsheet PDF returned 200 and does not publish duration. The product page is script-rendered, so the earlier duration is not kept as V."
+      },
+      "average_rating": {
+        "value": null,
+        "tag": "U",
+        "reason": "Issuer page did not publish an average rating"
+      },
+      "aum": {
+        "value": null,
+        "tag": "U",
+        "reason": "Issuer page render did not publish AUM"
+      },
+      "source_url": "https://etf.dws.com/en-gb/LU0952581584-japan-government-bond-ucits-etf-1c/",
+      "factsheet_date": {
+        "value": "2026-10-29",
+        "tag": "V",
+        "as_of": "2026-10-29",
+        "source": "Xtrackers issuer page, option-adjusted duration; page date 2026-10-29"
+      },
+      "spread_duration": {
+        "value": "0.00 years",
+        "tag": "d",
+        "as_of": "2027-01-02",
+        "source": "Derived: sovereign government sleeve. Spread duration set to zero."
+      },
+      "oas": {
+        "value": null,
+        "tag": "U",
+        "reason": "No public issuer-factsheet spread was published. Licensed spread levels are not used."
+      }
+    },
+    {
+      "ticker": "IGLT.L",
+      "sleeve": "duration",
+      "eligibility": "benchmark",
+      "isin": {
+        "value": "IE00B1FZSB30",
+        "tag": "V",
+        "source": "iShares UK issuer page",
+        "as_of": "2026-12-31",
+        "source_url": "https://www.ishares.com/uk/professionals/en/products/251806/ishares-core-uk-gilts-ucits-etf-iglt"
+      },
+      "exchange": {
+        "value": null,
+        "tag": "U",
+        "reason": "Issuer page was not fully retrieved in this build; figure left unpublished"
+      },
+      "name": {
+        "value": "iShares Core UK Gilts UCITS ETF",
+        "tag": "V",
+        "source": "iShares UK issuer page",
+        "as_of": "2027-01-02",
+        "source_url": "https://www.ishares.com/uk/professionals/en/products/251806/ishares-core-uk-gilts-ucits-etf-iglt"
+      },
+      "currency": {
+        "value": null,
+        "tag": "U",
+        "reason": "Issuer page was not fully retrieved in this build; figure left unpublished"
+      },
+      "hedged": {
+        "value": null,
+        "tag": "U",
+        "reason": "Issuer page did not state hedged or unhedged"
+      },
+      "ter": {
+        "value": null,
+        "tag": "U",
+        "reason": "Issuer page was not fully retrieved in this build; figure left unpublished"
+      },
+      "duration": {
+        "value": "6.99 years",
+        "tag": "V",
+        "as_of": "2026-12-31",
+        "source": "iShares UK issuer page, effective duration",
+        "source_url": "https://www.ishares.com/uk/professionals/en/products/251806/ishares-core-uk-gilts-ucits-etf-iglt"
+      },
+      "average_rating": {
+        "value": null,
+        "tag": "U",
+        "reason": "Issuer page did not publish an average rating"
+      },
+      "aum": {
+        "value": null,
+        "tag": "U",
+        "reason": "Issuer page was not fully retrieved in this build; figure left unpublished"
+      },
+      "source_url": "https://www.ishares.com/uk/professionals/en/products/251806/ishares-core-uk-gilts-ucits-etf-iglt",
+      "factsheet_date": {
+        "value": "2026-12-31",
+        "tag": "V",
+        "as_of": "2026-12-31",
+        "source": "iShares UK issuer page, effective duration"
+      },
+      "spread_duration": {
+        "value": "0.00 years",
+        "tag": "d",
+        "as_of": "2027-01-02",
+        "source": "Derived: sovereign government sleeve. Spread duration set to zero."
+      },
+      "oas": {
+        "value": null,
+        "tag": "U",
+        "reason": "No public issuer-factsheet spread was published. Licensed spread levels are not used."
+      }
+    },
+    {
+      "ticker": "XBB.TO",
+      "sleeve": "SSA",
+      "eligibility": "benchmark",
+      "isin": {
+        "value": "CA46428Q1081",
+        "tag": "V",
+        "source": "Frozen benchmark weights file",
+        "as_of": "2026-12-31"
+      },
+      "exchange": {
+        "value": null,
+        "tag": "U",
+        "reason": "Issuer page was not fully retrieved in this build; figure left unpublished"
+      },
+      "name": {
+        "value": "iShares Core Canadian Universe Bond Index ETF",
+        "tag": "V",
+        "source": "iShares Canada issuer page",
+        "as_of": "2027-01-02",
+        "source_url": "https://www.blackrock.com/ca/investors/en/products/239493/ishares-canadian-universe-bond-index-etf"
+      },
+      "currency": {
+        "value": null,
+        "tag": "U",
+        "reason": "Issuer page was not fully retrieved in this build; figure left unpublished"
+      },
+      "hedged": {
+        "value": null,
+        "tag": "U",
+        "reason": "Issuer page did not state hedged or unhedged"
+      },
+      "ter": {
+        "value": null,
+        "tag": "U",
+        "reason": "Issuer page was not fully retrieved in this build; figure left unpublished"
+      },
+      "duration": {
+        "value": "6.65 years",
+        "tag": "V",
+        "as_of": "2026-12-31",
+        "source": "iShares Canada issuer page, effective duration",
+        "source_url": "https://www.blackrock.com/ca/investors/en/products/239493/ishares-canadian-universe-bond-index-etf"
+      },
+      "average_rating": {
+        "value": null,
+        "tag": "U",
+        "reason": "Issuer page did not publish an average rating"
+      },
+      "aum": {
+        "value": null,
+        "tag": "U",
+        "reason": "Issuer page was not fully retrieved in this build; figure left unpublished"
+      },
+      "source_url": "https://www.blackrock.com/ca/investors/en/products/239493/ishares-canadian-universe-bond-index-etf",
+      "factsheet_date": {
+        "value": "2026-12-31",
+        "tag": "V",
+        "as_of": "2026-12-31",
+        "source": "iShares Canada issuer page, effective duration"
+      },
+      "spread_duration": {
+        "value": "2.00 years",
+        "tag": "d",
+        "as_of": "2027-01-02",
+        "source": "Derived: the non-government share of effective duration. DTS stays U."
+      },
+      "oas": {
+        "value": null,
+        "tag": "U",
+        "reason": "No public issuer-factsheet spread was published. Licensed spread levels are not used."
+      }
+    },
+    {
+      "ticker": "VAF.AX",
+      "sleeve": "SSA",
+      "eligibility": "benchmark",
+      "isin": {
+        "value": "AU000000VAF7",
+        "tag": "V",
+        "source": "Frozen benchmark weights file",
+        "as_of": "2026-12-31"
+      },
+      "exchange": {
+        "value": null,
+        "tag": "U",
+        "reason": "Issuer page was not fully retrieved in this build; figure left unpublished"
+      },
+      "name": {
+        "value": "Vanguard Australian Fixed Interest Index ETF",
+        "tag": "V",
+        "source": "Vanguard Australia fact sheet, 31 August 2026",
+        "as_of": "2027-01-02",
+        "source_url": "https://documentscdn.financialexpress.net/Literature/E567EAB55CC75816C4F7A3DE5D2DE8E7/246995091.pdf"
+      },
+      "currency": {
+        "value": null,
+        "tag": "U",
+        "reason": "Issuer page was not fully retrieved in this build; figure left unpublished"
+      },
+      "hedged": {
+        "value": null,
+        "tag": "U",
+        "reason": "Issuer page did not state hedged or unhedged"
+      },
+      "ter": {
+        "value": null,
+        "tag": "U",
+        "reason": "Issuer page was not fully retrieved in this build; figure left unpublished"
+      },
+      "duration": {
+        "value": "4.9 years",
+        "tag": "V",
+        "as_of": "2026-08-31",
+        "source": "Vanguard Australian Fixed Interest Index ETF fact sheet, effective duration",
+        "source_url": "https://documentscdn.financialexpress.net/Literature/E567EAB55CC75816C4F7A3DE5D2DE8E7/246995091.pdf"
+      },
+      "average_rating": {
+        "value": null,
+        "tag": "U",
+        "reason": "Issuer page states holdings are predominantly BBB- or higher; no average rating published"
+      },
+      "aum": {
+        "value": null,
+        "tag": "U",
+        "reason": "Issuer page did not publish AUM"
+      },
+      "source_url": "https://www.vanguard.com.au/personal/invest-with-us/etf?portId=8207",
+      "factsheet_date": {
+        "value": "2026-08-31",
+        "tag": "V",
+        "as_of": "2026-08-31",
+        "source": "Vanguard Australian Fixed Interest Index ETF fact sheet, effective duration"
+      },
+      "spread_duration": {
+        "value": "1.47 years",
+        "tag": "d",
+        "as_of": "2027-01-02",
+        "source": "Derived: the non-government share of effective duration. DTS stays U."
+      },
+      "oas": {
+        "value": null,
+        "tag": "U",
+        "reason": "No public issuer-factsheet spread was published. Licensed spread levels are not used."
+      }
+    },
+    {
+      "ticker": "IHYA.L",
+      "sleeve": "credit",
+      "eligibility": "off-benchmark eligible",
+      "isin": {
+        "value": "IE00BYXYYL56",
+        "tag": "V",
+        "source": "iShares UK issuer page",
+        "as_of": "2026-12-31",
+        "source_url": "issuer product page"
+      },
+      "exchange": {
+        "value": "London Stock Exchange",
+        "tag": "V",
+        "source": "iShares UK issuer page listing IHYA.L",
+        "as_of": "2026-12-31"
+      },
+      "name": {
+        "value": "iShares $ High Yield Corp Bond UCITS ETF",
+        "tag": "V",
+        "source": "iShares UK issuer page",
+        "as_of": "2027-01-02",
+        "source_url": "https://www.ishares.com/uk/individual/en/products/287352"
+      },
+      "currency": {
+        "value": "USD",
+        "tag": "V",
+        "source": "iShares UK issuer page, share class currency",
+        "as_of": "2026-12-31"
+      },
+      "hedged": {
+        "value": null,
+        "tag": "U",
+        "reason": "Issuer page did not state hedged or unhedged"
+      },
+      "ter": {
+        "value": "0.50%",
+        "tag": "V",
+        "source": "iShares UK issuer page",
+        "as_of": "2026-12-31"
+      },
+      "duration": {
+        "value": "3.18 years",
+        "tag": "V",
+        "source": "iShares UK issuer page, effective duration",
+        "as_of": "2026-12-31"
+      },
+      "average_rating": {
+        "value": null,
+        "tag": "U",
+        "reason": "Issuer page did not publish an average rating"
+      },
+      "aum": {
+        "value": "USD 3,016 million share class",
+        "tag": "V",
+        "source": "iShares UK issuer page",
+        "as_of": "2026-12-31"
+      },
+      "source_url": "https://www.ishares.com/uk/individual/en/products/287352",
+      "factsheet_date": {
+        "value": "2026-12-31",
+        "tag": "V",
+        "source": "iShares UK issuer page",
+        "as_of": "2026-12-31"
+      },
+      "spread_duration": {
+        "value": "3.18 years",
+        "tag": "d",
+        "as_of": "2026-12-31",
+        "source": "Derived: spread duration set equal to effective duration. DTS stays U."
+      },
+      "oas": {
+        "value": null,
+        "tag": "U",
+        "reason": "No public issuer-factsheet spread was published. Licensed spread levels are not used."
+      }
+    },
+    {
+      "ticker": "IHYG.L",
+      "sleeve": "credit",
+      "eligibility": "off-benchmark eligible",
+      "isin": {
+        "value": "IE00B66F4759",
+        "tag": "V",
+        "source": "iShares UK issuer page",
+        "as_of": "2026-12-04",
+        "source_url": "issuer product page"
+      },
+      "exchange": {
+        "value": "London Stock Exchange",
+        "tag": "V",
+        "source": "iShares UK issuer page listing IHYG.L",
+        "as_of": "2026-12-04"
+      },
+      "name": {
+        "value": "iShares \u20ac High Yield Corp Bond UCITS ETF",
+        "tag": "V",
+        "source": "iShares UK issuer page",
+        "as_of": "2027-01-02",
+        "source_url": "https://www.ishares.com/uk/individual/en/products/251843"
+      },
+      "currency": {
+        "value": "EUR",
+        "tag": "V",
+        "source": "iShares UK issuer page, share class currency",
+        "as_of": "2026-12-04"
+      },
+      "hedged": {
+        "value": null,
+        "tag": "U",
+        "reason": "Issuer page did not state hedged or unhedged"
+      },
+      "ter": {
+        "value": "0.50%",
+        "tag": "V",
+        "source": "iShares UK issuer page",
+        "as_of": "2026-12-04"
+      },
+      "duration": {
+        "value": "2.48 years",
+        "tag": "V",
+        "source": "iShares UK issuer page, effective duration",
+        "as_of": "2026-12-03"
+      },
+      "average_rating": {
+        "value": null,
+        "tag": "U",
+        "reason": "Issuer page did not publish an average rating"
+      },
+      "aum": {
+        "value": "EUR 5,807,537,309 share class",
+        "tag": "V",
+        "source": "iShares UK issuer page",
+        "as_of": "2026-12-04"
+      },
+      "source_url": "https://www.ishares.com/uk/individual/en/products/251843",
+      "factsheet_date": {
+        "value": "2026-12-04",
+        "tag": "V",
+        "source": "iShares UK issuer page",
+        "as_of": "2026-12-04"
+      },
+      "spread_duration": {
+        "value": "2.48 years",
+        "tag": "d",
+        "as_of": "2026-12-03",
+        "source": "Derived: spread duration set equal to effective duration. DTS stays U."
+      },
+      "oas": {
+        "value": null,
+        "tag": "U",
+        "reason": "No public issuer-factsheet spread was published. Licensed spread levels are not used."
+      }
+    },
+    {
+      "ticker": "COCB.L",
+      "sleeve": "credit",
+      "eligibility": "off-benchmark eligible",
+      "isin": {
+        "value": "IE00BZ0XVG69",
+        "tag": "V",
+        "source": "WisdomTree UK issuer page",
+        "as_of": "2026-12-31",
+        "source_url": "https://www.wisdomtree.com/gb/products/fixed-income/wisdomtree-at1-coco-bond-ucits-etf---usd-acc"
+      },
+      "exchange": {
+        "value": "London Stock Exchange",
+        "tag": "V",
+        "source": "WisdomTree UK issuer page listing COCB",
+        "as_of": "2026-12-31"
+      },
+      "name": {
+        "value": "WisdomTree AT1 CoCo Bond UCITS ETF - USD Acc",
+        "tag": "V",
+        "source": "WisdomTree issuer page (may block automated fetch)",
+        "as_of": "2027-01-02",
+        "source_url": "https://www.wisdomtree.com/gb/products/fixed-income/wisdomtree-at1-coco-bond-ucits-etf---usd-acc"
+      },
+      "currency": {
+        "value": "USD",
+        "tag": "V",
+        "source": "WisdomTree UK issuer page, base currency",
+        "as_of": "2026-12-31"
+      },
+      "hedged": {
+        "value": "unhedged",
+        "tag": "V",
+        "source": "WisdomTree UK issuer page, index name USD Unhedged",
+        "as_of": "2026-12-31"
+      },
+      "ter": {
+        "value": "0.39%",
+        "tag": "V",
+        "source": "WisdomTree UK issuer page",
+        "as_of": "2026-12-31"
+      },
+      "duration": {
+        "value": null,
+        "tag": "U",
+        "reason": "Issuer page and factsheet return 403 to a non-browser fetch. Duration is not kept as V without a fetchable source."
+      },
+      "average_rating": {
+        "value": null,
+        "tag": "U",
+        "reason": "Issuer page did not publish an average rating"
+      },
+      "aum": {
+        "value": "USD 480,748,372",
+        "tag": "V",
+        "source": "WisdomTree UK issuer page, fund AUM",
+        "as_of": "2026-12-31"
+      },
+      "source_url": "https://www.wisdomtree.com/gb/products/fixed-income/wisdomtree-at1-coco-bond-ucits-etf---usd-acc",
+      "factsheet_date": {
+        "value": "2026-12-31",
+        "tag": "V",
+        "source": "WisdomTree UK issuer page",
+        "as_of": "2026-12-31"
+      },
+      "spread_duration": {
+        "value": null,
+        "tag": "U",
+        "reason": "Spread duration was set equal to effective duration. Effective duration is U because the issuer page returns 403."
+      },
+      "oas": {
+        "value": null,
+        "tag": "U",
+        "reason": "No public issuer-factsheet spread was published. Licensed spread levels are not used."
+      }
+    },
+    {
+      "ticker": "AT1.L",
+      "sleeve": "credit",
+      "eligibility": "off-benchmark eligible",
+      "isin": {
+        "value": "IE00BFZPF322",
+        "tag": "V",
+        "source": "Invesco Ireland issuer page",
+        "as_of": "2026-12-31",
+        "source_url": "https://www.invesco.com/ie/en/financial-products/etfs/invesco-usd-at1-coco-bond-ucits-etf-acc.html"
+      },
+      "exchange": {
+        "value": "London Stock Exchange",
+        "tag": "V",
+        "source": "Invesco Ireland issuer page, exchange ticker AT1",
+        "as_of": "2026-12-31"
+      },
+      "name": {
+        "value": "Invesco USD AT1 CoCo Bond UCITS ETF Acc",
+        "tag": "V",
+        "source": "Invesco Ireland issuer page",
+        "as_of": "2027-01-02",
+        "source_url": "https://www.invesco.com/ie/en/financial-products/etfs/invesco-usd-at1-coco-bond-ucits-etf-acc.html"
+      },
+      "currency": {
+        "value": "USD",
+        "tag": "V",
+        "source": "Invesco Ireland issuer page, share class currency",
+        "as_of": "2026-12-31"
+      },
+      "hedged": {
+        "value": null,
+        "tag": "U",
+        "reason": "Issuer page did not state hedged or unhedged"
+      },
+      "ter": {
+        "value": "0.39%",
+        "tag": "V",
+        "source": "Invesco Ireland issuer page, TER/OCF",
+        "as_of": "2026-12-31"
+      },
+      "duration": {
+        "value": "3.60 years",
+        "tag": "V",
+        "source": "Invesco Ireland issuer page, effective duration",
+        "as_of": "2026-12-30"
+      },
+      "average_rating": {
+        "value": null,
+        "tag": "U",
+        "reason": "Issuer page did not publish an average rating"
+      },
+      "aum": {
+        "value": "USD 1.46 billion",
+        "tag": "V",
+        "source": "Invesco Ireland issuer page",
+        "as_of": "2026-12-31"
+      },
+      "source_url": "https://www.invesco.com/ie/en/financial-products/etfs/invesco-usd-at1-coco-bond-ucits-etf-acc.html",
+      "factsheet_date": {
+        "value": "2026-12-31",
+        "tag": "V",
+        "source": "Invesco Ireland issuer page",
+        "as_of": "2026-12-31"
+      },
+      "spread_duration": {
+        "value": "3.60 years",
+        "tag": "d",
+        "as_of": "2026-12-30",
+        "source": "Derived: spread duration set equal to effective duration. DTS stays U."
+      },
+      "oas": {
+        "value": null,
+        "tag": "U",
+        "reason": "No public issuer-factsheet spread was published. Licensed spread levels are not used."
+      }
+    },
+    {
+      "ticker": "JPEA.L",
+      "sleeve": "credit",
+      "eligibility": "off-benchmark eligible",
+      "isin": {
+        "value": null,
+        "tag": "U",
+        "reason": "Issuer page was not fully retrieved in this build"
+      },
+      "exchange": {
+        "value": null,
+        "tag": "U",
+        "reason": "Issuer page was not fully retrieved in this build; figure left unpublished"
+      },
+      "name": {
+        "value": "iShares J.P. Morgan $ EM Bond UCITS ETF",
+        "tag": "V",
+        "source": "iShares UK issuer page",
+        "as_of": "2027-01-02",
+        "source_url": "https://www.ishares.com/uk/individual/en/products/287334/ishares-j-p-morgan-em-bond-ucits-etf-jpea"
+      },
+      "currency": {
+        "value": null,
+        "tag": "U",
+        "reason": "Issuer page was not fully retrieved in this build; figure left unpublished"
+      },
+      "hedged": {
+        "value": null,
+        "tag": "U",
+        "reason": "Issuer page did not state hedged or unhedged"
+      },
+      "ter": {
+        "value": null,
+        "tag": "U",
+        "reason": "JPEA issuer product page was not re-read in this build; TER left unpublished here"
+      },
+      "duration": {
+        "value": null,
+        "tag": "U",
+        "reason": "Issuer page was not fully retrieved in this build; figure left unpublished"
+      },
+      "average_rating": {
+        "value": null,
+        "tag": "U",
+        "reason": "Issuer page did not publish an average rating"
+      },
+      "aum": {
+        "value": null,
+        "tag": "U",
+        "reason": "Issuer page was not fully retrieved in this build; figure left unpublished"
+      },
+      "source_url": "https://www.ishares.com/uk/individual/en/products/287334/ishares-j-p-morgan-em-bond-ucits-etf-jpea",
+      "factsheet_date": {
+        "value": null,
+        "tag": "U",
+        "reason": "Issuer page was not fully retrieved in this build; figure left unpublished"
+      },
+      "spread_duration": {
+        "value": null,
+        "tag": "U",
+        "reason": "Issuer page did not publish spread duration"
+      },
+      "oas": {
+        "value": null,
+        "tag": "U",
+        "reason": "No public issuer-factsheet spread was published. Licensed spread levels are not used."
+      }
+    },
+    {
+      "ticker": "SJB",
+      "sleeve": "credit-short",
+      "eligibility": "off-benchmark eligible",
+      "isin": {
+        "value": null,
+        "tag": "U",
+        "reason": "US ETF page published CUSIP 74347R131; ISIN not published"
+      },
+      "exchange": {
+        "value": "NYSE Arca",
+        "tag": "V",
+        "source": "Yahoo Finance listing SJB, exchange PCX",
+        "as_of": "2026-12-31"
+      },
+      "name": {
+        "value": "ProShares Short High Yield",
+        "tag": "V",
+        "source": "ProShares issuer page",
+        "as_of": "2027-01-02",
+        "source_url": "https://www.proshares.com/our-etfs/leveraged-and-inverse/sjb"
+      },
+      "currency": {
+        "value": "USD",
+        "tag": "V",
+        "source": "ProShares issuer page",
+        "as_of": "2026-12-31"
+      },
+      "hedged": {
+        "value": null,
+        "tag": "U",
+        "reason": "Issuer page did not state hedged or unhedged"
+      },
+      "ter": {
+        "value": "0.95%",
+        "tag": "V",
+        "source": "ProShares issuer page, net expense ratio",
+        "as_of": "2026-12-31"
+      },
+      "duration": {
+        "value": "-3.18 years",
+        "tag": "d",
+        "as_of": "2026-09-30",
+        "source": "Derived as -1 times the published index modified duration of 3.18 years. The issuer page published the index duration, not a fund duration.",
+        "source_url": "https://www.proshares.com/our-etfs/leveraged-and-inverse/sjb"
+      },
+      "average_rating": {
+        "value": null,
+        "tag": "U",
+        "reason": "Issuer page did not publish an average rating"
+      },
+      "aum": {
+        "value": "USD 60,687,868",
+        "tag": "V",
+        "source": "ProShares issuer page, net assets",
+        "as_of": "2026-12-31"
+      },
+      "source_url": "https://www.proshares.com/our-etfs/leveraged-and-inverse/sjb",
+      "factsheet_date": {
+        "value": "2026-09-30",
+        "tag": "V",
+        "as_of": "2026-09-30",
+        "source": "Derived as -1 times the published index modified duration of 3.18 years. The issuer page published the index duration, not a fund duration."
+      },
+      "spread_duration": {
+        "value": "-3.18 years",
+        "tag": "d",
+        "as_of": "2026-09-30",
+        "source": "Derived: -1 times the published index modified duration of 3.18 years. DTS stays U."
+      },
+      "oas": {
+        "value": null,
+        "tag": "U",
+        "reason": "No public issuer-factsheet spread was published. Licensed spread levels are not used."
+      }
+    },
+    {
+      "ticker": "XTC5.DE",
+      "sleeve": "credit-short",
+      "eligibility": "off-benchmark eligible",
+      "isin": {
+        "value": "LU0321462870",
+        "tag": "V",
+        "source": "Xtrackers issuer page",
+        "as_of": "2026-12-30",
+        "source_url": "https://etf.dws.com/en-gb/LU0321462870-itraxx-crossover-short-daily-swap-ucits-etf-1c/"
+      },
+      "exchange": {
+        "value": "Xetra",
+        "tag": "V",
+        "source": "Xtrackers listing XTC5.DE",
+        "as_of": "2026-12-30"
+      },
+      "name": {
+        "value": "Xtrackers II iTraxx Crossover Short Daily Swap UCITS ETF 1C",
+        "tag": "V",
+        "source": "Xtrackers issuer page",
+        "as_of": "2027-01-02",
+        "source_url": "https://etf.dws.com/en-gb/LU0321462870-itraxx-crossover-short-daily-swap-ucits-etf-1c/"
+      },
+      "currency": {
+        "value": "EUR",
+        "tag": "V",
+        "source": "Xtrackers issuer page, NAV currency",
+        "as_of": "2026-12-30"
+      },
+      "hedged": {
+        "value": null,
+        "tag": "U",
+        "reason": "Issuer page did not state hedged or unhedged"
+      },
+      "ter": {
+        "value": null,
+        "tag": "U",
+        "reason": "Issuer page render did not publish TER"
+      },
+      "duration": {
+        "value": "0.00 years",
+        "tag": "d",
+        "as_of": "2027-01-02",
+        "source": "Derived: short iTraxx Crossover swap. Rate duration set to zero. Spread duration carries the risk."
+      },
+      "average_rating": {
+        "value": null,
+        "tag": "U",
+        "reason": "Issuer page did not publish an average rating"
+      },
+      "aum": {
+        "value": null,
+        "tag": "U",
+        "reason": "Issuer page render did not publish AUM"
+      },
+      "source_url": "https://etf.dws.com/en-gb/LU0321462870-itraxx-crossover-short-daily-swap-ucits-etf-1c/",
+      "factsheet_date": {
+        "value": null,
+        "tag": "U",
+        "reason": "Factsheet date not published in the retrieved page"
+      },
+      "spread_duration": {
+        "value": "-4.20 years",
+        "tag": "d",
+        "as_of": "2027-01-02",
+        "source": "Derived: 5-year iTraxx Crossover short proxy. DTS stays U."
+      },
+      "oas": {
+        "value": null,
+        "tag": "U",
+        "reason": "No public issuer-factsheet spread was published. Licensed spread levels are not used."
+      }
+    }
+  ]
+}

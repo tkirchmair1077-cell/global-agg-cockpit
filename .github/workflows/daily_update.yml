@@ -1,0 +1,40 @@
+name: Daily allocation update
+
+on:
+  schedule:
+    - cron: "30 22 * * 1-5"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+      - name: Fetch, mark, and flag
+        run: python scripts/daily_update.py
+      - name: Fail closed if checks fail
+        run: |
+          python checks/consistency_check.py
+          python checks/test_allocation.py
+          python checks/test_auditor_faults.py
+      - name: Upload computed data
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: allocation-daily
+          path: |
+            data/allocation/snapshot.json
+            data/allocation/charts.json
+            data/allocation/prices.csv
+            data/allocation/rates.csv
+            allocation.html
