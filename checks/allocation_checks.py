@@ -19,6 +19,7 @@ def check_allocation(errors: list[str]) -> None:
         ROOT / "data" / "portfolio" / "model_weights.json",
         ROOT / "data" / "portfolio" / "fx_forwards.json",
         ROOT / "data" / "portfolio" / "futures_overlay.json",
+        ROOT / "data" / "portfolio" / "krd_shares.json",
         ROOT / "data" / "portfolio" / "rebalance_log.jsonl",
         ROOT / "data" / "allocation" / "snapshot.json",
     ]
@@ -45,6 +46,16 @@ def check_allocation(errors: list[str]) -> None:
             cc.fail(errors, "allocation.html missing Eligible ETF universe")
         if "Active duration total" not in text:
             cc.fail(errors, "allocation.html missing active duration total")
+        if "Active spread duration" not in text:
+            cc.fail(errors, "allocation.html missing active spread duration")
+        if "6.25" not in text or "pending a CTD DV01" not in text:
+            cc.fail(errors, "allocation.html must state the TYH7 6.25 duration proxy")
+        if "10y bucket" not in text:
+            cc.fail(errors, "allocation.html must place TYH7 in the 10y bucket")
+        if "DTS:" not in text:
+            cc.fail(errors, "allocation.html must keep DTS visible")
+        if "GTB-0003" in text:
+            cc.fail(errors, "allocation.html must not show the Treasury book")
         if "Vanguard USD Treasury Bond UCITS ETF" not in text:
             cc.fail(errors, "allocation.html must use official fund names")
         if "US 10-Year Treasury Note future (TYH7)" not in text:

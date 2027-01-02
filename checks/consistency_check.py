@@ -349,6 +349,23 @@ def vendor_hits(text: str) -> list[str]:
     return out
 
 
+SPREAD_DURATION_RE = re.compile(r"spread[\s_-]*duration", re.I)
+
+
+def spread_duration_years_window(window: str) -> bool:
+    """Allow a duration in years next to 'spread duration'. Licensed spread levels stay blocked."""
+    spans = [match.span() for match in SPREAD_DURATION_RE.finditer(window)]
+    if not spans:
+        return False
+    if re.search(r"%|\bbps?\b|\bOAS\b", window, re.I):
+        return False
+    for cre in LEAK_KEYWORDS:
+        for match in cre.finditer(window):
+            if not any(start <= match.start() and match.end() <= end for start, end in spans):
+                return False
+    return True
+
+
 def leak_hits(text: str) -> list[str]:
     masked = text
     for sentence in trigger_sentences():
@@ -368,6 +385,8 @@ def leak_hits(text: str) -> list[str]:
                     end = min(len(sentence), match.end() + 120)
                     windows.append(sentence[start:end])
             for window in windows:
+                if spread_duration_years_window(window):
+                    continue
                 for num in NUMBER_RE.findall(window):
                     hits.append(f"{window.strip()[:80]} :: {num.strip()}")
                     break

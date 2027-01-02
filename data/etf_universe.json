@@ -71,9 +71,10 @@
         "source": "Vanguard US Offshore issuer page, average duration"
       },
       "spread_duration": {
-        "value": null,
-        "tag": "U",
-        "reason": "Issuer page did not publish spread duration"
+        "value": "0.00 years",
+        "tag": "d",
+        "as_of": "2027-01-02",
+        "source": "Derived: sovereign government sleeve. Spread duration set to zero."
       },
       "oas": {
         "value": null,
@@ -190,9 +191,10 @@
         "as_of": "2026-12-31"
       },
       "spread_duration": {
-        "value": null,
-        "tag": "U",
-        "reason": "Issuer page did not publish spread duration"
+        "value": "7.44 years",
+        "tag": "d",
+        "as_of": "2026-12-31",
+        "source": "Derived: spread duration set equal to effective duration. DTS stays U."
       },
       "oas": {
         "value": null,
@@ -262,9 +264,10 @@
         "source": "iShares UK issuer page, effective duration"
       },
       "spread_duration": {
-        "value": null,
-        "tag": "U",
-        "reason": "Issuer page did not publish spread duration"
+        "value": "5.91 years",
+        "tag": "d",
+        "as_of": "2026-12-31",
+        "source": "Derived: spread duration set equal to effective duration. DTS stays U."
       },
       "oas": {
         "value": null,
@@ -336,9 +339,10 @@
         "source": "Xtrackers issuer page, effective duration"
       },
       "spread_duration": {
-        "value": null,
-        "tag": "U",
-        "reason": "Issuer page did not publish spread duration"
+        "value": "0.00 years",
+        "tag": "d",
+        "as_of": "2027-01-02",
+        "source": "Derived: sovereign government sleeve. Spread duration set to zero."
       },
       "oas": {
         "value": null,
@@ -408,9 +412,10 @@
         "source": "iShares UK issuer page, effective duration"
       },
       "spread_duration": {
-        "value": null,
-        "tag": "U",
-        "reason": "Issuer page did not publish spread duration"
+        "value": "4.32 years",
+        "tag": "d",
+        "as_of": "2026-12-31",
+        "source": "Derived: spread duration set equal to effective duration. DTS stays U."
       },
       "oas": {
         "value": null,
@@ -480,9 +485,10 @@
         "source": "iShares UK issuer page, effective duration"
       },
       "spread_duration": {
-        "value": null,
-        "tag": "U",
-        "reason": "Issuer page did not publish spread duration"
+        "value": "2.43 years",
+        "tag": "d",
+        "as_of": "2027-01-02",
+        "source": "Derived: the policy-bank share of effective duration. DTS stays U."
       },
       "oas": {
         "value": null,
@@ -554,9 +560,10 @@
         "source": "Xtrackers issuer page, option-adjusted duration; page date 2026-10-29"
       },
       "spread_duration": {
-        "value": null,
-        "tag": "U",
-        "reason": "Issuer page did not publish spread duration"
+        "value": "0.00 years",
+        "tag": "d",
+        "as_of": "2027-01-02",
+        "source": "Derived: sovereign government sleeve. Spread duration set to zero."
       },
       "oas": {
         "value": null,
@@ -626,9 +633,10 @@
         "source": "iShares UK issuer page, effective duration"
       },
       "spread_duration": {
-        "value": null,
-        "tag": "U",
-        "reason": "Issuer page did not publish spread duration"
+        "value": "0.00 years",
+        "tag": "d",
+        "as_of": "2027-01-02",
+        "source": "Derived: sovereign government sleeve. Spread duration set to zero."
       },
       "oas": {
         "value": null,
@@ -697,9 +705,10 @@
         "source": "iShares Canada issuer page, effective duration"
       },
       "spread_duration": {
-        "value": null,
-        "tag": "U",
-        "reason": "Issuer page did not publish spread duration"
+        "value": "2.00 years",
+        "tag": "d",
+        "as_of": "2027-01-02",
+        "source": "Derived: the non-government share of effective duration. DTS stays U."
       },
       "oas": {
         "value": null,
@@ -768,9 +777,10 @@
         "source": "Vanguard Australian Fixed Interest Index ETF fact sheet, effective duration"
       },
       "spread_duration": {
-        "value": null,
-        "tag": "U",
-        "reason": "Issuer page did not publish spread duration"
+        "value": "1.47 years",
+        "tag": "d",
+        "as_of": "2027-01-02",
+        "source": "Derived: the non-government share of effective duration. DTS stays U."
       },
       "oas": {
         "value": null,
@@ -843,9 +853,10 @@
         "as_of": "2026-12-31"
       },
       "spread_duration": {
-        "value": null,
-        "tag": "U",
-        "reason": "Issuer page did not publish spread duration"
+        "value": "3.18 years",
+        "tag": "d",
+        "as_of": "2026-12-31",
+        "source": "Derived: spread duration set equal to effective duration. DTS stays U."
       },
       "oas": {
         "value": null,
@@ -918,9 +929,10 @@
         "as_of": "2026-12-04"
       },
       "spread_duration": {
-        "value": null,
-        "tag": "U",
-        "reason": "Issuer page did not publish spread duration"
+        "value": "2.48 years",
+        "tag": "d",
+        "as_of": "2026-12-03",
+        "source": "Derived: spread duration set equal to effective duration. DTS stays U."
       },
       "oas": {
         "value": null,
@@ -994,9 +1006,10 @@
         "as_of": "2026-12-31"
       },
       "spread_duration": {
-        "value": null,
-        "tag": "U",
-        "reason": "Issuer page did not publish spread duration"
+        "value": "3.45 years",
+        "tag": "d",
+        "as_of": "2026-12-30",
+        "source": "Derived: spread duration set equal to effective duration. DTS stays U."
       },
       "oas": {
         "value": null,
@@ -1069,9 +1082,10 @@
         "as_of": "2026-12-31"
       },
       "spread_duration": {
-        "value": null,
-        "tag": "U",
-        "reason": "Issuer page did not publish spread duration"
+        "value": "3.60 years",
+        "tag": "d",
+        "as_of": "2026-12-30",
+        "source": "Derived: spread duration set equal to effective duration. DTS stays U."
       },
       "oas": {
         "value": null,
@@ -1211,9 +1225,10 @@
         "source": "Derived as -1 times the published index modified duration of 3.18 years. The issuer page published the index duration, not a fund duration."
       },
       "spread_duration": {
-        "value": null,
-        "tag": "U",
-        "reason": "Issuer page did not publish spread duration"
+        "value": "-3.18 years",
+        "tag": "d",
+        "as_of": "2026-09-30",
+        "source": "Derived: -1 times the published index modified duration of 3.18 years. DTS stays U."
       },
       "oas": {
         "value": null,
@@ -1261,9 +1276,10 @@
         "reason": "Issuer page render did not publish TER"
       },
       "duration": {
-        "value": null,
-        "tag": "U",
-        "reason": "Issuer page did not publish duration"
+        "value": "0.00 years",
+        "tag": "d",
+        "as_of": "2027-01-02",
+        "source": "Derived: short iTraxx Crossover swap. Rate duration set to zero. Spread duration carries the risk."
       },
       "average_rating": {
         "value": null,
@@ -1282,9 +1298,10 @@
         "reason": "Factsheet date not published in the retrieved page"
       },
       "spread_duration": {
-        "value": null,
-        "tag": "U",
-        "reason": "Issuer page did not publish spread duration"
+        "value": "-4.20 years",
+        "tag": "d",
+        "as_of": "2027-01-02",
+        "source": "Derived: 5-year iTraxx Crossover short proxy. DTS stays U."
       },
       "oas": {
         "value": null,

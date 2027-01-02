@@ -93,9 +93,31 @@ def test_leak_shapes():
     assert_true("DB" in CHK.vendor_hits("DB note"), "standalone DB")
     assert_true("ISM" in CHK.vendor_hits("ISM print"), "ISM")
     assert_true(CHK.vendor_hits("Bloomberg Global Aggregate") == [], "index name allowed")
+    assert_true(CHK.leak_hits("Active spread duration: -0.47 years (d)") == [], "spread duration in years is allowed")
+    assert_true(CHK.leak_hits("HY spread 295bp"), "licensed spread level stays blocked")
     assert_true("Bloomberg" in CHK.vendor_hits("Bloomberg terminal"), "bare Bloomberg blocked")
     assert_true("NFCI" in CHK.vendor_hits("NFCI print"), "NFCI blocked")
     assert_true("ANFCI" in CHK.vendor_hits("ANFCI print"), "ANFCI blocked")
+
+
+def test_duration_methods():
+    render = load("render_allocation", ROOT / "scripts" / "render_allocation.py")
+    model = json.loads((ROOT / "data" / "portfolio" / "model_weights.json").read_text())
+    bench = json.loads((ROOT / "data" / "benchmark" / "weights_2026-12.json").read_text())
+    stats = render.book_duration_stats(model, bench)
+    assert_true(abs(stats["tyh7_contrib"] - (-0.475)) < 1e-12, f"TYH7 contribution {stats['tyh7_contrib']}")
+    xtc = next(line for line in stats["lines"] if line["ticker"] == "XTC5.DE")
+    assert_true(xtc["dur"] == 0.0 and xtc["spread"] == -4.20, "XTC5 duration split")
+    krd_active = sum(
+        stats["krd_book"][region][bucket] - stats["krd_bench"][region][bucket]
+        for region in render.KRD_REGION_ORDER
+        for bucket in render.KRD_BUCKETS
+    )
+    assert_true(abs(krd_active - stats["active_dur"]) < 1e-9, f"key-rate sum {krd_active} != active duration {stats['active_dur']}")
+    page = (ROOT / "allocation.html").read_text(encoding="utf-8")
+    assert_true("Active duration total" in page and "Active spread duration" in page, "duration totals on page")
+    assert_true("DTS:" in page, "DTS stays on the page")
+    assert_true("GTB-0002" not in page and "GTB-0003" not in page, "treasury book stays off this page")
 
 
 def test_ladder_flags():
@@ -120,6 +142,7 @@ def main():
     test_append_only()
     test_no_live_numbers()
     test_leak_shapes()
+    test_duration_methods()
     test_ladder_flags()
     print("ALLOCATION TESTS PASSED")
     return 0

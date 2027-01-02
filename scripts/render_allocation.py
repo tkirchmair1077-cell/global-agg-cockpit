@@ -37,7 +37,8 @@ def cell(field) -> str:
         return f'<span class="na">U</span>{tag("U")}<div class="meta">{esc(reason)}</div>'
     src = field.get("source") or ""
     as_of = field.get("as_of") or ""
-    return f'{esc(field["value"])}{tag("V")}<div class="meta">{esc(as_of)} · {esc(src)}</div>'
+    conf = field.get("tag") or "V"
+    return f'{esc(field["value"])}{tag(conf)}<div class="meta">{esc(as_of)} · {esc(src)}</div>'
 
 
 def fund_names() -> dict[str, str]:
@@ -66,90 +67,218 @@ def duration_years(field) -> float | None:
         return None
 
 
-def duration_block(model: dict, bench: dict, names: dict[str, str]) -> str:
+# Forward modified-duration proxy for TYH7. Pending a CTD DV01 and conversion-factor source.
+TYH7_MOD_DUR = 6.25
+TYH7_FACE = 100_000
+KRD_BUCKETS = ("2y", "5y", "10y", "30y")
+SLEEVE_CCY = {
+    "VDTA.L": "USD",
+    "LQDA.L": "USD",
+    "IMBS.L": "USD",
+    "SJB": "USD",
+    "XGLE.DE": "EUR",
+    "IEAA.L": "EUR",
+    "CNYB.AS": "CNY",
+    "XJSE.DE": "JPY",
+    "IGLT.L": "GBP",
+    "XBB.TO": "CAD",
+    "VAF.AX": "AUD",
+}
+# Short US high-yield curve shares used by the duration draft. Rate duration is negative.
+SJB_KRD = {"2y": 0.25, "5y": 0.65, "10y": 0.10, "30y": 0.0}
+KRD_REGION = {
+    "VDTA.L": "US",
+    "LQDA.L": "US",
+    "IMBS.L": "US",
+    "SJB": "US",
+    "TYH7": "US",
+    "XGLE.DE": "EUR",
+    "IEAA.L": "EUR",
+    "XTC5.DE": "EUR",
+    "XJSE.DE": "JP",
+    "CNYB.AS": "Other",
+    "IGLT.L": "Other",
+    "XBB.TO": "Other",
+    "VAF.AX": "Other",
+}
+KRD_REGION_ORDER = ("US", "EUR", "JP", "Other")
+
+
+def tyh7_duration_contribution(contracts: int, nav_usd: float) -> float:
+    """contracts × 100,000 × 6.25 / NAV, in years."""
+    return contracts * TYH7_FACE * TYH7_MOD_DUR / nav_usd
+
+
+def sleeve_krd_shares(ticker: str, krd: dict) -> dict[str, float]:
+    if ticker == "TYH7":
+        return {"2y": 0.0, "5y": 0.0, "10y": 1.0, "30y": 0.0}
+    if ticker == "SJB":
+        return dict(SJB_KRD)
+    if ticker == "XTC5.DE":
+        return {"2y": 0.0, "5y": 0.0, "10y": 0.0, "30y": 0.0}
+    return dict(krd[SLEEVE_CCY[ticker]]["krd_shares"])
+
+
+def book_duration_stats(model: dict, bench: dict) -> dict:
     universe = {fund["ticker"]: fund for fund in json.loads((DATA / "etf_universe.json").read_text(encoding="utf-8"))["funds"]}
+    krd = json.loads((DATA / "portfolio" / "krd_shares.json").read_text(encoding="utf-8"))
     bench_w = {row["ticker"]: float(row["weight"]) for row in bench["sleeves"]}
     active = {row["ticker"]: float(row["active_pct_nav"]) / 100.0 for row in model["funded_tilts"]}
-    rows = []
-    known_active = 0.0
-    missing = []
-    tickers = list(bench_w) + ["SJB", "XTC5.DE"]
-    for ticker in tickers:
+    nav = float(model["nav_usd"])
+    fut = model["overlays"][0]
+    lines = []
+    bench_dur = book_dur = bench_sd = book_sd = 0.0
+    krd_bench = {region: {bucket: 0.0 for bucket in KRD_BUCKETS} for region in KRD_REGION_ORDER}
+    krd_book = {region: {bucket: 0.0 for bucket in KRD_BUCKETS} for region in KRD_REGION_ORDER}
+
+    def add_krd(ticker: str, bench_contrib: float, book_contrib: float) -> None:
+        region = KRD_REGION[ticker]
+        shares = sleeve_krd_shares(ticker, krd)
+        for bucket in KRD_BUCKETS:
+            krd_bench[region][bucket] += bench_contrib * shares[bucket]
+            krd_book[region][bucket] += book_contrib * shares[bucket]
+
+    for ticker in list(bench_w) + ["SJB", "XTC5.DE"]:
         fund = universe[ticker]
         bw = bench_w.get(ticker, 0.0)
         aw = active.get(ticker, 0.0)
         book_w = bw + aw
         dur = duration_years(fund.get("duration"))
-        credit = fund.get("sleeve") in ("credit", "credit-short")
-        if dur is None:
-            missing.append(ticker)
-            dur_cell = f'<span class="na">U</span>{tag("U")}'
-            book_cell = bench_cell = active_cell = dur_cell
+        spread = duration_years(fund.get("spread_duration"))
+        if dur is None or spread is None:
+            raise ValueError(f"duration inputs missing for {ticker}")
+        bench_contrib = bw * dur
+        book_contrib = book_w * dur
+        bench_dur += bench_contrib
+        book_dur += book_contrib
+        bench_sd += bw * spread
+        book_sd += book_w * spread
+        add_krd(ticker, bench_contrib, book_contrib)
+        lines.append({
+            "ticker": ticker,
+            "bench_w": bw,
+            "book_w": book_w,
+            "dur": dur,
+            "dur_tag": fund["duration"].get("tag") or "V",
+            "spread": spread,
+            "spread_tag": fund["spread_duration"].get("tag") or "d",
+            "bench_dur": bench_contrib,
+            "book_dur": book_contrib,
+            "active_dur": book_contrib - bench_contrib,
+            "active_sd": book_w * spread - bw * spread,
+        })
+
+    fut_contrib = tyh7_duration_contribution(int(fut["contracts"]), nav)
+    book_dur += fut_contrib
+    add_krd("TYH7", 0.0, fut_contrib)
+    lines.append({
+        "ticker": "TYH7",
+        "bench_w": 0.0,
+        "book_w": float(fut["notional_pct_nav"]) / 100.0,
+        "dur": TYH7_MOD_DUR,
+        "dur_tag": "d",
+        "spread": 0.0,
+        "spread_tag": "d",
+        "bench_dur": 0.0,
+        "book_dur": fut_contrib,
+        "active_dur": fut_contrib,
+        "active_sd": 0.0,
+        "contracts": int(fut["contracts"]),
+    })
+    return {
+        "lines": lines,
+        "bench_dur": bench_dur,
+        "book_dur": book_dur,
+        "active_dur": book_dur - bench_dur,
+        "bench_sd": bench_sd,
+        "book_sd": book_sd,
+        "active_sd": book_sd - bench_sd,
+        "tyh7_contrib": fut_contrib,
+        "krd_bench": krd_bench,
+        "krd_book": krd_book,
+    }
+
+
+def duration_block(model: dict, bench: dict, names: dict[str, str]) -> str:
+    stats = book_duration_stats(model, bench)
+    universe = {fund["ticker"]: fund for fund in json.loads((DATA / "etf_universe.json").read_text(encoding="utf-8"))["funds"]}
+    rows = []
+    dts = f'<span class="na">U</span>{tag("U")}<div class="meta">DTS needs a public spread. Licensed spread levels are not used.</div>'
+    for line in stats["lines"]:
+        ticker = line["ticker"]
+        if ticker == "TYH7":
+            label = label_html("future", "TYH7", names)
+            dur_cell = (
+                f'{line["dur"]:.2f}{tag("d")}'
+                f'<div class="meta">Forward modified-duration proxy. Pending a CTD DV01 and conversion-factor source.</div>'
+            )
         else:
-            dur_cell = f'{dur:.2f}{tag(fund["duration"].get("tag") or "V")}<div class="meta">{esc(fund["duration"].get("as_of"))}</div>'
-            book_cell = f'{book_w * dur:.3f}{tag("d")}'
-            bench_cell = f'{bw * dur:.3f}{tag("d")}'
-            active_cell = f'{aw * dur:+.3f}{tag("d")}'
-            known_active += aw * dur
-        spread = fund.get("spread_duration") or {}
-        if credit:
-            spread_cell = f'<span class="na">U</span>{tag("U")}<div class="meta">{esc(spread.get("reason") or "unpublished")}</div>'
-            dts_cell = f'<span class="na">U</span>{tag("U")}<div class="meta">DTS needs a public factsheet spread. None was published.</div>'
-        else:
-            spread_cell = f'<span class="na">n/a</span>{tag("d")}<div class="meta">Government sleeve. Spread duration is not the risk measure.</div>'
-            dts_cell = spread_cell
+            label = label_html("etf", ticker, names)
+            fund = universe[ticker]
+            dur_cell = (
+                f'{line["dur"]:.2f}{tag(line["dur_tag"])}'
+                f'<div class="meta">{esc(fund["duration"].get("as_of"))}</div>'
+            )
         rows.append(
             "<tr>"
-            f"<td>{label_html('etf', ticker, names)}</td>"
-            f"<td class=\"num\">{book_w*100:.2f}%{tag('d')}</td>"
-            f"<td class=\"num\">{bw*100:.2f}%{tag('d')}</td>"
+            f"<td>{label}</td>"
+            f"<td class=\"num\">{line['book_w']*100:.2f}%{tag('d')}</td>"
+            f"<td class=\"num\">{line['bench_w']*100:.2f}%{tag('d')}</td>"
             f"<td class=\"num\">{dur_cell}</td>"
-            f"<td class=\"num\">{book_cell}</td>"
-            f"<td class=\"num\">{bench_cell}</td>"
-            f"<td class=\"num\">{active_cell}</td>"
-            f"<td>{spread_cell}</td>"
-            f"<td>{dts_cell}</td>"
+            f"<td class=\"num\">{line['book_dur']:.3f}{tag('d')}</td>"
+            f"<td class=\"num\">{line['bench_dur']:.3f}{tag('d')}</td>"
+            f"<td class=\"num\">{line['active_dur']:+.3f}{tag('d')}</td>"
+            f"<td class=\"num\">{line['spread']:.2f}{tag(line['spread_tag'])}</td>"
+            f"<td class=\"num\">{line['active_sd']:+.3f}{tag('d')}</td>"
+            f"<td>{dts}</td>"
             "</tr>"
         )
-    fut = model["overlays"][0]
-    rows.append(
+    krd_rows = []
+    tot_active = {bucket: 0.0 for bucket in KRD_BUCKETS}
+    for region in KRD_REGION_ORDER:
+        cells = []
+        region_total = 0.0
+        for bucket in KRD_BUCKETS:
+            active = stats["krd_book"][region][bucket] - stats["krd_bench"][region][bucket]
+            tot_active[bucket] += active
+            region_total += active
+            cells.append(f"<td class=\"num\">{active:+.3f}{tag('d')}</td>")
+        krd_rows.append(
+            f"<tr><td>{esc(region)}</td>{''.join(cells)}<td class=\"num\">{region_total:+.3f}{tag('d')}</td></tr>"
+        )
+    krd_rows.append(
         "<tr>"
-        f"<td>{label_html('future', 'TYH7', names)}</td>"
-        f"<td class=\"num\">{fut['notional_pct_nav']:+.2f}%{tag('d')}</td>"
-        f"<td class=\"num\">0.00%{tag('d')}</td>"
-        f"<td><span class=\"na\">U</span>{tag('U')}<div class=\"meta\">Futures DV01 needs the CTD DV01 and conversion factor. Those inputs were not retrieved.</div></td>"
-        f"<td><span class=\"na\">U</span>{tag('U')}</td>"
-        f"<td>0{tag('d')}</td>"
-        f"<td><span class=\"na\">U</span>{tag('U')}</td>"
-        f"<td><span class=\"na\">n/a</span>{tag('d')}</td>"
-        f"<td><span class=\"na\">n/a</span>{tag('d')}</td>"
+        f"<td>Total active key-rate duration</td>"
+        + "".join(f"<td class=\"num\">{tot_active[bucket]:+.3f}{tag('d')}</td>" for bucket in KRD_BUCKETS)
+        + f"<td class=\"num\">{sum(tot_active.values()):+.3f}{tag('d')}</td>"
         "</tr>"
     )
-    # The book total stays U while any duration input, including TYH7 DV01, is unpublished.
-    total = f'<span class="na">U</span>{tag("U")}'
-    partial = f'{known_active:+.3f} years {tag("d")}'
-    missing_txt = ", ".join(missing) if missing else "none"
     bands = universe["VDTA.L"].get("maturity_bands") or {}
     band_rows = "".join(
         f"<tr><td>{esc(b['band'])}</td><td class=\"num\">{b['weight_pct']:.2f}%{tag('V')}</td></tr>"
         for b in bands.get("bands", [])
     )
+    fut = model["overlays"][0]
     return f"""
 <section id="duration-book">
 <h3>Duration and spread duration</h3>
-<p>Active duration total: {total}. Known ETF active duration, excluding unpublished lines and TYH7: {partial}. Contribution is weight times duration, in years {tag("d")}. Missing duration stays U and is not filled. Lines without a published duration: {esc(missing_txt)}. TYH7 duration is U because futures DV01 was not retrieved.</p>
-<p>TYH7 duration uses contracts times futures DV01, divided by NAV. Futures DV01 is approximately CTD DV01 divided by the conversion factor {tag("d")}. The CTD DV01 was not retrieved, so the futures duration contribution is U. The contract is assigned to the 7-10 year bucket.</p>
+<p>Active duration total: {stats['active_dur']:+.2f} years {tag("d")}. Book duration {stats['book_dur']:.2f} years versus benchmark {stats['bench_dur']:.2f} years {tag("d")}. Active spread duration: {stats['active_sd']:+.2f} years {tag("d")}. Book spread duration {stats['book_sd']:.2f} years versus benchmark {stats['bench_sd']:.2f} years {tag("d")}. DTS: <span class="na">U</span>{tag("U")}.</p>
+<p>Contribution is weight times duration, in years {tag("d")}. Rate duration uses the issuer figure where the page published one {tag("V")}. Spread duration is derived where the issuer page did not publish it {tag("d")}. Sovereign sleeves are zero. Credit and mortgage sleeves equal effective duration. China CNY uses 41% of duration as the policy-bank share. Canadian and Australian universe sleeves use 30% of duration as the non-government share. ProShares short lower-rated credit is -3.18 years {tag("d")}. The short crossover sleeve is -4.20 years {tag("d")}, with rate duration zero.</p>
+<p>US 10-Year Treasury Note future (TYH7) duration contribution = contracts × 100,000 × forward modified duration proxy 6.25 years / NAV {tag("d")}. With {fut['contracts']} contracts and NAV USD {int(model['nav_usd']):,}, that contribution is {stats['tyh7_contrib']:+.3f} years {tag("d")}. The 6.25-year figure is a proxy pending a CTD DV01 and conversion-factor source. The contract is placed in the 10y bucket {tag("d")}.</p>
 <div class="scroll"><table>
-<thead><tr><th>Sleeve</th><th class="num">Book weight</th><th class="num">Benchmark weight</th><th class="num">Duration</th><th class="num">Book duration</th><th class="num">Benchmark duration</th><th class="num">Active duration</th><th>Spread duration</th><th>DTS</th></tr></thead>
+<thead><tr><th>Sleeve</th><th class="num">Book weight</th><th class="num">Benchmark weight</th><th class="num">Duration</th><th class="num">Book duration</th><th class="num">Benchmark duration</th><th class="num">Active duration</th><th class="num">Spread duration</th><th class="num">Active spread duration</th><th>DTS</th></tr></thead>
 <tbody>{''.join(rows)}</tbody></table></div>
-<h3>Key-rate and maturity buckets</h3>
-<p>Published maturity bands are shown where the issuer page published them {tag("V")}. A 2y/5y/10y/30y key-rate split is U unless holdings or bands identify those tenors. TYH7 is placed in the 7-10 year bucket.</p>
+<h3>Key-rate buckets</h3>
+<p>Active key-rate duration in the 2y, 5y, 10y and 30y buckets uses the curve-bucket shares in the committed key-rate file {tag("d")}. Each sleeve contribution is split by its currency shares. The short lower-rated credit sleeve uses 25% / 65% / 10% / 0% {tag("d")}. The short crossover sleeve has rate duration 0, so it does not enter these buckets. TYH7 is placed entirely in the 10y bucket {tag("d")}.</p>
+<div class="scroll"><table>
+<thead><tr><th>Region</th><th class="num">2y</th><th class="num">5y</th><th class="num">10y</th><th class="num">30y</th><th class="num">Total active</th></tr></thead>
+<tbody>{''.join(krd_rows)}</tbody></table></div>
+<p>Published maturity bands for the Vanguard USD Treasury fund are shown separately {tag("V")}. Those bands are not the 2y/5y/10y/30y split.</p>
 <div class="scroll"><table>
 <thead><tr><th>Vanguard USD Treasury Bond UCITS ETF maturity band</th><th class="num">Fund weight</th></tr></thead>
-<tbody>{band_rows}<tr><td>US 10-Year Treasury Note future (TYH7)</td><td>7-10 year bucket {tag("d")}</td></tr></tbody></table></div>
-<p>Key-rate buckets 2y, 5y, 10y and 30y: <span class="na">U</span>{tag("U")}. Published bands do not split the book at those tenors, and holdings-level key rates were not retrieved.</p>
+<tbody>{band_rows}</tbody></table></div>
 <h3>FX forwards</h3>
-<p>1-month FX forward: long CHF vs USD, +3.81% NAV {tag("d")}. 1-month FX forward: long JPY vs USD, +2.86% NAV {tag("d")}. FX forwards are shown separately from duration.</p>
+<p>1-month FX forward: long CHF vs USD, +3.81% NAV {tag("d")}. 1-month FX forward: long JPY vs USD, +2.86% NAV {tag("d")}. FX forwards are shown separately from duration. Duration 0.00 years {tag("d")}.</p>
 </section>
 """
 
@@ -492,6 +621,7 @@ def reasoning_page(generated_at: str) -> str:
 <p>Ex-ante tracking error uses the covariance of daily USD returns. The primary estimate is EWMA with a 60-day half-life. The check is a one-year sample covariance. Cap 1.00%, target 0.80%, amber above 0.90%. {tag("d")}</p>
 <p>Active-return risk controls watch YTD cumulative active return and drawdown from peak active on daily TWR. Thresholds are -50 bp to halve risk, -80 bp to go flat to the benchmark, and -100 bp as the hard floor. The active-return target is +50 to +100 bp per year. The daily job only flags a breach. {tag("d")}</p>
 <p>Risk contributions use the Euler split by position and by sleeve. {tag("d")}</p>
+<p>Book duration is weight times rate duration. TYH7 uses contracts × 100,000 × 6.25 / NAV, a forward modified-duration proxy pending a CTD DV01 and conversion-factor source. The proxy contribution is placed in the 10y bucket. Key-rate buckets use the committed curve-bucket shares. The short crossover sleeve has rate duration zero and spread duration -4.20 years. DTS stays U. {tag("d")}</p>
 <p>Book pages put positioning first and performance second. Positioning starts with the positions table, chart and tracking-error gauge, then a short argument for each main position. Each argument line is tagged [Fundamental], [Technical] or [Political] when the committed record supports that tag. A tag is omitted rather than forced. Technical lines use trend, levels and invalidation. Political lines cover policy, fiscal or election risk. Links go only to pages that exist. Views, not advice. {tag("d")}</p>
 </div>
 </section>
