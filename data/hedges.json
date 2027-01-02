@@ -26,19 +26,19 @@
         "cost": "U",
         "cost_tag": "U",
         "cost_reason": "Curve carry is not sourced.",
-        "invalidation": "Risk-off trigger, or ECB hold pricing no longer the base case.",
+        "invalidation": "RISK-OFF if FCI score < -1.5 (d) for 3 sessions (d) AND (MOVE > 120 (d) OR USD HY OAS widens > +50 bp (d) over 10 sessions (d) OR HY OAS > 4.00% (d))",
         "invalidation_tag": "d"
       },
       {
         "field": "credit",
         "instrument": "CDX HY protection; iTraxx U",
-        "purpose": "Hedge the HY -2 (d) underweight. IG is 0 (d). CDX and iTraxx levels are U.",
+        "purpose": "Hedge the lower-rated underweight of -2 (d). Higher-rated credit is 0 (d). CDX and iTraxx levels are U.",
         "sizing_logic": "Size protection to the HY underweight, not to a published spread DV01. Spread DV01 is U because OAS is withheld.",
         "sizing_tag": "d",
         "cost": "U",
         "cost_tag": "U",
         "cost_reason": "CDX carry and iTraxx levels are not sourced.",
-        "invalidation": "Risk-on trigger: FCI > -0.5 (d) AND MOVE < 90 (d) AND HY OAS < 3.20% (d).",
+        "invalidation": "RISK-ON if FCI > -0.5 (d) AND MOVE < 90 (d) AND HY OAS < 3.20% (d)",
         "invalidation_tag": "d"
       },
       {
@@ -56,7 +56,7 @@
       {
         "field": "options",
         "instrument": "USD payer swaptions, or a VIX-style equity-vol hedge",
-        "purpose": "Cover a further bear-rates move while the duration score is -1.",
+        "purpose": "Cover a further bear-rates shift while the duration score is -1 (d).",
         "sizing_logic": "Premium budget as a percent of risk is U. No notional is invented.",
         "sizing_tag": "d",
         "cost": "U",
@@ -76,7 +76,7 @@
         "cost": "U",
         "cost_tag": "U",
         "cost_reason": "Carry not sourced.",
-        "invalidation": "Risk-on trigger fails: FCI > -0.5 (d) AND MOVE < 90 (d) AND HY OAS < 3.20% (d).",
+        "invalidation": "RISK-ON if FCI > -0.5 (d) AND MOVE < 90 (d) AND HY OAS < 3.20% (d)",
         "invalidation_tag": "d"
       },
       {
@@ -88,19 +88,19 @@
         "cost": "U",
         "cost_tag": "U",
         "cost_reason": "Carry not sourced.",
-        "invalidation": "Risk-on trigger fails.",
+        "invalidation": "RISK-ON if FCI > -0.5 (d) AND MOVE < 90 (d) AND HY OAS < 3.20% (d)",
         "invalidation_tag": "d"
       },
       {
         "field": "credit",
         "instrument": "CDX HY protection reduced to neutral; iTraxx U",
-        "purpose": "Risk-on flip sets HY to 0 (d).",
+        "purpose": "Risk-on flip sets the lower-rated score to 0 (d).",
         "sizing_logic": "Protection size goes to the neutral HY score. Spread DV01 U.",
         "sizing_tag": "d",
         "cost": "U",
         "cost_tag": "U",
         "cost_reason": "CDX carry not sourced.",
-        "invalidation": "Risk-on trigger fails.",
+        "invalidation": "RISK-ON if FCI > -0.5 (d) AND MOVE < 90 (d) AND HY OAS < 3.20% (d)",
         "invalidation_tag": "d"
       },
       {
@@ -112,7 +112,7 @@
         "cost": "U",
         "cost_tag": "U",
         "cost_reason": "FX carry not sourced.",
-        "invalidation": "Risk-on trigger fails.",
+        "invalidation": "RISK-ON if FCI > -0.5 (d) AND MOVE < 90 (d) AND HY OAS < 3.20% (d)",
         "invalidation_tag": "d",
         "source": "FX Strategist regime-pair menu 2026-12-30",
         "source_tag": "d"
@@ -126,7 +126,7 @@
         "cost": "U",
         "cost_tag": "U",
         "cost_reason": "Premiums not sourced.",
-        "invalidation": "Risk-on trigger fails.",
+        "invalidation": "RISK-ON if FCI > -0.5 (d) AND MOVE < 90 (d) AND HY OAS < 3.20% (d)",
         "invalidation_tag": "d"
       }
     ],
@@ -140,7 +140,7 @@
         "cost": "U",
         "cost_tag": "U",
         "cost_reason": "Carry not sourced.",
-        "invalidation": "Risk-off trigger fails: FCI score < -1.5 (d) for 3 sessions (d) AND (MOVE > 120 (d) OR HY OAS widens > +50 bp (d) over 10 sessions (d) OR HY OAS > 4.00% (d)).",
+        "invalidation": "RISK-OFF if FCI score < -1.5 (d) for 3 sessions (d) AND (MOVE > 120 (d) OR USD HY OAS widens > +50 bp (d) over 10 sessions (d) OR HY OAS > 4.00% (d))",
         "invalidation_tag": "d"
       },
       {
@@ -152,19 +152,19 @@
         "cost": "U",
         "cost_tag": "U",
         "cost_reason": "Carry not sourced.",
-        "invalidation": "Risk-off trigger fails.",
+        "invalidation": "RISK-OFF if FCI score < -1.5 (d) for 3 sessions (d) AND (MOVE > 120 (d) OR USD HY OAS widens > +50 bp (d) over 10 sessions (d) OR HY OAS > 4.00% (d))",
         "invalidation_tag": "d"
       },
       {
         "field": "credit",
         "instrument": "CDX HY and CDX IG protection; iTraxx U",
-        "purpose": "Risk-off flip: government +2 (d), HY -2 (d).",
+        "purpose": "Risk-off flip: government +2 (d), lower-rated -2 (d).",
         "sizing_logic": "Protection sized to the HY underweight. Spread DV01 U because OAS is withheld.",
         "sizing_tag": "d",
         "cost": "U",
         "cost_tag": "U",
         "cost_reason": "CDX carry not sourced.",
-        "invalidation": "Risk-off trigger fails.",
+        "invalidation": "RISK-OFF if FCI score < -1.5 (d) for 3 sessions (d) AND (MOVE > 120 (d) OR USD HY OAS widens > +50 bp (d) over 10 sessions (d) OR HY OAS > 4.00% (d))",
         "invalidation_tag": "d"
       },
       {
@@ -176,7 +176,7 @@
         "cost": "U",
         "cost_tag": "U",
         "cost_reason": "Option premium and FX carry are not sourced.",
-        "invalidation": "Risk-off trigger fails.",
+        "invalidation": "RISK-OFF if FCI score < -1.5 (d) for 3 sessions (d) AND (MOVE > 120 (d) OR USD HY OAS widens > +50 bp (d) over 10 sessions (d) OR HY OAS > 4.00% (d))",
         "invalidation_tag": "d"
       },
       {
@@ -188,7 +188,7 @@
         "cost": "U",
         "cost_tag": "U",
         "cost_reason": "Premiums not sourced.",
-        "invalidation": "Risk-off trigger fails.",
+        "invalidation": "RISK-OFF if FCI score < -1.5 (d) for 3 sessions (d) AND (MOVE > 120 (d) OR USD HY OAS widens > +50 bp (d) over 10 sessions (d) OR HY OAS > 4.00% (d))",
         "invalidation_tag": "d"
       }
     ]

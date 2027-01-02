@@ -21,9 +21,21 @@ def assert_true(cond: bool, msg: str) -> None:
 def test_leak() -> None:
     clean = (ROOT / "index.html").read_text(encoding="utf-8")
     assert_true(MOD.leak_hits(clean) == [], f"clean index leaked: {MOD.leak_hits(clean)[:5]}")
-    injected = clean.replace("</body>", "<p>USD HY OAS 2.95%</p></body>")
-    hits = MOD.leak_hits(injected)
-    assert_true(any("2.95" in hit for hit in hits), "OAS 2.95% injection was not caught")
+    injections = [
+        "USD HY OAS is currently 4.00% (d)",
+        "HY spread 295bp",
+        "US high-yield credit spread 2.95%",
+        "OAS " + ("level " * 12) + "2.95%",
+    ]
+    for sample in injections:
+        injected = clean.replace("</body>", f"<p>{sample}</p></body>")
+        hits = MOD.leak_hits(injected)
+        assert_true(hits, f"injection was not caught: {sample}")
+    for page in sorted((ROOT / "reasoning").glob("*.html")):
+        if page.name == "template.html":
+            continue
+        hits = MOD.leak_hits(page.read_text(encoding="utf-8"))
+        assert_true(hits == [], f"clean {page.name} leaked: {hits[:3]}")
 
 
 def test_missing_score_tag() -> None:
@@ -31,6 +43,12 @@ def test_missing_score_tag() -> None:
     errors: list[str] = []
     MOD._walk_numbers(scores, "scores.json", errors)
     assert_true(errors == [], f"clean scores failed tag check: {errors[:5]}")
+    scores["neutral"]["curve"]["US_2s10s"]["inputs"][0]["value"] = "15.0 bp"
+    del scores["neutral"]["curve"]["US_2s10s"]["inputs"][0]["tag"]
+    errors = []
+    MOD._walk_numbers(scores, "scores.json", errors)
+    assert_true(any("15.0 bp" in err or "value" in err for err in errors), "untagged string number was not caught")
+    scores = json.loads((ROOT / "data" / "scores.json").read_text(encoding="utf-8"))
     del scores["neutral"]["duration"]["US"]["tag"]
     errors = []
     MOD._walk_numbers(scores, "scores.json", errors)
@@ -44,6 +62,10 @@ def test_ideas_edit() -> None:
     assert_true(MOD.ideas_append_only(previous, previous), "identical log should pass")
     assert_true(MOD.ideas_append_only(previous, appended), "append should pass")
     assert_true(not MOD.ideas_append_only(previous, edited), "edited row should fail")
+    branch_first = '{"id":"pr-1","status":"open"}\n'
+    branch_edited = '{"id":"pr-1","status":"hit"}\n'
+    assert_true(MOD.ideas_append_only("", branch_first), "first branch row should append")
+    assert_true(not MOD.ideas_append_only(branch_first, branch_edited), "editing a row added on the branch should fail")
 
 
 def main() -> int:

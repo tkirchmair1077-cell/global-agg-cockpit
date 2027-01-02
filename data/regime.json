@@ -18,7 +18,7 @@
         "sessions_tag": "d",
         "status": "not met",
         "status_tag": "d",
-        "method": "Latest published FCI regime label is Tight. The published regime bands put Tight at -1.50 to -0.50 and Stressed below -1.50, so the latest session is not below -1.5. The score itself is withheld."
+        "method": "Latest published conditions-index regime label is Tight. Tight is not the Stressed band, so the latest session is not through the risk-off conditions threshold. The score itself is withheld."
       },
       "move_above": {
         "threshold": 120,
@@ -36,7 +36,7 @@
         "window_tag": "d",
         "status": "U",
         "status_tag": "U",
-        "reason": "The 10-session HY OAS change cannot be computed on this public site because the OAS level and its history are licensed and withheld."
+        "reason": "The 10-session lower-rated change cannot be computed on this public site because the level and its history are licensed and withheld."
       },
       "hy_above": {
         "threshold_pct": 4.0,
@@ -45,7 +45,7 @@
         "threshold_tag": "d",
         "status": "below",
         "status_tag": "d",
-        "method": "Compared the withheld licensed USD HY OAS with the 4.00% rule threshold. Only above/below is shown. The OAS level is not published."
+        "method": "Compared the withheld licensed lower-rated level with the risk-off rule threshold. Only above/below is shown. The level is not published."
       },
       "overall": "not triggered",
       "overall_tag": "d",
@@ -60,7 +60,7 @@
         "threshold_tag": "d",
         "status": "not met",
         "status_tag": "d",
-        "method": "Latest published FCI regime label is Tight, which sits at or below -0.50, so FCI > -0.5 is not met. The FCI score itself is withheld."
+        "method": "Latest published conditions-index regime label is Tight, which sits at or below the risk-on threshold, so the risk-on conditions leg is not met. The score itself is withheld."
       },
       "move_below": {
         "threshold": 90,
@@ -76,11 +76,11 @@
         "threshold_tag": "d",
         "status": "above",
         "status_tag": "d",
-        "method": "Compared the withheld licensed USD HY OAS with the 3.20% rule threshold. Only above/below is shown. The OAS level is not published."
+        "method": "Compared the withheld licensed lower-rated level with the risk-on rule threshold. Only above/below is shown. The level is not published."
       },
       "overall": "not triggered",
       "overall_tag": "d",
-      "overall_method": "FCI > -0.5 is not met and HY OAS is not below 3.20%, so risk-on fails."
+      "overall_method": "The conditions-index leg is not met and the lower-rated leg is not met, so risk-on fails."
     },
     "else": {
       "rule": "else NEUTRAL",
@@ -218,7 +218,7 @@
     "rebuttal": [
       "US 2s10s curve score cut from +1 (d) to 0 (d), neutral until Fed pricing stops rising. EUR 2s10s steepener kept at +1 (d); ECB hold ~80% (d, ECB Staff Desk).",
       "US duration cut from 0 (d) to -1 (d) until the January FOMC. Invalidation: UST 10Y close back below 4.85% (d, chosen rule level). Latest Treasury 10Y is 5.21% on 2026-12-31 (V), so the invalidation is not met.",
-      "HY cut from -1 (d) to -2 (d), underweight credit beta in size. IG set to 0 (d). Govt over corp kept at +1 (d), expressed in the front end, not in long duration.",
+      "Lower-rated credit cut from -1 (d) to -2 (d), underweight credit beta in size. Higher-rated credit set to 0 (d). Govt over corp kept at +1 (d), expressed in the front end, not in long duration.",
       "Risk-off FX hedge changed from long CHF/NOK to long CHF/USD and JPY/USD. Options preferred; premium U.",
       "Fear-greed moved to context only. Triggers revised to the FCI, MOVE and HY OAS rules above.",
       "The sixth point is accepted as the reason the call stays NEUTRAL, not risk-off."

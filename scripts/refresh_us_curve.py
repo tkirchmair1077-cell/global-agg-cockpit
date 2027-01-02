@@ -59,9 +59,22 @@ def compute(as_of: date = AS_OF) -> dict:
         p1, n1 = percentile(series, latest, shift_years(as_of, 1), as_of)
         p5, n5 = percentile(series, latest, shift_years(as_of, 5), as_of)
         pf, nf = percentile(series, latest, None, as_of)
+        month = as_of.month - 3
+        year = as_of.year
+        if month <= 0:
+            month += 12
+            year -= 1
+        day = min(as_of.day, 28)
+        ref = date(year, month, day)
+        prior = [v for d, v in series if d <= ref]
+        change_3m = round(latest - prior[-1], 1) if prior else None
         measures[measure] = {
             "level_bp": latest,
             "level_tag": "d",
+            "change_3m_bp": change_3m,
+            "change_3m_bp_tag": "d",
+            "change_3m_ref": ref.isoformat(),
+            "change_3m_ref_tag": "d",
             "pct_1y": p1,
             "pct_1y_tag": "d",
             "pct_1y_n": n1,

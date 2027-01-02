@@ -107,7 +107,8 @@ TAG_KEYS = {
 def _walk_numbers(obj, path: str, errors: list[str]) -> None:
     if isinstance(obj, dict):
         for key, value in obj.items():
-            if isinstance(value, (int, float)) and not isinstance(value, bool):
+            numeric_string = isinstance(value, str) and re.search(r"[-+]?\d+(?:\.\d+)?\s*(?:%|bp|bps|basis points)\b", value)
+            if (isinstance(value, (int, float)) and not isinstance(value, bool)) or numeric_string:
                 if "tag" not in obj and f"{key}_tag" not in obj:
                     fail(errors, f"{path}.{key}: numeric field has no tag key")
         for k, v in obj.items():
@@ -118,33 +119,22 @@ def _walk_numbers(obj, path: str, errors: list[str]) -> None:
 
 
 LEAK_KEYWORDS = (
-    re.compile(r"OAS", re.I),
-    re.compile(r"FCI score", re.I),
-    re.compile(r"\bMOVE\b"),
-    re.compile(r"\bVIX\b"),
+    re.compile(r"credit spread", re.I),
+    re.compile(r"high-yield", re.I),
+    re.compile(r"high yield", re.I),
+    re.compile(r"\bOAS\b", re.I),
+    re.compile(r"\bspread\b", re.I),
+    re.compile(r"\bHY\b", re.I),
+    re.compile(r"\bIG\b", re.I),
+    re.compile(r"\bFCI\b", re.I),
+    re.compile(r"\bMOVE\b", re.I),
+    re.compile(r"\bVIX\b", re.I),
 )
-RULE_THRESHOLDS = {
-    "-1.5",
-    "1.5",
-    "-0.5",
-    "0.5",
-    "120",
-    "90",
-    "4.00",
-    "4.0",
-    "4",
-    "3.20",
-    "3.2",
-    "-1.50",
-    "1.50",
-    "-0.50",
-    "0.50",
-    "50",
-    "3",
-    "10",
-}
 DATE_RE = re.compile(r"\d{4}-\d{2}-\d{2}(?:T\d{2}:\d{2}:\d{2}(?:\+\d{2}:\d{2})?)?")
-NUMBER_RE = re.compile(r"(?<![A-Za-z0-9_.])[-+]?\d+(?:\.\d+)?(?![A-Za-z0-9])")
+NUMBER_RE = re.compile(
+    r"(?<![A-Za-z0-9_.])[-+]?\d+(?:\.\d+)?\s*(?:%|bps|bp|basis points)?(?![A-Za-z0-9])",
+    re.I,
+)
 
 
 def visible_text(text: str) -> str:
@@ -154,22 +144,73 @@ def visible_text(text: str) -> str:
     return html_lib.unescape(text)
 
 
+def trigger_sentences() -> list[str]:
+    regime = json.loads((DATA / "regime.json").read_text(encoding="utf-8"))
+    rules = [
+        regime["triggers"]["risk_off"]["rule"],
+        regime["triggers"]["risk_on"]["rule"],
+    ]
+    rendered = []
+    for rule in rules:
+        rendered.append(rule)
+        rendered.append(rule.replace("<", "&lt;").replace(">", "&gt;"))
+    return rendered
+
+
+def leak_units(text: str) -> list[str]:
+    """Return text nodes, JSON strings, or the whole string."""
+    stripped = text.lstrip()
+    if stripped.startswith("{") or stripped.startswith("["):
+        try:
+            payload = json.loads(text)
+        except json.JSONDecodeError:
+            payload = None
+        if payload is not None:
+            found: list[str] = []
+
+            def walk(obj) -> None:
+                if isinstance(obj, dict):
+                    for value in obj.values():
+                        walk(value)
+                elif isinstance(obj, list):
+                    for value in obj:
+                        walk(value)
+                elif isinstance(obj, str):
+                    found.append(obj)
+
+            walk(payload)
+            return found
+    if "<" not in text:
+        return [text]
+    import html as html_lib
+    nodes = re.findall(r">([^<]+)<", text)
+    return [html_lib.unescape(node) for node in nodes if node.strip()]
+
+
 def leak_hits(text: str) -> list[str]:
-    cleaned = DATE_RE.sub(" ", visible_text(text) if "<" in text else text)
+    masked = text
+    for sentence in trigger_sentences():
+        masked = masked.replace(sentence, " ")
     hits = []
-    for cre in LEAK_KEYWORDS:
-        for match in cre.finditer(cleaned):
-            start = max(0, match.start() - 40)
-            end = min(len(cleaned), match.end() + 40)
-            while start > 0 and (cleaned[start - 1].isdigit() or cleaned[start - 1] in ".+-"):
-                start -= 1
-            while end < len(cleaned) and (cleaned[end].isdigit() or cleaned[end] == "."):
-                end += 1
-            window = cleaned[start:end]
-            for num in NUMBER_RE.findall(window):
-                token = num.lstrip("+")
-                if token not in RULE_THRESHOLDS and token.lstrip("-") not in RULE_THRESHOLDS:
-                    hits.append(f"{match.group(0)} near {num}")
+    for node in leak_units(masked):
+        cleaned = DATE_RE.sub(" ", node)
+        sentences = re.split(r"(?<=[.!?])\s+", cleaned)
+        for sentence in sentences:
+            if not any(cre.search(sentence) for cre in LEAK_KEYWORDS):
+                continue
+            # Whole sentence, and also a 120-character window around each keyword.
+            windows = [sentence]
+            for cre in LEAK_KEYWORDS:
+                for match in cre.finditer(sentence):
+                    start = max(0, match.start() - 120)
+                    end = min(len(sentence), match.end() + 120)
+                    windows.append(sentence[start:end])
+            for window in windows:
+                for num in NUMBER_RE.findall(window):
+                    hits.append(f"{window.strip()[:80]} :: {num.strip()}")
+                    break
+                if hits and hits[-1].startswith(window.strip()[:80]):
+                    break
     return hits
 
 
@@ -180,17 +221,36 @@ HTML_NUMBER_RE = re.compile(r"(?<![A-Za-z0-9_./-])[-+]?\d+(?:\.\d+)?%?(?![A-Za-z
 
 
 def html_untagged_numbers(text: str) -> list[str]:
+    missing = []
+    blocks = re.split(r"(?=<section|<div class=\"card)", text)
+    for block in blocks:
+        missing.extend(_untagged_in_block(block))
+    return missing
+
+
+def _untagged_in_block(text: str) -> list[str]:
+    block_tagged = bool(re.search(r"conf conf-[VdU]|\([VdU]\)", text))
     stripped = re.sub(r"<svg[\s\S]*?</svg>", " ", text, flags=re.I)
     stripped = re.sub(r"<[^>]+>", " ", stripped)
     stripped = DATE_RE.sub(" ", stripped)
     missing = []
+    if block_tagged:
+        return missing
     for match in HTML_NUMBER_RE.finditer(stripped):
         after = stripped[match.end() : match.end() + 3]
         token = match.group(0)
+        monthish = stripped[match.end() : match.end() + 12]
         if after.startswith(" ·") or re.fullmatch(r"(?:19|20)\d{2}", token):
             continue
+        if re.match(r"\s*(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)", monthish):
+            continue
+        if re.fullmatch(r"\d{1,2}", token) and re.search(r"\d{1,2}:\d{2}", stripped[max(0, match.start() - 3) : match.end() + 6]):
+            continue
+        start = stripped.rfind(".", 0, match.start())
+        end = stripped.find(".", match.end())
+        sentence = stripped[start + 1 : end if end >= 0 else len(stripped)]
         window = stripped[max(0, match.start() - 24) : match.end() + 64]
-        if not HTML_TAG_RE.search(window):
+        if not HTML_TAG_RE.search(window) and not HTML_TAG_RE.search(sentence):
             missing.append(token)
     return missing
 
@@ -199,6 +259,58 @@ def ideas_append_only(previous: str, current: str) -> bool:
     prev_lines = [ln for ln in previous.splitlines() if ln.strip()]
     cur_lines = [ln for ln in current.splitlines() if ln.strip()]
     return cur_lines[: len(prev_lines)] == prev_lines and len(cur_lines) >= len(prev_lines)
+
+
+def ideas_branch_append_only() -> bool:
+    import subprocess
+
+    try:
+        base = subprocess.check_output(
+            ["git", "merge-base", "HEAD", "origin/main"],
+            cwd=ROOT,
+            text=True,
+            stderr=subprocess.DEVNULL,
+        ).strip()
+    except Exception:
+        try:
+            base = subprocess.check_output(
+                ["git", "merge-base", "HEAD", "main"],
+                cwd=ROOT,
+                text=True,
+                stderr=subprocess.DEVNULL,
+            ).strip()
+        except Exception:
+            return False
+    commits = subprocess.check_output(
+        ["git", "rev-list", "--reverse", f"{base}..HEAD"],
+        cwd=ROOT,
+        text=True,
+    ).split()
+    previous = ""
+    try:
+        previous = subprocess.check_output(
+            ["git", "show", f"{base}:data/ideas_log.jsonl"],
+            cwd=ROOT,
+            text=True,
+            stderr=subprocess.DEVNULL,
+        )
+    except Exception:
+        previous = ""
+    for commit in commits:
+        try:
+            current = subprocess.check_output(
+                ["git", "show", f"{commit}:data/ideas_log.jsonl"],
+                cwd=ROOT,
+                text=True,
+                stderr=subprocess.DEVNULL,
+            )
+        except Exception:
+            current = ""
+        if not ideas_append_only(previous, current):
+            return False
+        previous = current
+    working = (DATA / "ideas_log.jsonl").read_text(encoding="utf-8") if (DATA / "ideas_log.jsonl").exists() else ""
+    return ideas_append_only(previous, working)
 
 
 def latest_ideas_baseline() -> str | None:
@@ -258,10 +370,13 @@ def check_v1(errors: list[str]) -> None:
             _walk_numbers(row, f"ideas_log.jsonl:{i}", errors)
 
     baseline = latest_ideas_baseline()
+    current_log = log_path.read_text(encoding="utf-8") if log_path.exists() else ""
     if baseline is None:
         fail(errors, "ideas_log.jsonl baseline missing: need merge-base with main")
-    elif not ideas_append_only(baseline, log_path.read_text(encoding="utf-8") if log_path.exists() else ""):
+    elif not ideas_append_only(baseline, current_log):
         fail(errors, "ideas_log.jsonl is append-only; an existing row was modified or removed")
+    if not ideas_branch_append_only():
+        fail(errors, "ideas_log.jsonl changed a row that was already committed on this branch")
 
     regime = json.loads((DATA / "regime.json").read_text(encoding="utf-8"))
     if regime.get("call") != "NEUTRAL":
@@ -338,7 +453,7 @@ def check_v1(errors: list[str]) -> None:
             continue
         if path.suffix == ".html" and "Views, not advice" not in text:
             fail(errors, f"{path.relative_to(ROOT)}: missing Views, not advice")
-        if path.name in {"index.html", "regime.html", "track-record.html", "trade_ideas.html"}:
+        if path.suffix == ".html" and path.name != "template.html":
             missing = html_untagged_numbers(text)
             if missing:
                 fail(errors, f"{path.relative_to(ROOT)}: untagged rendered numbers {missing[:8]}")

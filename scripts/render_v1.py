@@ -55,9 +55,9 @@ def regime_banner(v1: dict, prefix: str = "") -> str:
 <div class="kicker">Regime call · as of {esc(r["as_of"])}</div>
 <div class="banner-call">{esc(r["call"])} {tag(r["call_tag"])}</div>
 <div class="banner-tilt">Tilt: {esc(r["tilt"])}</div>
-<p class="small">Risk-off: {esc(off["rule"])} (d). Status: <strong>{esc(off["overall"])}</strong> {tag(off["overall_tag"])}. FCI &lt; -1.5: {esc(off["fci_below"]["status"])} (d). MOVE &gt; 120: {esc(off["move_above"]["status"])} (d). HY OAS widen &gt; +50 bp / 10 sessions: {esc(off["hy_widen"]["status"])} (d). HY OAS vs 4.00%: {esc(off["hy_above"]["status"])} (d).</p>
-<p class="small">Risk-on: {esc(on["rule"])} (d). Status: <strong>{esc(on["overall"])}</strong> {tag(on["overall_tag"])}. FCI &gt; -0.5: {esc(on["fci_above"]["status"])} (d). MOVE &lt; 90: {esc(on["move_below"]["status"])} (d). HY OAS vs 3.20%: {esc(on["hy_below"]["status"])} (d).</p>
-<p class="small">Else NEUTRAL. Fear-greed is context only (contrarian), not a trigger. FCI is shown as the regime label only. HY OAS is shown as above/below the rule thresholds; the level is not published. <a href="{prefix + 'reasoning/regime.html' if prefix == '' else 'regime.html'}">Why? Regime</a></p>
+<p class="small">Risk-off: {esc(off["rule"])}. Status: <strong>{esc(off["overall"])}</strong> {tag(off["overall_tag"])}. Conditions-index leg: {esc(off["fci_below"]["status"])} (d). Volatility leg: {esc(off["move_above"]["status"])}. Widening leg: {esc(off["hy_widen"]["status"])}. High-yield threshold leg: {esc(off["hy_above"]["status"])} (d).</p>
+<p class="small">Risk-on: {esc(on["rule"])}. Status: <strong>{esc(on["overall"])}</strong> {tag(on["overall_tag"])}. Conditions-index leg: {esc(on["fci_above"]["status"])} (d). Volatility leg: {esc(on["move_below"]["status"])}. High-yield threshold leg: {esc(on["hy_below"]["status"])} (d).</p>
+<p class="small">Else NEUTRAL. Fear-greed is context only (contrarian), not a trigger. The conditions index is shown as the regime label only. The high-yield spread is shown as above or below the rule thresholds; the level is not published. <a href="{prefix + 'reasoning/regime.html' if prefix == '' else 'regime.html'}">Why? Regime</a></p>
 </section>
 """
 
@@ -119,7 +119,7 @@ def hedges_table(v1: dict) -> str:
                 f"<td>{esc(item['purpose'])}</td>"
                 f"<td>{esc(item['sizing_logic'])}</td>"
                 f"<td>{esc(item['cost'])} {tag(item['cost_tag'])}</td>"
-                f"<td>{esc(item['invalidation'])} (d)</td>"
+                f"<td>{esc(item['invalidation'])}</td>"
                 "</tr>"
             )
     return (
@@ -296,7 +296,7 @@ def fx_z_chart(v1: dict) -> str:
 <text x="46" y="272" font-size="12" fill="#5b6673">Source: committed P2 FX valuation table. Positive = rich vs CHF. Tag d.</text>
 </svg>
 </div>
-<p class="small muted">Composite z versus CHF from existing P2 data. Neutral-regime FX score is 0: no directional pair.</p>'''
+<p class="small muted">Composite z versus CHF from existing P2 data (d). Neutral-regime FX score is 0 (d): no directional pair.</p>'''
 
 
 WRITEUPS = {
@@ -314,10 +314,10 @@ WRITEUPS = {
     "fx_eur": "The neutral-regime FX score versus CHF is 0 (d). EUR composite z versus CHF is -2.02 (d, P2), which is cheap on that scale, but cheapness alone does not open a pair while the regime score is 0. Risk-on and risk-off menus are listed on the hedges table and are not active.",
     "fx_gbp": "The neutral-regime FX score versus CHF is 0 (d). GBP composite z versus CHF is -0.37 (d, P2), near fair on that scale. No GBP pair is scored in the neutral regime.",
     "fx_jpy": "The neutral-regime FX score versus CHF is 0 (d). JPY composite z versus CHF is -2.33 (d, P2), the cheapest on that scale. The risk-off menu uses long JPY/USD, not a CHF cross, and that menu is not active while the call is NEUTRAL.",
-    "credit_usd_ig": "USD IG is scored 0 (d). Government over corporate is +1 (d), expressed in the front end, not as long duration. The licensed spread level is not shown. CDX IG is U.",
-    "credit_usd_hy": "USD HY is scored -2 (d), revised from -1, an underweight of credit beta in size. The HY spread is above the 3.20% risk-on threshold and below the 4.00% risk-off threshold (d, status only). The licensed spread level is not published. IG over HY is +1 (d).",
+    "credit_usd_ig": "USD higher-rated credit is scored 0 (d). Government over corporate is +1 (d), expressed in the front end, not as long duration. The licensed level is not shown. CDX higher-rated is U.",
+    "credit_usd_hy": "USD lower-rated credit is scored -2 (d), revised from -1 (d), an underweight of credit beta in size. That market is above the risk-on threshold and below the risk-off threshold (d, status only). The licensed level is not published. Higher-rated over lower-rated is +1 (d).",
     "credit_eur_ig": "EUR IG is U. No public EUR IG spread is committed, and the licensed spread is excluded. No substitute level is invented. The government-over-corporate score is a USD expression and is not copied onto EUR IG.",
-    "credit_eur_hy": "EUR HY is U. No public EUR HY spread is committed, and the licensed spread is excluded. iTraxx is U. The USD HY score of -2 (d) is not copied onto EUR HY without a public spread.",
+    "credit_eur_hy": "EUR lower-rated credit is U. No public EUR lower-rated series is committed, and the licensed level is excluded. iTraxx is U. The USD lower-rated score of -2 (d) is not copied onto EUR lower-rated credit without a public series.",
 }
 
 
@@ -384,7 +384,7 @@ def regime_page_body(v1: dict) -> str:
 <thead><tr><th>Reading</th><th>Value</th><th>As of</th><th>Source</th></tr></thead>
 <tbody>{''.join(rows)}</tbody></table></div>
 {counter_case_box(v1)}
-<div class="card"><p>The call is NEUTRAL with a tilt of bear-rates / credit-beta risk. Risk-off is not triggered because the FCI regime label is Tight, which is not the Stressed band below -1.5 (d). Risk-on is not triggered because Tight is not above -0.5 (d) and the HY spread is not below 3.20% (d). Fear-greed at 34.8 Fear (V, 2026-12-31 close) is context only. The sixth counter-case point is accepted as the reason the call stays NEUTRAL rather than risk-off. Licensed scores and spread levels are not published.</p></div>
+<div class="card"><p>The call is NEUTRAL with a tilt of bear-rates / credit-beta risk. Risk-off is not triggered because the conditions-index regime label is Tight, which is not the Stressed band. Risk-on is not triggered because Tight is not above the risk-on conditions threshold and the lower-rated market is not below its risk-on threshold (d). Fear-greed at 34.8 Fear (V, 2026-12-31 close) is context only. The sixth counter-case point is accepted as the reason the call stays NEUTRAL rather than risk-off. Licensed scores and spread levels are not published.</p></div>
 """
 
 

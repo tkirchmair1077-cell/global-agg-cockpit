@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import html
 import json
+import re
 import sys
 from datetime import date, datetime
 from pathlib import Path
@@ -18,6 +19,7 @@ from render_v1 import (
     regime_banner,
     regime_page_body,
     score_cell,
+    score_text,
     scores_table,
     track_record_block,
     track_record_page_body,
@@ -516,7 +518,7 @@ def build_index(tiles: dict, fields: list[dict], build_date: date, generated_at:
 <div class="st"><div class="lbl">Duration</div><div class="val"><a href="#duration">US -1 · EUR +1</a> <span class="conf conf-d">d</span></div><div class="det">US short until the January FOMC. UK duration is U.</div><div class="why"><a href="reasoning/duration_us.html">Why? US duration</a></div></div>
 <div class="st"><div class="lbl">Curve</div><div class="val"><a href="#curve">US 0 · EUR +1</a> <span class="conf conf-d">d</span></div><div class="det">US 2s10s steepener is off until Fed pricing stops rising. EUR steepener kept.</div><div class="why"><a href="reasoning/curve_us.html">Why? US curve</a></div></div>
 <div class="st"><div class="lbl">FX &amp; hedging</div><div class="val"><a href="#fx">0</a> <span class="conf conf-d">d</span></div><div class="det">Neutral regime: no directional pair vs CHF. Valuation z is context.</div><div class="why"><a href="reasoning/fx_valuation.html">Why? FX valuation</a></div></div>
-<div class="st"><div class="lbl">Govt vs Credit</div><div class="val"><a href="#credit">Govt +1 · HY -2</a> <span class="conf conf-d">d</span></div><div class="det">Govt over corp in the front end. IG score is zero. Licensed spread levels are not shown.</div><div class="why"><a href="reasoning/credit_usd_hy.html">Why? USD HY</a></div></div>
+<div class="st"><div class="lbl">Govt vs Credit</div><div class="val"><a href="#credit">Govt +1 · lower-rated -2</a> <span class="conf conf-d">d</span></div><div class="det">Govt over corp in the front end. IG score is zero. Licensed spread levels are not shown.</div><div class="why"><a href="reasoning/credit_usd_hy.html">Why? USD HY</a></div></div>
 <div class="st" style="grid-column:1/-1;border-top-color:#7a8696"><div class="lbl">Risk &amp; regime overlay</div><div class="val"><a href="#regime">NEUTRAL</a> <span class="conf conf-d">d</span></div><div class="det">Tilt: bear-rates / credit-beta risk. FCI regime label Tight. FCI score is not published.</div><div class="why"><a href="reasoning/regime.html">Why? Regime</a></div></div>
 </div>
 </section>
@@ -761,7 +763,7 @@ REASONING_PAGES = {
         "file": "credit_usd_ig.html",
         "title": "Reasoning: USD IG vs governments",
         "heading": "USD IG vs governments",
-        "badge": "SCORE 0 (d) · SPREAD LEVEL WITHHELD",
+        "badge": "SCORE 0 (d) · LEVEL WITHHELD",
         "tiles": ["oas_usd_ig", "score_credit_usd_ig"],
         "links": [],
     },
@@ -769,7 +771,7 @@ REASONING_PAGES = {
         "file": "credit_usd_hy.html",
         "title": "Reasoning: USD HY vs governments",
         "heading": "USD HY vs governments",
-        "badge": "SCORE -2 (d) · SPREAD LEVEL WITHHELD",
+        "badge": "SCORE -2 (d) · LEVEL WITHHELD",
         "tiles": ["oas_usd_hy", "score_credit_usd_hy"],
         "links": [],
     },
@@ -873,7 +875,7 @@ def fx_valuation_table(tiles: dict, build_date: date) -> str:
 
 def fx_valuation_reasoning(tiles: dict, build_date: date) -> str:
     return """<div class="card">
-<p>Positive = rich (overvalued); negative = cheap (undervalued).</p>
+<p>Valuation figures on this page are derived (d). Positive = rich (overvalued); negative = cheap (undervalued).</p>
 <p>BIS REER is the monthly real broad index, CPI-based. REER z = (ln latest − mean ln REER) / sample standard deviation, January 1995 to November 2026 (383 months). Relative z vs a base = REER z(currency) − REER z(base): a difference of multilateral z-scores, not a bilateral real rate. EUR = euro area.</p>
 <p>OECD PPP is GDP PPP, national currency per USD, latest 2024. Misalignment = (PPP / spot − 1) × 100; spot = ECB reference rates, 30 December 2026, crossed via EUR. Vs CHF, PPP and spot are crossed via USD. PPP z compares the current misalignment with the 2020–2024 annual misalignments. Only five years are published.</p>
 <p>The spec defines no composite, so the composite is the equal-weight average of the relative REER z and the PPP z vs the same base. n/a components are excluded, never filled.</p>
@@ -906,7 +908,7 @@ def term_premium_reasoning(tiles: dict) -> str:
 
 ACM_CURVE_NOTE = (
     '<div class="card"><p>ACM 10Y term premium is 0.712% (V, 30 Dec). '
-    "The US curve commentary quotes the earlier ACM figure of 0.703% as of 29 Dec 2026.</p></div>"
+    "The earlier ACM figure was 0.703% (V) as of 29 Dec 2026.</p></div>"
 )
 
 
@@ -919,8 +921,9 @@ def curve_percentiles_reasoning() -> str:
         "Source: SNB (data.snb.ch), non-commercial use.</p></div>",
         ACM_CURVE_NOTE,
     ]
-    for name in ("us", "ea", "jp", "ch"):
-        bits.append(md_to_html(DATA / "p3_curve" / "writeups" / f"{name}.md"))
+    bits.append(us_curve_writeup())
+    for name in ("ea", "jp", "ch"):
+        bits.append(tag_curve_writeup(md_to_html(DATA / "p3_curve" / "writeups" / f"{name}.md")))
     return "".join(bits)
 
 
@@ -930,9 +933,57 @@ def market_curve_reasoning(page_id: str) -> str:
     if name == "ch":
         extra = "<p>Source: SNB (data.snb.ch), non-commercial use.</p>"
     if name == "us":
-        extra += "<p>ACM 10Y term premium is 0.712% (V, 30 Dec). The commentary below quotes the earlier ACM figure of 0.703% as of 29 Dec 2026.</p>"
-    return f'<div class="card">{extra}<p>Full curve write-up follows. Percentiles are also on the <a href="curve_percentiles.html">curve percentiles</a> page.</p></div>' + md_to_html(
-        DATA / "p3_curve" / "writeups" / f"{name}.md"
+        extra += "<p>ACM 10Y term premium is 0.712% (V, 30 Dec). The US curve table below is rendered from the 2026-12-31 refresh.</p>"
+        return f'<div class="card">{extra}<p>Percentiles are also on the <a href="curve_percentiles.html">curve percentiles</a> page.</p></div>' + us_curve_writeup()
+    return f'<div class="card">{extra}<p>Full curve write-up follows. Percentiles are also on the <a href="curve_percentiles.html">curve percentiles</a> page.</p></div>' + tag_curve_writeup(
+        md_to_html(DATA / "p3_curve" / "writeups" / f"{name}.md")
+    )
+
+
+def tag_curve_writeup(html_text: str) -> str:
+    def repl(match: re.Match) -> str:
+        cell = match.group(1)
+        if re.search(r"\d", cell) and "(d)" not in cell and "(V)" not in cell and "(U)" not in cell:
+            return f"<td>{cell} (d)</td>"
+        return match.group(0)
+    import re as _re
+    return _re.sub(r"<td>([^<]*)</td>", repl, html_text)
+
+
+def us_curve_writeup() -> str:
+    import csv
+    refresh = load_json(DATA / "us_curve_refresh.json")
+    rows = []
+    labels = (("2s10s", "2s10s"), ("5s30s", "5s30s"), ("10s30s", "10s30s"), ("fly", "2s5s10s fly"))
+    for key, label in labels:
+        m = refresh["measures"][key]
+        chg = m["change_3m_bp"]
+        chg_txt = f"{chg:+.1f}" if chg is not None else "U"
+        rows.append(
+            "<tr>"
+            f"<td>{label}</td>"
+            f"<td>{m['level_bp']:.1f} (d)</td>"
+            f"<td>{m['pct_1y']:.1f} ({m['pct_1y_n']}) (d)</td>"
+            f"<td>{m['pct_5y']:.1f} ({m['pct_5y_n']}) (d)</td>"
+            f"<td>{m['pct_full']:.1f} ({m['pct_full_n']}) (d)</td>"
+            f"<td>{chg_txt} (d)</td>"
+            "</tr>"
+        )
+    latest = None
+    with (DATA / "snapshot" / "treasury_par_2026.csv").open(encoding="utf-8") as fh:
+        latest = next(csv.DictReader(fh))
+    return (
+        '<div class="card writeup"><h3>US Treasury curve: slopes and butterfly percentiles</h3>'
+        f"<p><strong>As of {refresh['as_of']} close.</strong> Rendered from data/us_curve_refresh.json, "
+        "which is recomputed from the committed yield history. Slopes and percentiles (d).</p>"
+        '<div class="scroll"><table><tr><th>Measure</th><th>Level bp (d)</th><th>1y pct (d)</th>'
+        "<th>5y pct (d)</th><th>Full pct (d)</th><th>3m change bp (d)</th></tr>"
+        + "".join(rows)
+        + "</table></div>"
+        f"<p>Yields {latest['Date']}: 2y {latest['2 Yr']} (V), 5y {latest['5 Yr']} (V), "
+        f"10y {latest['10 Yr']} (V), 30y {latest['30 Yr']} (V).</p>"
+        "<p>Source: U.S. Treasury daily par yield curve, with FRED DGS history before 1990. "
+        "The audited P3 package remains the 30 Dec snapshot and is not the figure shown here.</p></div>"
     )
 
 
@@ -1053,7 +1104,7 @@ def build_reasoning(page_id: str, spec: dict, tiles: dict, history: list[dict], 
         chart = '<p class="muted">No chart on this page.</p>'
     node = v1_score_node(v1["scores"], page_id)
     if node is not None:
-        score = f'<p>Score: {score_cell(node)}</p><p class="small muted">{esc(node.get("stance") or node.get("reason") or node.get("method") or "")}</p>'
+        score = f'<div class="card"><p>Score: {score_text(node)}</p><p class="small muted">{esc(node.get("stance") or node.get("reason") or node.get("method") or "")}</p></div>'
     elif any(tid.startswith("score_") for tid in spec["tiles"]):
         score = numbers_table(tiles, [tid for tid in spec["tiles"] if tid.startswith("score_")], build_date)
     else:
