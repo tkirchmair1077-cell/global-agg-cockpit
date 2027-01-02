@@ -39,6 +39,7 @@
 <p>Ex-ante tracking error uses the covariance of daily USD returns. The primary estimate is EWMA with a 60-day half-life. The check is a one-year sample covariance. Cap 1.00%, target 0.80%, amber above 0.90%. <span class="conf conf-d">d</span></p>
 <p>Active-return risk controls watch YTD cumulative active return and drawdown from peak active on daily TWR. Thresholds are -50 bp to halve risk, -80 bp to go flat to the benchmark, and -100 bp as the hard floor. The active-return target is +50 to +100 bp per year. The daily job only flags a breach. <span class="conf conf-d">d</span></p>
 <p>Risk contributions use the Euler split by position and by sleeve. <span class="conf conf-d">d</span></p>
+<p>Book pages put positioning first and performance second. Positioning starts with the positions table, chart and tracking-error gauge, then a short argument for each main position. Each argument line is tagged [Fundamental], [Technical] or [Political] when the committed record supports that tag. A tag is omitted rather than forced. Technical lines use trend, levels and invalidation. Political lines cover policy, fiscal or election risk. Links go only to pages that exist. Views, not advice. <span class="conf conf-d">d</span></p>
 </div>
 </section>
 <footer>Reasoning page · Allocation method · data generated 2027-01-02T12:40:00+00:00 · Views, not advice.</footer>

@@ -43,10 +43,28 @@ def check_allocation(errors: list[str]) -> None:
             cc.fail(errors, "allocation.html must say Live record starts 2027-01-04")
         if "Eligible ETF universe" not in text:
             cc.fail(errors, "allocation.html missing Eligible ETF universe")
+        if "Active duration total" not in text:
+            cc.fail(errors, "allocation.html missing active duration total")
+        if "Vanguard USD Treasury Bond UCITS ETF" not in text:
+            cc.fail(errors, "allocation.html must use official fund names")
+        if "US 10-Year Treasury Note future (TYH7)" not in text:
+            cc.fail(errors, "allocation.html must name the TYH7 future")
+        if "1-month FX forward: long CHF vs USD" not in text:
+            cc.fail(errors, "allocation.html must name the CHF forward")
         if "Illustrative backtest (not track record)" not in text:
             cc.fail(errors, "allocation.html missing illustrative backtest label")
         if "Views, not advice" not in text:
             cc.fail(errors, "allocation.html missing Views, not advice")
+        pos = text.find(">Positioning<")
+        perf = text.find(">Performance<")
+        universe = text.find("Eligible ETF universe")
+        if pos < 0 or perf < 0 or pos > perf:
+            cc.fail(errors, "allocation.html must put Positioning before Performance")
+        if universe < perf:
+            cc.fail(errors, "allocation.html must put the ETF universe last")
+        for tag_name in ("[Fundamental]", "[Technical]", "[Political]"):
+            if tag_name not in text:
+                cc.fail(errors, f"allocation.html missing argument tag {tag_name}")
 
     snap_path = ROOT / "data" / "allocation" / "snapshot.json"
     if snap_path.exists():

@@ -33,6 +33,7 @@ from allocation_engine import (  # noqa: E402
     SLEEVE_GROUPS,
     TE_AMBER,
     TE_CAP,
+    active_path_stats,
     active_weights,
     chain_twr,
     common_days,
@@ -247,6 +248,81 @@ def fx_spot_return(series, pair_ticker, days):
     return kept, rets
 
 
+def live_net_returns(series, rates, model, bench_doc, live_days):
+    """Net-of-fee daily returns using only closes on or after 2027-01-04."""
+    bench_tickers = [row["ticker"] for row in bench_doc["sleeves"]]
+    ccy = {row["ticker"]: row["ccy"] for row in bench_doc["sleeves"]}
+    funded = funded_model_weights(model, bench_doc)
+    model_r = []
+    bench_r = []
+    nav = 100_000_000.0
+    prev_funded = dict(funded)
+    for i in range(1, len(live_days)):
+        day = live_days[i]
+        prev = live_days[i - 1]
+        b = 0.0
+        m = 0.0
+        ok = True
+        for ticker in bench_tickers:
+            p0 = usd_price(series, ticker, ccy[ticker], prev)
+            p1 = usd_price(series, ticker, ccy[ticker], day)
+            if p0 is None or p1 is None:
+                ok = False
+                break
+            r = p1 / p0 - 1.0
+            b += float(bench_doc and next(row["weight"] for row in bench_doc["sleeves"] if row["ticker"] == ticker)) * r
+            m += funded[ticker] * r
+        if not ok:
+            continue
+        for ticker in ("SJB", "XTC5.DE"):
+            ccy_t = "USD" if ticker == "SJB" else "EUR"
+            p0 = usd_price(series, ticker, ccy_t, prev)
+            p1 = usd_price(series, ticker, ccy_t, day)
+            if p0 is None or p1 is None:
+                ok = False
+                break
+            m += funded.get(ticker, 0.0) * (p1 / p0 - 1.0)
+        if not ok:
+            continue
+        z0 = price_on(series, "ZN=F", prev)
+        z1 = price_on(series, "ZN=F", day)
+        if z0 is None or z1 is None:
+            continue
+        fut = z1 / z0 - 1.0
+        m += (float(model["overlays"][0]["notional_pct_nav"]) / 100.0) * fut
+        carry_ok = True
+        for pair, rate_name, notional in (
+            ("CHF=X", "SARON", float(model["overlays"][1]["notional_pct_nav"]) / 100.0),
+            ("JPY=X", "TONA", float(model["overlays"][2]["notional_pct_nav"]) / 100.0),
+        ):
+            c0 = price_on(series, pair, prev)
+            c1 = price_on(series, pair, day)
+            sofr = last_rate(rates.get("SOFR", {}), prev)
+            local = last_rate(rates.get(rate_name, {}), prev)
+            if None in (c0, c1, sofr, local):
+                carry_ok = False
+                break
+            spot = c0 / c1 - 1.0
+            carry = (local - sofr) / 100.0 * (day - prev).days / 360.0
+            m += notional * (spot + carry)
+        if not carry_ok:
+            continue
+        # Costs on the first live return: establish the book. Later costs apply on month-end only.
+        if i == 1 or day.month != prev.month:
+            etf_turnover = sum(abs(funded.get(t, 0.0) - (0.0 if i == 1 else prev_funded.get(t, 0.0))) for t in set(funded) | set(prev_funded))
+            if i == 1:
+                etf_turnover = sum(abs(funded.get(t, 0.0)) for t in funded)
+            m -= etf_turnover * 0.0005
+            contracts = abs(int(model["overlays"][0]["contracts"]))
+            half_tick = 7.8125  # half of the USD 15.625 TY tick (d)
+            m -= contracts * (2.50 + half_tick) / nav
+            fx_notional = abs(float(model["overlays"][1]["notional_usd"])) + abs(float(model["overlays"][2]["notional_usd"]))
+            m -= fx_notional * 0.0001 / nav
+        model_r.append(m)
+        bench_r.append(b)
+    return model_r, bench_r
+
+
 def compute(as_of: date | None = None) -> dict:
     files = load_weight_files()
     frozen = DATA / "benchmark" / "weights_2026-12.json"
@@ -373,7 +449,11 @@ def compute(as_of: date | None = None) -> dict:
             "rc_pct_tag": "d",
         })
 
-    live_started = as_of is not None and as_of >= LIVE_START
+    price_dates = list(series.get("VDTA.L", {}))
+    latest_price = max(price_dates) if price_dates else None
+    live_started = latest_price is not None and latest_price >= LIVE_START
+    if as_of is not None:
+        live_started = live_started and as_of >= LIVE_START
     # Today in this build is before the live start, unless a later as_of is supplied.
     snapshot = {
         "built_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
@@ -439,6 +519,8 @@ def compute(as_of: date | None = None) -> dict:
             "active_target_bp_high_tag": "d",
             "breach_flag": False,
             "breach_flag_tag": "d",
+            "ladder_flag": "OK",
+            "ladder_flag_tag": "d",
             "action": "Daily job flags breaches only. It does not change allocations.",
             "action_tag": "d",
         },
@@ -451,9 +533,42 @@ def compute(as_of: date | None = None) -> dict:
         "sofr_source": "Federal Reserve Bank of New York",
         "sofr_source_tag": "V",
     }
-    # Live numbers stay absent before 2027-01-04.
+    # Live numbers stay absent before 2027-01-04. Live returns use only closes on or after that date.
     if live_started:
+        live_days = [d for d in kept if d >= LIVE_START]
         snapshot["live"]["started"] = True
+        snapshot["live"]["as_of"] = live_days[-1].isoformat() if live_days else None
+        snapshot["live"]["as_of_tag"] = "V"
+        snapshot["live"]["message"] = "Live record"
+        if len(live_days) < 2:
+            snapshot["live"]["performance"] = None
+            snapshot["live"]["note"] = "Inception close is marked. The first live return needs a second close on or after 2027-01-04."
+            snapshot["live"]["note_tag"] = "d"
+        else:
+            live_model, live_bench = live_net_returns(series, rates, model, bench_doc, live_days)
+            stats = active_path_stats(live_model, live_bench)
+            snapshot["live"]["performance"] = {
+                "model_twr": chain_twr(live_model),
+                "model_twr_tag": "d",
+                "benchmark_twr": chain_twr(live_bench),
+                "benchmark_twr_tag": "d",
+                "ytd_active_bp": round(stats["ytd_active_bp"], 1),
+                "ytd_active_bp_tag": "d",
+                "drawdown_bp": round(stats["drawdown_bp"], 1),
+                "drawdown_bp_tag": "d",
+                "cost_note": "ETF 5 bp per side, TY USD 2.50 per contract plus half a tick, FX 1 bp. FX forwards at spot plus CIP carry from SOFR, SARON and TONA.",
+                "cost_note_tag": "d",
+            }
+            snapshot["risk_control"]["ytd_active_bp"] = round(stats["ytd_active_bp"], 1)
+            snapshot["risk_control"]["ytd_active_bp_tag"] = "d"
+            snapshot["risk_control"]["drawdown_from_peak_bp"] = round(stats["drawdown_bp"], 1)
+            snapshot["risk_control"]["drawdown_from_peak_bp_tag"] = "d"
+            snapshot["risk_control"]["ladder_flag"] = stats["flag"]
+            snapshot["risk_control"]["ladder_flag_tag"] = "d"
+            snapshot["risk_control"]["breach_flag"] = stats["flag"] == "BREACH"
+        snapshot["risk_control"]["status"] = "Live record"
+        snapshot["risk_control"]["as_of"] = snapshot["live"].get("as_of")
+        snapshot["risk_control"]["as_of_tag"] = "V"
 
     charts = {
         "illustrative": {
@@ -464,9 +579,11 @@ def compute(as_of: date | None = None) -> dict:
         },
         "live": {"dates": [], "benchmark_nav": [], "model_nav": []},
         "active_weights": [
-            {"id": row["ticker"], "pct": row["active_pct_nav"]} for row in model["funded_tilts"]
+            {"id": row["ticker"], "name": json.loads((DATA / "etf_universe.json").read_text()) and next(f["name"]["value"] for f in json.loads((DATA / "etf_universe.json").read_text())["funds"] if f["ticker"] == row["ticker"]), "pct": row["active_pct_nav"]} for row in model["funded_tilts"]
         ] + [
-            {"id": row["id"], "pct": row["notional_pct_nav"]} for row in model["overlays"]
+            {"id": "TYH7", "name": "US 10-Year Treasury Note future (TYH7)", "pct": model["overlays"][0]["notional_pct_nav"]},
+            {"id": "CHFUSD", "name": "1-month FX forward: long CHF vs USD", "pct": model["overlays"][1]["notional_pct_nav"]},
+            {"id": "JPYUSD", "name": "1-month FX forward: long JPY vs USD", "pct": model["overlays"][2]["notional_pct_nav"]},
         ],
         "sleeves": sleeve_rc,
     }
@@ -494,11 +611,23 @@ def main() -> int:
     import subprocess
     subprocess.check_call([sys.executable, str(ROOT / "scripts" / "build.py")])
     subprocess.check_call([sys.executable, str(ROOT / "checks" / "consistency_check.py")])
-    print(json.dumps({
-        "live": snap["live_status"],
-        "te_ewma60_pct": snap["risk"]["ex_ante_te_ewma60_pct"],
-        "te_1y_pct": snap["risk"]["ex_ante_te_1y_pct"],
-    }))
+    flag = snap["risk_control"].get("ladder_flag") or "OK"
+    te_breach = bool(snap["risk"].get("breach"))
+    summary = (
+        f"model {snap.get('model_id')}\\n"
+        f"TE EWMA60 {snap['risk']['ex_ante_te_ewma60_pct']}%\\n"
+        f"TE 1y {snap['risk']['ex_ante_te_1y_pct']}%\\n"
+        f"TE breach {te_breach}\\n"
+        f"ladder {flag}\\n"
+        f"live {snap['live_status']}\\n"
+    )
+    summary_path = __import__("os").environ.get("GITHUB_STEP_SUMMARY")
+    if summary_path:
+        with open(summary_path, "a", encoding="utf-8") as fh:
+            fh.write("## Allocation daily flags\\n\\n```\\n" + summary + "```\\n")
+    print(summary)
+    if flag == "BREACH" or te_breach:
+        return 1
     return 0
 
 

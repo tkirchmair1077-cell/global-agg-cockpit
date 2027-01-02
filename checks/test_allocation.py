@@ -94,6 +94,23 @@ def test_leak_shapes():
     assert_true("ISM" in CHK.vendor_hits("ISM print"), "ISM")
     assert_true(CHK.vendor_hits("Bloomberg Global Aggregate") == [], "index name allowed")
     assert_true("Bloomberg" in CHK.vendor_hits("Bloomberg terminal"), "bare Bloomberg blocked")
+    assert_true("NFCI" in CHK.vendor_hits("NFCI print"), "NFCI blocked")
+    assert_true("ANFCI" in CHK.vendor_hits("ANFCI print"), "ANFCI blocked")
+
+
+def test_ladder_flags():
+    assert_true(ENG.ladder_flag(-10, -10) == "OK", "inside band")
+    assert_true(ENG.ladder_flag(-50, -10) == "WARNING", "halve at -50 bp")
+    assert_true(ENG.ladder_flag(-20, -80) == "FLAT", "flat at -80 bp drawdown")
+    assert_true(ENG.ladder_flag(-100, -40) == "BREACH", "breach at -100 bp")
+    stats = ENG.active_path_stats([0.0, -0.006], [0.0, 0.0])
+    assert_true(stats["flag"] == "WARNING", f"synthetic warning {stats}")
+    stats = ENG.active_path_stats([-0.011], [0.0])
+    assert_true(stats["flag"] == "BREACH", f"synthetic breach {stats}")
+    # Live figures must ignore a pre-2027 return. The helper itself has no dates;
+    # the daily job refuses to start the live record before 2027-01-04.
+    snap = json.loads((ROOT / "data" / "allocation" / "snapshot.json").read_text())
+    assert_true(snap["live"]["started"] is False, "no live start before first close")
 
 
 def main():
@@ -103,6 +120,7 @@ def main():
     test_append_only()
     test_no_live_numbers()
     test_leak_shapes()
+    test_ladder_flags()
     print("ALLOCATION TESTS PASSED")
     return 0
 

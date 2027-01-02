@@ -2,7 +2,7 @@
 
 **As of 31 Dec 2026 close.** Curve object: U.S. Treasury daily par yield curve (CMT), par yields, semi-annual bond-equivalent, % p.a. (V). Slopes and percentiles (d).
 
-| Measure | Level bp (d) | 1y pct (n) | 5y pct (n) | Full pct (n, from) | 3m change bp (d) |
+| Measure | Level bp (d) | 1y pct (n) (d) | 5y pct (n) (d) | Full pct (n, from) (d) | 3m change bp (d) |
 |---|---|---|---|---|---|
 | 2s10s | 23.0 | 9.6 (250) | 55.7 (1248) | 27.2 (12642, 1976) | −18.0 |
 | 5s30s | 55.0 | 19.2 (250) | 66.0 (1248) | 47.9 (11470, 1977) | +0.0 |

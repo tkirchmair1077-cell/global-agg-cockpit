@@ -226,6 +226,41 @@ def funded_model_weights(model: dict, bench_doc: dict) -> dict[str, float]:
     return weights
 
 
+def ladder_flag(ytd_active_bp: float, drawdown_bp: float) -> str:
+    """Map calendar-year active return and drawdown from the active peak to a ladder flag."""
+    worst = min(float(ytd_active_bp), float(drawdown_bp))
+    if worst <= ACTIVE_FLOOR_BP:
+        return "BREACH"
+    if worst <= ACTIVE_FLAT_BP:
+        return "FLAT"
+    if worst <= ACTIVE_HALVE_BP:
+        return "WARNING"
+    return "OK"
+
+
+def active_path_stats(model_returns: list[float], bench_returns: list[float]) -> dict:
+    """Calendar-year cumulative active return and drawdown from the active peak, in bp."""
+    if not model_returns or len(model_returns) != len(bench_returns):
+        return {"status": "n/a", "tag": "U"}
+    active_nav = 1.0
+    peak = 1.0
+    max_dd = 0.0
+    for mr, br in zip(model_returns, bench_returns):
+        active_nav *= (1.0 + mr) / (1.0 + br)
+        peak = max(peak, active_nav)
+        dd = active_nav / peak - 1.0
+        max_dd = min(max_dd, dd)
+    ytd = active_nav - 1.0
+    ytd_bp = ytd * 10000.0
+    dd_bp = max_dd * 10000.0
+    return {
+        "ytd_active_bp": ytd_bp,
+        "drawdown_bp": dd_bp,
+        "flag": ladder_flag(ytd_bp, dd_bp),
+        "tag": "d",
+    }
+
+
 def period_slice(days: list[date], start: date, end: date) -> list[int]:
     return [i for i, day in enumerate(days) if start <= day <= end]
 

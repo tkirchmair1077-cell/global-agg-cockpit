@@ -45,9 +45,11 @@
         "source_url": "https://www.vanguardinvestor.co.uk/investments/vanguard-usd-treasury-bond-ucits-etf-usd-accumulating"
       },
       "duration": {
-        "value": null,
-        "tag": "U",
-        "reason": "Vanguard UK overview page did not publish duration"
+        "value": "5.6 years",
+        "tag": "V",
+        "as_of": "2026-11-30",
+        "source": "Vanguard US Offshore issuer page, average duration",
+        "source_url": "https://www.vanguardoffshore.com/en/product/etf/fixed-income/9598/usd-treasury-bond-ucits-etf-usd-accumulating"
       },
       "average_rating": {
         "value": null,
@@ -63,9 +65,63 @@
       },
       "source_url": "https://www.vanguardinvestor.co.uk/investments/vanguard-usd-treasury-bond-ucits-etf-usd-accumulating",
       "factsheet_date": {
+        "value": "2026-11-30",
+        "tag": "V",
+        "as_of": "2026-11-30",
+        "source": "Vanguard US Offshore issuer page, average duration"
+      },
+      "spread_duration": {
         "value": null,
         "tag": "U",
-        "reason": "Factsheet date not published on the overview page"
+        "reason": "Issuer page did not publish spread duration"
+      },
+      "oas": {
+        "value": null,
+        "tag": "U",
+        "reason": "No public issuer-factsheet spread was published. Licensed spread levels are not used."
+      },
+      "maturity_bands": {
+        "as_of": "2026-11-30",
+        "as_of_tag": "V",
+        "source": "Vanguard US Offshore issuer page, distribution by credit maturity",
+        "source_tag": "V",
+        "bands": [
+          {
+            "band": "Under 1 Year",
+            "weight_pct": 0.21,
+            "weight_pct_tag": "V"
+          },
+          {
+            "band": "1 - 5 Years",
+            "weight_pct": 57.59,
+            "weight_pct_tag": "V"
+          },
+          {
+            "band": "5 - 10 Years",
+            "weight_pct": 21.23,
+            "weight_pct_tag": "V"
+          },
+          {
+            "band": "10 - 15 Years",
+            "weight_pct": 2.71,
+            "weight_pct_tag": "V"
+          },
+          {
+            "band": "15 - 20 Years",
+            "weight_pct": 6.86,
+            "weight_pct_tag": "V"
+          },
+          {
+            "band": "20 - 25 Years",
+            "weight_pct": 3.92,
+            "weight_pct_tag": "V"
+          },
+          {
+            "band": "Over 25 Years",
+            "weight_pct": 7.47,
+            "weight_pct_tag": "V"
+          }
+        ]
       }
     },
     {
@@ -132,6 +188,16 @@
         "tag": "V",
         "source": "iShares UK issuer page portfolio date",
         "as_of": "2026-12-31"
+      },
+      "spread_duration": {
+        "value": null,
+        "tag": "U",
+        "reason": "Issuer page did not publish spread duration"
+      },
+      "oas": {
+        "value": null,
+        "tag": "U",
+        "reason": "No public issuer-factsheet spread was published. Licensed spread levels are not used."
       }
     },
     {
@@ -172,9 +238,11 @@
         "reason": "Issuer page was not fully retrieved in this build; figure left unpublished"
       },
       "duration": {
-        "value": null,
-        "tag": "U",
-        "reason": "Issuer page was not fully retrieved in this build; figure left unpublished"
+        "value": "5.91 years",
+        "tag": "V",
+        "as_of": "2026-12-31",
+        "source": "iShares UK issuer page, effective duration",
+        "source_url": "https://www.ishares.com/uk/individual/en/products/283722"
       },
       "average_rating": {
         "value": null,
@@ -188,9 +256,20 @@
       },
       "source_url": "https://www.ishares.com/uk/professionals/en/products/283722",
       "factsheet_date": {
+        "value": "2026-12-31",
+        "tag": "V",
+        "as_of": "2026-12-31",
+        "source": "iShares UK issuer page, effective duration"
+      },
+      "spread_duration": {
         "value": null,
         "tag": "U",
-        "reason": "Issuer page was not fully retrieved in this build; figure left unpublished"
+        "reason": "Issuer page did not publish spread duration"
+      },
+      "oas": {
+        "value": null,
+        "tag": "U",
+        "reason": "No public issuer-factsheet spread was published. Licensed spread levels are not used."
       }
     },
     {
@@ -233,9 +312,11 @@
         "reason": "Issuer page render did not publish TER"
       },
       "duration": {
-        "value": null,
-        "tag": "U",
-        "reason": "Issuer page render did not publish duration"
+        "value": "6.68 years",
+        "tag": "V",
+        "as_of": "2026-12-30",
+        "source": "Xtrackers issuer page, effective duration",
+        "source_url": "https://etf.deutsche-am.com/en-gb/LU0290355717-eurozone-government-bond-ucits-etf-1c/"
       },
       "average_rating": {
         "value": null,
@@ -249,9 +330,20 @@
       },
       "source_url": "https://etf.dws.com/en-gb/LU0290355717-eurozone-government-bond-ucits-etf-1c/",
       "factsheet_date": {
+        "value": "2026-12-30",
+        "tag": "V",
+        "as_of": "2026-12-30",
+        "source": "Xtrackers issuer page, effective duration"
+      },
+      "spread_duration": {
         "value": null,
         "tag": "U",
-        "reason": "Factsheet date not published in the retrieved page"
+        "reason": "Issuer page did not publish spread duration"
+      },
+      "oas": {
+        "value": null,
+        "tag": "U",
+        "reason": "No public issuer-factsheet spread was published. Licensed spread levels are not used."
       }
     },
     {
@@ -292,9 +384,11 @@
         "reason": "Issuer page was not fully retrieved in this build; figure left unpublished"
       },
       "duration": {
-        "value": null,
-        "tag": "U",
-        "reason": "Issuer page was not fully retrieved in this build; figure left unpublished"
+        "value": "4.32 years",
+        "tag": "V",
+        "as_of": "2026-12-31",
+        "source": "iShares UK issuer page, effective duration",
+        "source_url": "https://www.ishares.com/uk/individual/en/products/290619/ishares-core-corp-bond-ucits-etf-ieaa"
       },
       "average_rating": {
         "value": null,
@@ -308,9 +402,20 @@
       },
       "source_url": "https://www.ishares.com/uk/individual/en/products/290619/ishares-core-corp-bond-ucits-etf-ieaa",
       "factsheet_date": {
+        "value": "2026-12-31",
+        "tag": "V",
+        "as_of": "2026-12-31",
+        "source": "iShares UK issuer page, effective duration"
+      },
+      "spread_duration": {
         "value": null,
         "tag": "U",
-        "reason": "Issuer page was not fully retrieved in this build; figure left unpublished"
+        "reason": "Issuer page did not publish spread duration"
+      },
+      "oas": {
+        "value": null,
+        "tag": "U",
+        "reason": "No public issuer-factsheet spread was published. Licensed spread levels are not used."
       }
     },
     {
@@ -351,9 +456,11 @@
         "reason": "Issuer page was not fully retrieved in this build; figure left unpublished"
       },
       "duration": {
-        "value": null,
-        "tag": "U",
-        "reason": "Issuer page was not fully retrieved in this build; figure left unpublished"
+        "value": "5.92 years",
+        "tag": "V",
+        "as_of": "2026-12-31",
+        "source": "iShares UK issuer page, effective duration",
+        "source_url": "https://www.ishares.com/uk/individual/en/products/308851/ishares-china-cny-bond-ucits-etf-cnyb"
       },
       "average_rating": {
         "value": null,
@@ -367,9 +474,20 @@
       },
       "source_url": "https://www.ishares.com/uk/individual/en/products/308851/ishares-china-cny-bond-ucits-etf-cnyb",
       "factsheet_date": {
+        "value": "2026-12-31",
+        "tag": "V",
+        "as_of": "2026-12-31",
+        "source": "iShares UK issuer page, effective duration"
+      },
+      "spread_duration": {
         "value": null,
         "tag": "U",
-        "reason": "Issuer page was not fully retrieved in this build; figure left unpublished"
+        "reason": "Issuer page did not publish spread duration"
+      },
+      "oas": {
+        "value": null,
+        "tag": "U",
+        "reason": "No public issuer-factsheet spread was published. Licensed spread levels are not used."
       }
     },
     {
@@ -431,6 +549,16 @@
         "value": null,
         "tag": "U",
         "reason": "Factsheet date not published in the retrieved page"
+      },
+      "spread_duration": {
+        "value": null,
+        "tag": "U",
+        "reason": "Issuer page did not publish spread duration"
+      },
+      "oas": {
+        "value": null,
+        "tag": "U",
+        "reason": "No public issuer-factsheet spread was published. Licensed spread levels are not used."
       }
     },
     {
@@ -471,9 +599,11 @@
         "reason": "Issuer page was not fully retrieved in this build; figure left unpublished"
       },
       "duration": {
-        "value": null,
-        "tag": "U",
-        "reason": "Issuer page was not fully retrieved in this build; figure left unpublished"
+        "value": "6.99 years",
+        "tag": "V",
+        "as_of": "2026-12-31",
+        "source": "iShares UK issuer page, effective duration",
+        "source_url": "https://www.ishares.com/uk/professionals/en/products/251806/ishares-core-uk-gilts-ucits-etf-iglt"
       },
       "average_rating": {
         "value": null,
@@ -487,9 +617,20 @@
       },
       "source_url": "https://www.ishares.com/uk/professionals/en/products/251806/ishares-core-uk-gilts-ucits-etf-iglt",
       "factsheet_date": {
+        "value": "2026-12-31",
+        "tag": "V",
+        "as_of": "2026-12-31",
+        "source": "iShares UK issuer page, effective duration"
+      },
+      "spread_duration": {
         "value": null,
         "tag": "U",
-        "reason": "Issuer page was not fully retrieved in this build; figure left unpublished"
+        "reason": "Issuer page did not publish spread duration"
+      },
+      "oas": {
+        "value": null,
+        "tag": "U",
+        "reason": "No public issuer-factsheet spread was published. Licensed spread levels are not used."
       }
     },
     {
@@ -548,6 +689,16 @@
         "value": null,
         "tag": "U",
         "reason": "Issuer page was not fully retrieved in this build; figure left unpublished"
+      },
+      "spread_duration": {
+        "value": null,
+        "tag": "U",
+        "reason": "Issuer page did not publish spread duration"
+      },
+      "oas": {
+        "value": null,
+        "tag": "U",
+        "reason": "No public issuer-factsheet spread was published. Licensed spread levels are not used."
       }
     },
     {
@@ -606,6 +757,16 @@
         "value": null,
         "tag": "U",
         "reason": "Issuer page was not fully retrieved in this build; figure left unpublished"
+      },
+      "spread_duration": {
+        "value": null,
+        "tag": "U",
+        "reason": "Issuer page did not publish spread duration"
+      },
+      "oas": {
+        "value": null,
+        "tag": "U",
+        "reason": "No public issuer-factsheet spread was published. Licensed spread levels are not used."
       }
     },
     {
@@ -671,6 +832,16 @@
         "tag": "V",
         "source": "iShares UK issuer page",
         "as_of": "2026-12-31"
+      },
+      "spread_duration": {
+        "value": null,
+        "tag": "U",
+        "reason": "Issuer page did not publish spread duration"
+      },
+      "oas": {
+        "value": null,
+        "tag": "U",
+        "reason": "No public issuer-factsheet spread was published. Licensed spread levels are not used."
       }
     },
     {
@@ -736,6 +907,16 @@
         "tag": "V",
         "source": "iShares UK issuer page",
         "as_of": "2026-12-04"
+      },
+      "spread_duration": {
+        "value": null,
+        "tag": "U",
+        "reason": "Issuer page did not publish spread duration"
+      },
+      "oas": {
+        "value": null,
+        "tag": "U",
+        "reason": "No public issuer-factsheet spread was published. Licensed spread levels are not used."
       }
     },
     {
@@ -802,6 +983,16 @@
         "tag": "V",
         "source": "WisdomTree UK issuer page",
         "as_of": "2026-12-31"
+      },
+      "spread_duration": {
+        "value": null,
+        "tag": "U",
+        "reason": "Issuer page did not publish spread duration"
+      },
+      "oas": {
+        "value": null,
+        "tag": "U",
+        "reason": "No public issuer-factsheet spread was published. Licensed spread levels are not used."
       }
     },
     {
@@ -867,6 +1058,16 @@
         "tag": "V",
         "source": "Invesco Ireland issuer page",
         "as_of": "2026-12-31"
+      },
+      "spread_duration": {
+        "value": null,
+        "tag": "U",
+        "reason": "Issuer page did not publish spread duration"
+      },
+      "oas": {
+        "value": null,
+        "tag": "U",
+        "reason": "No public issuer-factsheet spread was published. Licensed spread levels are not used."
       }
     },
     {
@@ -924,6 +1125,16 @@
         "value": null,
         "tag": "U",
         "reason": "Issuer page was not fully retrieved in this build; figure left unpublished"
+      },
+      "spread_duration": {
+        "value": null,
+        "tag": "U",
+        "reason": "Issuer page did not publish spread duration"
+      },
+      "oas": {
+        "value": null,
+        "tag": "U",
+        "reason": "No public issuer-factsheet spread was published. Licensed spread levels are not used."
       }
     },
     {
@@ -987,6 +1198,16 @@
         "tag": "V",
         "source": "ProShares issuer page, price date",
         "as_of": "2026-12-31"
+      },
+      "spread_duration": {
+        "value": null,
+        "tag": "U",
+        "reason": "Issuer page did not publish spread duration"
+      },
+      "oas": {
+        "value": null,
+        "tag": "U",
+        "reason": "No public issuer-factsheet spread was published. Licensed spread levels are not used."
       }
     },
     {
@@ -1048,6 +1269,16 @@
         "value": null,
         "tag": "U",
         "reason": "Factsheet date not published in the retrieved page"
+      },
+      "spread_duration": {
+        "value": null,
+        "tag": "U",
+        "reason": "Issuer page did not publish spread duration"
+      },
+      "oas": {
+        "value": null,
+        "tag": "U",
+        "reason": "No public issuer-factsheet spread was published. Licensed spread levels are not used."
       }
     }
   ]

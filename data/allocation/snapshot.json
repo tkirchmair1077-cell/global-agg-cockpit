@@ -1,5 +1,5 @@
 {
-  "built_at": "2027-01-02T13:33:56Z",
+  "built_at": "2027-01-02T13:39:55Z",
   "built_at_tag": "V",
   "live_start": "2027-01-04",
   "live_start_tag": "V",
@@ -154,6 +154,8 @@
     "active_target_bp_high_tag": "d",
     "breach_flag": false,
     "breach_flag_tag": "d",
+    "ladder_flag": "OK",
+    "ladder_flag_tag": "d",
     "action": "Daily job flags breaches only. It does not change allocations.",
     "action_tag": "d"
   },

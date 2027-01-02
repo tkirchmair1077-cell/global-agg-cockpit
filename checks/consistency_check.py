@@ -334,6 +334,10 @@ def vendor_hits(text: str) -> list[str]:
             hits.append("DB")
         if re.search(r"\bISM\b", unit):
             hits.append("ISM")
+        if re.search(r"\bANFCI\b", unit):
+            hits.append("ANFCI")
+        elif re.search(r"\bNFCI\b", unit):
+            hits.append("NFCI")
         masked = BLOOMBERG_INDEX_RE.sub(" ", unit)
         if re.search(r"Bloomberg", masked, re.I):
             hits.append("Bloomberg")

@@ -23,7 +23,7 @@
         cw.setOption({
           tooltip: { trigger: "axis" },
           xAxis: { type: "value" },
-          yAxis: { type: "category", data: charts.active_weights.map(function (d) { return d.id; }) },
+          yAxis: { type: "category", data: charts.active_weights.map(function (d) { return d.name || d.id; }) },
           series: [{ type: "bar", data: charts.active_weights.map(function (d) { return d.pct; }) }]
         });
       }

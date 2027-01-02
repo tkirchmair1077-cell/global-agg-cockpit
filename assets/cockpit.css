@@ -20,6 +20,10 @@ p{margin:8px 0}
 .muted{color:var(--muted)}
 .small{font-size:17px}
 .note{background:var(--exbg);border-left:4px solid #c9a63a;padding:10px 12px;margin:14px 0;font-size:17px}
+.argtag{font-weight:650;color:var(--navy);margin-right:4px}
+.ticker{color:var(--muted);font-size:13px}
+.te-gauge{height:14px;background:#e3e7ec;border-radius:8px;overflow:hidden;margin:10px 0}
+.te-gauge-fill{height:100%;background:var(--navy)}
 .card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin:12px 0}
 .stances{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
 .st{background:#fff;border:1px solid var(--line);border-top:4px solid var(--navy);border-radius:8px;padding:10px 12px}
