@@ -1,6 +1,6 @@
 # Public subset of audited P3 curve tables
 
-These files are the public subset of audited d49afb43/b83450a8. UK rows are removed and internal paths scrubbed. Curve numbers are unchanged.
+These files are the public subset of audited d49afb43/b83450a8. UK rows are removed and internal paths scrubbed. EA, JP and CH numbers are unchanged. US rows are refreshed to 2026-12-31 from the committed yield history.
 
 Audited source hashes, not committed:
 - curve_table.csv `d49afb43157349a5ef856611a26b130aab0f5e0222eefca640bea80b63c41410`
@@ -9,5 +9,5 @@ Audited source hashes, not committed:
 UK rows are removed. The UK curve inputs are third-party and internal, so those rows are not in this public repository.
 
 Public subset hashes:
-- curve_table.csv `1ee9a27227b01e09cd2c5b567659d35e78446b0f8c7faad9207e18b8cc466b50`
-- curve_table.json `029abb89b3861ef0fe1452419df4681a7788e8796155eb9464e741db0b520737`
+- curve_table.csv `3ec2b2845ad93f2cc87f158986664d023cdb05975266e4f81c98c9aec8e32fed`
+- curve_table.json `1649a9009b5df9618357afe5aac4d6b6f5d64b44a090a9432fd36fc4929acb15`

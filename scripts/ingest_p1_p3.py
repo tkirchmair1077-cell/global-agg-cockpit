@@ -21,8 +21,8 @@ EXPECTED = {
     P1 / "writeup.md": "865ab87fbd5b2f8d7ab882dfb7809b608d3568a78f0e3c8314a99520a2cf511a",
     P1 / "term_premium_acm_kw_2y.png": "19ed07031b289e4f949f89c28aa7c88f839c99661d2c8ec7b7864f645f9aa31c",
     P1 / "term_premium_acm_kw_2y.svg": "1eacacfc4079a4d572d2817a88f971d679f87af08ef227bd18b0e2d6232bc033",
-    P3 / "curve_table.csv": "1ee9a27227b01e09cd2c5b567659d35e78446b0f8c7faad9207e18b8cc466b50",
-    P3 / "curve_table.json": "029abb89b3861ef0fe1452419df4681a7788e8796155eb9464e741db0b520737",
+    P3 / "curve_table.csv": "3ec2b2845ad93f2cc87f158986664d023cdb05975266e4f81c98c9aec8e32fed",
+    P3 / "curve_table.json": "1649a9009b5df9618357afe5aac4d6b6f5d64b44a090a9432fd36fc4929acb15",
 }
 
 PUBLIC_MARKETS = ("US", "EA", "JP", "CH")

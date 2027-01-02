@@ -24,6 +24,8 @@
     { "id": "p1_term_premium", "label": "P1 term premium", "section": "coming", "reasoning": "reasoning/term_premium.html" },
     { "id": "p2_fx_valuation", "label": "P2 FX valuation", "section": "coming", "reasoning": "reasoning/fx_valuation.html" },
     { "id": "p3_curve_percentiles", "label": "P3 curve percentiles", "section": "coming", "reasoning": "reasoning/curve_percentiles.html" },
-    { "id": "trade_ideas", "label": "Trade ideas tracker", "section": "ideas", "reasoning": "reasoning/trade_ideas.html" }
+    { "id": "trade_ideas", "label": "Trade ideas tracker", "section": "ideas", "reasoning": "reasoning/trade_ideas.html" },
+    { "id": "regime_call", "label": "Regime call", "section": "risk", "reasoning": "reasoning/regime.html" },
+    { "id": "track_record", "label": "CIO track record", "section": "ideas", "reasoning": "reasoning/track-record.html" }
   ]
 }

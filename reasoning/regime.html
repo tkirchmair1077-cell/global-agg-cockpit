@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reasoning: regime</title>
+<link rel="stylesheet" href="../assets/cockpit.css">
+</head>
+<body>
+<nav class="topnav" aria-label="Site"><div class="wrap"><a href="../index.html">Cockpit</a><a href="regime.html" class="cur" aria-current="page">This page</a><a href="../index.html#regime">Regime</a><a href="../index.html#duration">Duration</a><a href="../index.html#curve">Curve</a><a href="../index.html#fx">FX</a><a href="../index.html#credit">Credit</a><a href="../index.html#risk">Risk</a><a href="../index.html#ideas">Ideas</a><a href="regime.html" class="cur" aria-current="page">Regime note</a><a href="duration_us.html">US duration</a></div></nav>
+<header class="top"><div class="wrap">
+<div class="kicker">Global Agg Cockpit · reasoning page</div>
+<h1>Regime call and triggers</h1>
+<div class="sub">v1 · built 2027-01-02T12:40:00+00:00 · public sources only</div>
+<span class="draft">NEUTRAL · BEAR-RATES / CREDIT-BETA RISK</span>
+</div></header>
+<div class="wrap">
+<a class="back" href="../index.html">← Back to the cockpit</a>
+<div class="note">Every number on this page follows the data contract. Missing data is U. Confidence labels: V verified, U unavailable, d derived. Views, not advice.</div>
+<section id="numbers">
+<h2>1 · Latest numbers</h2>
+
+
+<section id="regime" class="banner" data-field="regime_call">
+<div class="kicker">Regime call · as of 2027-01-02</div>
+<div class="banner-call">NEUTRAL <span class="conf conf-d">d</span></div>
+<div class="banner-tilt">Tilt: bear-rates / credit-beta risk</div>
+<p class="small">Risk-off: RISK-OFF if FCI score &lt; -1.5 (d) for 3 sessions (d) AND (MOVE &gt; 120 (d) OR USD HY OAS widens &gt; +50 bp (d) over 10 sessions (d) OR HY OAS &gt; 4.00% (d)). Status: <strong>not triggered</strong> <span class="conf conf-d">d</span>. Conditions-index leg: not met (d). Volatility leg: U. Widening leg: U. High-yield threshold leg: below (d).</p>
+<p class="small">Risk-on: RISK-ON if FCI &gt; -0.5 (d) AND MOVE &lt; 90 (d) AND HY OAS &lt; 3.20% (d). Status: <strong>not triggered</strong> <span class="conf conf-d">d</span>. Conditions-index leg: not met (d). Volatility leg: U. High-yield threshold leg: above (d).</p>
+<p class="small">Else NEUTRAL. Fear-greed is context only (contrarian), not a trigger. The conditions index is shown as the regime label only. The high-yield spread is shown as above or below the rule thresholds; the level is not published. <a href="regime.html">Why? Regime</a></p>
+</section>
+
+<div class="note">Repo UST 10Y 5.06% is dated 2026-12-30 (V, Treasury). Andy cites 5.21% for 2026-12-31 via Fed Staff Desk (U, unverified as an Andy input). The v1 build refreshed the Treasury par curve: latest available print is 5.21% on 2026-12-31 (V, Treasury).</div>
+<div class="scroll"><table>
+<thead><tr><th>Reading</th><th>Value</th><th>As of</th><th>Source</th></tr></thead>
+<tbody><tr><td>FCI regime</td><td>Tight <span class="conf conf-V">V</span></td><td>2026-12-31</td><td>inflation-nowcast /fci/</td></tr><tr><td>Fear-greed</td><td>34.8 Fear <span class="conf conf-V">V</span></td><td>2026-12-31</td><td>inflation-nowcast /fear-greed/</td></tr><tr><td>US 2s10s</td><td>23.0 bp; 1y pct 9.6 <span class="conf conf-d">d</span></td><td>2026-12-31</td><td>US curve refresh from Treasury par yields</td></tr><tr><td>ACM 10Y term premium</td><td>0.712% <span class="conf conf-V">V</span>; 3m -17.3 bp <span class="conf conf-d">d</span></td><td>2026-12-30</td><td>Federal Reserve Bank of New York (ACM)</td></tr><tr><td>Fed January +25 bp</td><td>~68% <span class="conf conf-d">d</span></td><td>2027-01-02</td><td>Fed Staff Desk</td></tr><tr><td>UST 10Y par yield, latest Treasury print</td><td>5.21% <span class="conf conf-V">V</span></td><td>2026-12-31</td><td>US Treasury Daily Treasury Par Yield Curve</td></tr><tr><td>UST 10Y par yield, prior repo snapshot</td><td>5.06% <span class="conf conf-V">V</span></td><td>2026-12-30</td><td>US Treasury Daily Treasury Par Yield Curve, committed snapshot before the v1 refresh</td></tr><tr><td>Andy Constan Bot UST 10Y citation</td><td>5.21% <span class="conf conf-U">U</span></td><td>2026-12-31</td><td>Andy Constan Bot via Fed Staff Desk citation, 2026-12-31</td></tr><tr><td>UST 10Y TIPS real yield, latest Treasury print</td><td>3.01% <span class="conf conf-V">V</span></td><td>2026-12-31</td><td>US Treasury Daily Treasury Par Real Yield Curve</td></tr><tr><td>ECB February hold</td><td>~80% <span class="conf conf-d">d</span></td><td>2027-01-02</td><td>ECB Staff Desk</td></tr></tbody></table></div>
+
+<section id="countercase">
+<h2>Counter-case</h2>
+<div class="card">
+<p><strong>RECEIVED 2027-01-02 from Andy Constan Bot</strong></p>
+<ol class="small"><li>Steepeners need the Fed to stop; a hiking Fed (Jan +25 bp ~68%, d, Fed Staff Desk) tends to bear-flatten.</li><li>CHF/NOK is not a clean risk-off hedge; NOK tracks oil and risk.</li><li>Govt over corp only works if bonds hedge equities; they did not on 31 Dec. Real 10y ~3.0% vs KC Fed r* 1.66% (U, Andy&#x27;s inputs).</li><li>The HY spread prices almost no default cycle; a small HY underweight is too timid. The licensed spread level is not shown (U on this site).</li><li>Triggers are slow, and fear-greed is contrarian.</li><li>Counter-counter: growth is not breaking (Q3 GDP 4.3%, claims 188k per Andy; both U), so tight spreads may be justified.</li></ol>
+<p><strong>Rebuttal and revisions</strong></p>
+<ol class="small"><li>US 2s10s curve score cut from +1 (d) to 0 (d), neutral until Fed pricing stops rising. EUR 2s10s steepener kept at +1 (d); ECB hold ~80% (d, ECB Staff Desk).</li><li>US duration cut from 0 (d) to -1 (d) until the January FOMC. Invalidation: UST 10Y close back below 4.85% (d, chosen rule level). Latest Treasury 10Y is 5.21% on 2026-12-31 (V), so the invalidation is not met.</li><li>Lower-rated credit cut from -1 (d) to -2 (d), underweight credit beta in size. Higher-rated credit set to 0 (d). Govt over corp kept at +1 (d), expressed in the front end, not in long duration.</li><li>Risk-off FX hedge changed from long CHF/NOK to long CHF/USD and JPY/USD. Options preferred; premium U.</li><li>Fear-greed moved to context only. Triggers revised to the FCI, MOVE and HY OAS rules above.</li><li>The sixth point is accepted as the reason the call stays NEUTRAL, not risk-off.</li></ol>
+</div>
+</section>
+
+<div class="card"><p>The call is NEUTRAL with a tilt of bear-rates / credit-beta risk. Risk-off is not triggered because the conditions-index regime label is Tight, which is not the Stressed band. Risk-on is not triggered because Tight is not above the risk-on conditions threshold and the lower-rated market is not below its risk-on threshold (d). Fear-greed at 34.8 Fear (V, 2026-12-31 close) is context only. The sixth counter-case point is accepted as the reason the call stays NEUTRAL rather than risk-off. Licensed scores and spread levels are not published.</p></div>
+
+</section>
+<section id="chart">
+<h2>2 · Chart</h2>
+<div class="chartbox">
+<svg viewBox="0 0 720 280" width="100%" role="img" aria-label="US 2s10s, bp" xmlns="http://www.w3.org/2000/svg" font-family="-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif">
+<line x1="46" y1="240.0" x2="704" y2="240.0" stroke="#e3e7ec"/><text x="40" y="244.0" font-size="12" text-anchor="end" fill="#5b6673">8.45</text><line x1="46" y1="130.0" x2="704" y2="130.0" stroke="#e3e7ec"/><text x="40" y="134.0" font-size="12" text-anchor="end" fill="#5b6673">32.50</text><line x1="46" y1="20.0" x2="704" y2="20.0" stroke="#e3e7ec"/><text x="40" y="24.0" font-size="12" text-anchor="end" fill="#5b6673">56.55</text>
+<polyline fill="none" stroke="#1f3a5f" stroke-width="2.2" points="46.0,50.0 53.4,68.3 60.8,63.7 68.2,63.7 75.6,63.7 83.0,100.3 90.4,91.1 97.8,95.7 105.1,95.7 112.5,82.0 119.9,91.1 127.3,91.1 134.7,95.7 142.1,100.3 149.5,127.7 156.9,132.3 164.3,127.7 171.7,155.2 179.1,155.2 186.5,164.3 193.9,187.2 201.3,164.3 208.7,159.7 216.0,136.9 223.4,114.0 230.8,132.3 238.2,109.4 245.6,91.1 253.0,68.3 260.4,72.8 267.8,63.7 275.2,59.1 282.6,45.4 290.0,63.7 297.4,77.4 304.8,86.5 312.2,109.4 319.6,127.7 326.9,118.6 334.3,104.8 341.7,127.7 349.1,132.3 356.5,136.9 363.9,136.9 371.3,132.3 378.7,146.0 386.1,104.8 393.5,109.4 400.9,104.8 408.3,132.3 415.7,123.1 423.1,132.3 430.4,104.8 437.8,118.6 445.2,132.3 452.6,164.3 460.0,168.9 467.4,155.2 474.8,146.0 482.2,141.4 489.6,155.2 497.0,150.6 504.4,146.0 511.8,146.0 519.2,150.6 526.6,168.9 534.0,164.3 541.3,191.7 548.7,178.0 556.1,182.6 563.5,178.0 570.9,178.0 578.3,178.0 585.7,196.3 593.1,214.6 600.5,210.0 607.9,214.6 615.3,214.6 622.7,200.9 630.1,191.7 637.5,196.3 644.9,200.9 652.2,205.5 659.6,200.9 667.0,200.9 674.4,191.7 681.8,191.7 689.2,178.0 696.6,173.5 704.0,173.5"/>
+<circle cx="704.0" cy="173.5" r="4" fill="#1f3a5f"/>
+<text x="696.0" y="163.5" font-size="12" text-anchor="end" fill="#1f3a5f">12/31/2026: 23.00</text>
+<text x="46" y="268" font-size="12" fill="#5b6673">Source: derived from the committed Treasury par yield CSV. Tag d.</text>
+</svg>
+</div>
+<p class="small muted">US 2s10s, bp. Drawn from existing repo data. No score is inferred from the chart alone.</p>
+</section>
+<section id="reasoning">
+<h2>3 · Reasoning</h2>
+<div class="card"><p>See the readings and the counter-case above. No backtest is shown.</p></div>
+</section>
+<section id="score">
+<h2>4 · Score and drivers</h2>
+<div class="scroll"><table><thead><tr><th>Field</th><th>Market</th><th class="num">Score</th><th>Stance / note</th></tr></thead><tbody><tr><td>Duration</td><td>US</td><td class="num"><span class="sc">-1</span><span class="conf conf-d">d</span></td><td>short duration until the January FOMC</td></tr><tr><td>Duration</td><td>EUR</td><td class="num"><span class="sc">+1</span><span class="conf conf-d">d</span></td><td>modest long duration</td></tr><tr><td>Duration</td><td>JP</td><td class="num"><span class="sc">-1</span><span class="conf conf-d">d</span></td><td>short duration</td></tr><tr><td>Duration</td><td>CH</td><td class="num"><span class="sc">+0</span><span class="conf conf-d">d</span></td><td>neutral duration</td></tr><tr><td>Duration</td><td>UK</td><td class="num"><span class="na">U</span><span class="conf conf-U">U</span></td><td>unavailable</td></tr><tr><td>Curve</td><td>US 2s10s</td><td class="num"><span class="sc">+0</span><span class="conf conf-d">d</span></td><td>neutral until Fed pricing stops rising</td></tr><tr><td>Curve</td><td>EUR 2s10s</td><td class="num"><span class="sc">+1</span><span class="conf conf-d">d</span></td><td>steepener</td></tr><tr><td>Curve</td><td>JP 5s30s</td><td class="num"><span class="sc">+0</span><span class="conf conf-d">d</span></td><td>neutral</td></tr><tr><td>Curve</td><td>CH</td><td class="num"><span class="sc">+0</span><span class="conf conf-d">d</span></td><td>neutral</td></tr><tr><td>Credit</td><td>Govt over corp</td><td class="num"><span class="sc">+1</span><span class="conf conf-d">d</span></td><td>government over corporate, expressed in the front end (2-5y), not long duration</td></tr><tr><td>Credit</td><td>USD IG</td><td class="num"><span class="sc">+0</span><span class="conf conf-d">d</span></td><td>neutral higher-rated</td></tr><tr><td>Credit</td><td>USD HY</td><td class="num"><span class="sc">-2</span><span class="conf conf-d">d</span></td><td>underweight lower-rated credit beta in size</td></tr><tr><td>Credit</td><td>IG over HY</td><td class="num"><span class="sc">+1</span><span class="conf conf-d">d</span></td><td>higher-rated over lower-rated</td></tr><tr><td>Credit</td><td>EUR IG</td><td class="num"><span class="na">U</span><span class="conf conf-U">U</span></td><td>No public EUR higher-rated series is committed, and the licensed level is excluded.</td></tr><tr><td>Credit</td><td>EUR HY</td><td class="num"><span class="na">U</span><span class="conf conf-U">U</span></td><td>No public EUR lower-rated series is committed, and the licensed level is excluded.</td></tr><tr><td>Credit</td><td>CDX</td><td class="num"><span class="na">U</span><span class="conf conf-U">U</span></td><td>CDX levels are not in the public repo.</td></tr><tr><td>Credit</td><td>iTraxx</td><td class="num"><span class="na">U</span><span class="conf conf-U">U</span></td><td>iTraxx levels are not in the public repo.</td></tr><tr><td>FX</td><td>vs CHF</td><td class="num"><span class="sc">+0</span><span class="conf conf-d">d</span></td><td>no directional pair</td></tr></tbody></table></div>
+</section>
+<section id="links">
+<h2>5 · Detail pages</h2>
+<ul class="small"><li><a href="../index.html">Cockpit</a></li><li><a href="regime.html">Regime</a></li><li><a href="track-record.html">Track record</a></li></ul>
+</section>
+<footer>
+Reasoning page · Regime call and triggers · data generated 2027-01-02T12:40:00+00:00 · Views, not advice.
+</footer>
+</div>
+</body>
+</html>

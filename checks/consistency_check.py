@@ -81,6 +81,438 @@ def html_pages() -> list[Path]:
     return [p for p in pages if p.name != "template.html"]
 
 
+TAG_KEYS = {
+    "tag",
+    "call_tag",
+    "value_tag",
+    "pct_tag",
+    "level_tag",
+    "change_tag",
+    "threshold_tag",
+    "sessions_tag",
+    "window_tag",
+    "status_tag",
+    "overall_tag",
+    "cost_tag",
+    "sizing_tag",
+    "invalidation_tag",
+    "source_tag",
+    "first_target_tag",
+    "trailing_stop_tag",
+    "pnl_price_tag",
+    "pnl_carry_tag",
+}
+
+
+def _walk_numbers(obj, path: str, errors: list[str]) -> None:
+    if isinstance(obj, dict):
+        for key, value in obj.items():
+            numeric_string = isinstance(value, str) and re.search(r"[-+]?\d+(?:\.\d+)?\s*(?:%|bp|bps|basis points)\b", value)
+            if (isinstance(value, (int, float)) and not isinstance(value, bool)) or numeric_string:
+                if "tag" not in obj and f"{key}_tag" not in obj:
+                    fail(errors, f"{path}.{key}: numeric field has no tag key")
+        for k, v in obj.items():
+            _walk_numbers(v, f"{path}.{k}", errors)
+    elif isinstance(obj, list):
+        for i, v in enumerate(obj):
+            _walk_numbers(v, f"{path}[{i}]", errors)
+
+
+LEAK_KEYWORDS = (
+    re.compile(r"credit spread", re.I),
+    re.compile(r"high-yield", re.I),
+    re.compile(r"high yield", re.I),
+    re.compile(r"\bOAS\b", re.I),
+    re.compile(r"\bspread\b", re.I),
+    re.compile(r"\bHY\b", re.I),
+    re.compile(r"\bIG\b", re.I),
+    re.compile(r"\bFCI\b", re.I),
+    re.compile(r"\bMOVE\b", re.I),
+    re.compile(r"\bVIX\b", re.I),
+)
+DATE_RE = re.compile(r"\d{4}-\d{2}-\d{2}(?:T\d{2}:\d{2}:\d{2}(?:\+\d{2}:\d{2})?)?")
+NUMBER_RE = re.compile(
+    r"(?<![A-Za-z0-9_.])[-+]?\d+(?:\.\d+)?\s*(?:%|bps|bp|basis points)?(?![A-Za-z0-9])",
+    re.I,
+)
+
+
+def visible_text(text: str) -> str:
+    import html as html_lib
+    text = re.sub(r"<svg[\s\S]*?</svg>", " ", text, flags=re.I)
+    text = re.sub(r"<[^>]+>", " ", text)
+    return html_lib.unescape(text)
+
+
+def trigger_sentences() -> list[str]:
+    regime = json.loads((DATA / "regime.json").read_text(encoding="utf-8"))
+    rules = [
+        regime["triggers"]["risk_off"]["rule"],
+        regime["triggers"]["risk_on"]["rule"],
+    ]
+    rendered = []
+    for rule in rules:
+        rendered.append(rule)
+        rendered.append(rule.replace("<", "&lt;").replace(">", "&gt;"))
+    return rendered
+
+
+def _strip_tags(fragment: str) -> str:
+    import html as html_lib
+    return html_lib.unescape(re.sub(r"<[^>]+>", "", fragment))
+
+
+def _table_units(text: str) -> list[str]:
+    """Header cell plus the body cell in the same column, and each full row."""
+    units = []
+    for table in re.findall(r"<table[\s\S]*?</table>", text, flags=re.I):
+        rows = re.findall(r"<tr[\s\S]*?</tr>", table, flags=re.I)
+        parsed = []
+        for row in rows:
+            cells = re.findall(r"<t[hd][^>]*>([\s\S]*?)</t[hd]>", row, flags=re.I)
+            parsed.append([_strip_tags(cell).strip() for cell in cells])
+        if not parsed:
+            continue
+        headers = parsed[0]
+        units.append(" ".join(headers))
+        for row in parsed[1:]:
+            for header, cell in zip(headers, row):
+                units.append(f"{header} {cell}".strip())
+    return units
+
+
+def leak_units(text: str) -> list[str]:
+    """Return stripped block text, table column pairs, JSON strings, or the whole string."""
+    stripped = text.lstrip()
+    if stripped.startswith("{") or stripped.startswith("["):
+        try:
+            payload = json.loads(text)
+        except json.JSONDecodeError:
+            payload = None
+        if payload is not None:
+            found: list[str] = []
+
+            def walk(obj) -> None:
+                if isinstance(obj, dict):
+                    for value in obj.values():
+                        walk(value)
+                elif isinstance(obj, list):
+                    for value in obj:
+                        walk(value)
+                elif isinstance(obj, str):
+                    found.append(_strip_tags(obj) if "<" in obj else obj)
+
+            walk(payload)
+            return found
+    if "<" not in text:
+        return [text]
+    units = _table_units(text)
+    # Strip tags inside each block so "HY <b>3.1</b>%" is one string.
+    blocks = re.findall(
+        r"<(?:p|li|h[1-6]|td|th|figcaption|blockquote)[^>]*>([\s\S]*?)</(?:p|li|h[1-6]|td|th|figcaption|blockquote)>",
+        text,
+        flags=re.I,
+    )
+    for block in blocks:
+        cleaned = _strip_tags(block).strip()
+        if cleaned:
+            units.append(cleaned)
+    if not units:
+        units.append(visible_text(text))
+    return units
+
+
+def leak_hits(text: str) -> list[str]:
+    masked = text
+    for sentence in trigger_sentences():
+        masked = masked.replace(sentence, " ")
+    hits = []
+    for node in leak_units(masked):
+        cleaned = DATE_RE.sub(" ", node)
+        sentences = re.split(r"(?<=[.!?])\s+", cleaned)
+        for sentence in sentences:
+            if not any(cre.search(sentence) for cre in LEAK_KEYWORDS):
+                continue
+            # Whole sentence, and also a 120-character window around each keyword.
+            windows = [sentence]
+            for cre in LEAK_KEYWORDS:
+                for match in cre.finditer(sentence):
+                    start = max(0, match.start() - 120)
+                    end = min(len(sentence), match.end() + 120)
+                    windows.append(sentence[start:end])
+            for window in windows:
+                for num in NUMBER_RE.findall(window):
+                    hits.append(f"{window.strip()[:80]} :: {num.strip()}")
+                    break
+                if hits and hits[-1].startswith(window.strip()[:80]):
+                    break
+    return hits
+
+
+HTML_TAG_RE = re.compile(
+    r"(?:conf-V\">V|conf-d\">d|conf-U\">U|\(V|\(d|\(U|\bV\b|\bd\b|\bU\b)"
+)
+HTML_NUMBER_RE = re.compile(r"(?<![A-Za-z0-9_./-])[-+]?\d+(?:\.\d+)?%?(?![A-Za-z0-9])")
+
+
+def html_untagged_numbers(text: str) -> list[str]:
+    missing = []
+    blocks = re.split(r"(?=<section|<div class=\"card)", text)
+    for block in blocks:
+        missing.extend(_untagged_in_block(block))
+    return missing
+
+
+def _untagged_in_block(text: str) -> list[str]:
+    block_tagged = bool(re.search(r"conf conf-[VdU]|\([VdU]\)", text))
+    stripped = re.sub(r"<svg[\s\S]*?</svg>", " ", text, flags=re.I)
+    stripped = re.sub(r"<[^>]+>", " ", stripped)
+    stripped = DATE_RE.sub(" ", stripped)
+    missing = []
+    if block_tagged:
+        return missing
+    for match in HTML_NUMBER_RE.finditer(stripped):
+        after = stripped[match.end() : match.end() + 3]
+        token = match.group(0)
+        monthish = stripped[match.end() : match.end() + 12]
+        if after.startswith(" ·") or re.fullmatch(r"(?:19|20)\d{2}", token):
+            continue
+        if re.match(r"\s*(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)", monthish):
+            continue
+        if re.fullmatch(r"\d{1,2}", token) and re.search(r"\d{1,2}:\d{2}", stripped[max(0, match.start() - 3) : match.end() + 6]):
+            continue
+        start = stripped.rfind(".", 0, match.start())
+        end = stripped.find(".", match.end())
+        sentence = stripped[start + 1 : end if end >= 0 else len(stripped)]
+        window = stripped[max(0, match.start() - 24) : match.end() + 64]
+        if not HTML_TAG_RE.search(window) and not HTML_TAG_RE.search(sentence):
+            missing.append(token)
+    return missing
+
+
+def ideas_append_only(previous: str, current: str) -> bool:
+    prev_lines = [ln for ln in previous.splitlines() if ln.strip()]
+    cur_lines = [ln for ln in current.splitlines() if ln.strip()]
+    return cur_lines[: len(prev_lines)] == prev_lines and len(cur_lines) >= len(prev_lines)
+
+
+def ideas_branch_append_only() -> bool:
+    import subprocess
+
+    try:
+        base = subprocess.check_output(
+            ["git", "merge-base", "HEAD", "origin/main"],
+            cwd=ROOT,
+            text=True,
+            stderr=subprocess.DEVNULL,
+        ).strip()
+    except Exception:
+        try:
+            base = subprocess.check_output(
+                ["git", "merge-base", "HEAD", "main"],
+                cwd=ROOT,
+                text=True,
+                stderr=subprocess.DEVNULL,
+            ).strip()
+        except Exception:
+            return False
+    commits = subprocess.check_output(
+        ["git", "rev-list", "--reverse", f"{base}..HEAD"],
+        cwd=ROOT,
+        text=True,
+    ).split()
+    previous = ""
+    try:
+        previous = subprocess.check_output(
+            ["git", "show", f"{base}:data/ideas_log.jsonl"],
+            cwd=ROOT,
+            text=True,
+            stderr=subprocess.DEVNULL,
+        )
+    except Exception:
+        previous = ""
+    for commit in commits:
+        try:
+            current = subprocess.check_output(
+                ["git", "show", f"{commit}:data/ideas_log.jsonl"],
+                cwd=ROOT,
+                text=True,
+                stderr=subprocess.DEVNULL,
+            )
+        except Exception:
+            current = ""
+        if not ideas_append_only(previous, current):
+            return False
+        previous = current
+    working = (DATA / "ideas_log.jsonl").read_text(encoding="utf-8") if (DATA / "ideas_log.jsonl").exists() else ""
+    return ideas_append_only(previous, working)
+
+
+def latest_ideas_baseline() -> str | None:
+    import subprocess
+
+    for ref in ("origin/main", "main"):
+        try:
+            base = subprocess.check_output(
+                ["git", "merge-base", "HEAD", ref],
+                cwd=ROOT,
+                text=True,
+                stderr=subprocess.DEVNULL,
+            ).strip()
+        except Exception:
+            continue
+        try:
+            return subprocess.check_output(
+                ["git", "show", f"{base}:data/ideas_log.jsonl"],
+                cwd=ROOT,
+                text=True,
+                stderr=subprocess.DEVNULL,
+            )
+        except Exception:
+            return ""
+    return None
+
+
+def check_v1(errors: list[str]) -> None:
+    required = [
+        DATA / "regime.json",
+        DATA / "scores.json",
+        DATA / "hedges.json",
+        DATA / "desk_ideas.json",
+        DATA / "ideas_log.jsonl",
+        ROOT / "reasoning" / "regime.html",
+        ROOT / "reasoning" / "track-record.html",
+    ]
+    for path in required:
+        if not path.exists():
+            fail(errors, f"missing v1 file {path.relative_to(ROOT)}")
+
+    for name in ("regime.json", "scores.json", "hedges.json", "desk_ideas.json"):
+        path = DATA / name
+        if path.exists():
+            _walk_numbers(json.loads(path.read_text(encoding="utf-8")), name, errors)
+
+    log_path = DATA / "ideas_log.jsonl"
+    current_lines = []
+    if log_path.exists():
+        current_lines = [ln for ln in log_path.read_text(encoding="utf-8").splitlines() if ln.strip()]
+        for i, line in enumerate(current_lines, 1):
+            try:
+                row = json.loads(line)
+            except json.JSONDecodeError:
+                fail(errors, f"ideas_log.jsonl line {i} is not JSON")
+                continue
+            _walk_numbers(row, f"ideas_log.jsonl:{i}", errors)
+
+    baseline = latest_ideas_baseline()
+    current_log = log_path.read_text(encoding="utf-8") if log_path.exists() else ""
+    if baseline is None:
+        fail(errors, "ideas_log.jsonl baseline missing: need merge-base with main")
+    elif not ideas_append_only(baseline, current_log):
+        fail(errors, "ideas_log.jsonl is append-only; an existing row was modified or removed")
+    if not ideas_branch_append_only():
+        fail(errors, "ideas_log.jsonl changed a row that was already committed on this branch")
+
+    regime = json.loads((DATA / "regime.json").read_text(encoding="utf-8"))
+    if regime.get("call") != "NEUTRAL":
+        fail(errors, "regime call must be NEUTRAL")
+    if regime.get("tilt") != "bear-rates / credit-beta risk":
+        fail(errors, "regime tilt must be the revised bear-rates / credit-beta risk")
+    scores = json.loads((DATA / "scores.json").read_text(encoding="utf-8"))
+    if scores["neutral"]["duration"]["US"]["score"] != -1:
+        fail(errors, "US duration score must be -1")
+    if scores["neutral"]["curve"]["US_2s10s"]["score"] != 0:
+        fail(errors, "US 2s10s score must be 0")
+    refresh_path = DATA / "us_curve_refresh.json"
+    if not refresh_path.exists():
+        fail(errors, "missing data/us_curve_refresh.json")
+    else:
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("refresh_us_curve", ROOT / "scripts" / "refresh_us_curve.py")
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        recomputed = mod.compute()
+        committed = json.loads(refresh_path.read_text(encoding="utf-8"))
+        if committed["measures"] != recomputed["measures"]:
+            fail(errors, "us_curve_refresh.json does not match recomputation from ust_curve_history.csv")
+        tiles_doc = json.loads((DATA / "tiles.json").read_text(encoding="utf-8"))
+        for measure, slug in (("2s10s", "2s10s"), ("5s30s", "5s30s"), ("10s30s", "10s30s"), ("fly", "fly")):
+            m = recomputed["measures"][measure]
+            expect = {
+                f"p3_us_{slug}_bp": m["level_bp"],
+                f"p3_us_{slug}_pct1y": m["pct_1y"],
+                f"p3_us_{slug}_pct5y": m["pct_5y"],
+                f"p3_us_{slug}_pctfull": m["pct_full"],
+            }
+            for tid, value in expect.items():
+                tile = tiles_doc["tiles"].get(tid) or {}
+                if tile.get("value") != value or tile.get("as_of") != "2026-12-31":
+                    fail(errors, f"{tid} must match the 2026-12-31 US curve refresh")
+    stamp = json.loads((DATA / "build_stamp.json").read_text(encoding="utf-8"))["built_at"]
+    manifest = json.loads((DATA / "snapshot" / "manifest.json").read_text(encoding="utf-8"))
+    if manifest.get("built_at") != stamp or manifest.get("fetched_at") != stamp:
+        fail(errors, "manifest timestamps must equal the build stamp")
+    index_text = (ROOT / "index.html").read_text(encoding="utf-8")
+    if index_text.count(stamp) < 2:
+        fail(errors, "index header and footer must use the build stamp")
+    if scores["neutral"]["credit"]["HY"]["score"] != -2:
+        fail(errors, "HY score must be -2")
+    if scores["neutral"]["duration"]["UK"]["score"] is not None:
+        fail(errors, "UK duration must be U")
+    risk_off_fx = " ".join(scores["risk_off_flip"]["fx"]["pairs"])
+    if "CHF/NOK" in risk_off_fx or "NOK" in risk_off_fx:
+        fail(errors, "risk-off FX must drop CHF/NOK")
+    if "CHF/USD" not in risk_off_fx or "JPY/USD" not in risk_off_fx:
+        fail(errors, "risk-off FX must be long CHF/USD and JPY/USD")
+
+    public_files = [ROOT / "index.html", *sorted((ROOT / "reasoning").glob("*.html"))]
+    public_files += [DATA / n for n in ("regime.json", "scores.json", "hedges.json", "desk_ideas.json", "ideas_log.jsonl")]
+    banned = (
+        "-1.40",
+        "-1.56",
+        "3.56",
+        "100.29",
+        "BAMLH0A0HYM2",
+        "BAMLC0A0CM",
+    )
+    for path in public_files:
+        if not path.exists():
+            continue
+        text = path.read_text(encoding="utf-8", errors="replace")
+        for needle in banned:
+            if needle in text:
+                fail(errors, f"{path.relative_to(ROOT)}: licensed or FCI numeric level {needle} is not allowed")
+        for hit in leak_hits(text):
+            fail(errors, f"{path.relative_to(ROOT)}: licensed proximity leak: {hit}")
+        if path.name == "template.html":
+            continue
+        if path.suffix == ".html" and "Views, not advice" not in text:
+            fail(errors, f"{path.relative_to(ROOT)}: missing Views, not advice")
+        if path.suffix == ".html" and path.name != "template.html":
+            missing = html_untagged_numbers(text)
+            if missing:
+                fail(errors, f"{path.relative_to(ROOT)}: untagged rendered numbers {missing[:8]}")
+        if path.suffix == ".html" and 'class="sc"' in text:
+            for score_html in re.findall(r'<span class="sc">[^<]+</span>(.{0,40})', text):
+                if "conf conf-" not in score_html:
+                    fail(errors, f"{path.relative_to(ROOT)}: rendered score has no V/d/U tag")
+
+    index = (ROOT / "index.html").read_text(encoding="utf-8")
+    for needle in (
+        "NEUTRAL",
+        "bear-rates / credit-beta risk",
+        "No CIO ideas issued yet",
+        "Desk ideas referenced",
+        "RECEIVED 2027-01-02 from Andy Constan Bot",
+        "reasoning/regime.html",
+        "reasoning/track-record.html",
+    ):
+        if needle not in index:
+            fail(errors, f"index.html missing {needle}")
+    if "CHF/NOK" in (ROOT / "reasoning" / "regime.html").read_text(encoding="utf-8") and "dropped" not in (DATA / "hedges.json").read_text(encoding="utf-8"):
+        fail(errors, "CHF/NOK must not remain the risk-off hedge")
+
+
 def main() -> int:
     errors: list[str] = []
     tiles_doc = json.loads((DATA / "tiles.json").read_text(encoding="utf-8"))
@@ -151,8 +583,8 @@ def main() -> int:
 
     # Public subset of audited d49afb43/b83450a8. UK rows are not committed.
     expected_p3 = {
-        "curve_table.csv": "1ee9a27227b01e09cd2c5b567659d35e78446b0f8c7faad9207e18b8cc466b50",
-        "curve_table.json": "029abb89b3861ef0fe1452419df4681a7788e8796155eb9464e741db0b520737",
+        "curve_table.csv": "3ec2b2845ad93f2cc87f158986664d023cdb05975266e4f81c98c9aec8e32fed",
+        "curve_table.json": "1649a9009b5df9618357afe5aac4d6b6f5d64b44a090a9432fd36fc4929acb15",
     }
     for name, expected in expected_p3.items():
         path = DATA / "p3_curve" / name
@@ -192,6 +624,8 @@ def main() -> int:
             continue
         text = path.read_text(encoding="utf-8", errors="replace")
         rel = path.relative_to(ROOT)
+        if path.name in {"regime.json", "scores.json", "hedges.json", "desk_ideas.json", "ideas_log.jsonl"}:
+            continue
         if path.name == "curve_table.csv":
             for line in text.splitlines()[1:]:
                 market = line.split(",", 1)[0]
@@ -363,6 +797,8 @@ def main() -> int:
         text = path.read_text(encoding="utf-8", errors="replace")
         if "/workspace/" in text:
             fail(errors, f"{path.relative_to(ROOT)}: site output contains /workspace/")
+
+    check_v1(errors)
 
     if errors:
         print("CONSISTENCY CHECK FAILED")
