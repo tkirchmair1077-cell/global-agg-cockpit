@@ -7,12 +7,12 @@
 <link rel="stylesheet" href="../assets/cockpit.css">
 </head>
 <body>
-<nav class="topnav" aria-label="Site"><div class="wrap"><a href="../index.html">Cockpit</a><a href="curve_ea.html" class="cur" aria-current="page">This page</a><a href="../index.html#duration">Duration</a><a href="../index.html#curve">Curve</a><a href="../index.html#fx">FX</a><a href="../index.html#credit">Credit</a><a href="../index.html#risk">Risk</a><a href="../index.html#ideas">Ideas</a><a href="duration_us.html">US duration</a></div></nav>
+<nav class="topnav" aria-label="Site"><div class="wrap"><a href="../index.html">Cockpit</a><a href="curve_ea.html" class="cur" aria-current="page">This page</a><a href="../index.html#regime">Regime</a><a href="../index.html#duration">Duration</a><a href="../index.html#curve">Curve</a><a href="../index.html#fx">FX</a><a href="../index.html#credit">Credit</a><a href="../index.html#risk">Risk</a><a href="../index.html#ideas">Ideas</a><a href="regime.html">Regime note</a><a href="duration_us.html">US duration</a></div></nav>
 <header class="top"><div class="wrap">
 <div class="kicker">Global Agg Cockpit · reasoning page</div>
 <h1>Euro area curve</h1>
-<div class="sub">P0 · built 2026-12-31 · public sources only</div>
-<span class="draft">SCORE n/a · P3 PERCENTILES LIVE</span>
+<div class="sub">v1 · built 2026-12-31 · public sources only</div>
+<span class="draft">SCORE +1 · P3 PERCENTILES LIVE</span>
 </div></header>
 <div class="wrap">
 <a class="back" href="../index.html">← Back to the cockpit</a>
@@ -23,22 +23,22 @@
 </section>
 <section id="chart">
 <h2>2 · Chart</h2>
-<p class="muted">No chart on this page.</p>
+<p class="muted">Curve chart uses the committed percentile table on the curve pages; a separate history file is not committed for this market beyond the snapshot yields.</p>
 </section>
 <section id="reasoning">
 <h2>3 · Reasoning</h2>
-<div class="card"><p>Full curve write-up follows. Percentiles are also on the <a href="curve_percentiles.html">curve percentiles</a> page.</p></div><div class="card writeup"><h3>Euro area AAA curve: slopes and butterfly percentiles</h3><p><strong>As of 29 Dec 2026. Staleness 2 days at 31 Dec 2026.</strong> Curve object: ECB euro area AAA government bond curve, Svensson model, zero-coupon spot rates, continuously compounded, % p.a. (V). AAA-rated issuers only; not Bunds. Slopes and percentiles (d).</p><div class="scroll"><table><tr><th>Measure</th><th>Level bp (d)</th><th>1y pct (n)</th><th>5y pct (n)</th><th>Full pct (n, from)</th><th>3m change bp (d)</th></tr><tr><td>2s10s</td><td>31.2</td><td>11.3 (256)</td><td>43.5 (1278)</td><td>21.1 (5705, 2004)</td><td>−8.5</td></tr><tr><td>5s30s</td><td>67.3</td><td>30.9 (256)</td><td>69.2 (1278)</td><td>28.2 (5705, 2004)</td><td>+19.3</td></tr><tr><td>10s30s</td><td>39.3</td><td>34.4 (256)</td><td>78.8 (1278)</td><td>32.7 (5705, 2004)</td><td>+17.0</td></tr><tr><td>2s5s10s fly</td><td>−24.8</td><td>12.9 (256)</td><td>42.2 (1278)</td><td>40.0 (5705, 2004)</td><td>−13.0</td></tr></table></div><p>Spot yields 29 Dec: 2y 3.026, 5y 3.058, 10y 3.338, 30y 3.731 (V).</p><p><strong>Shape.</strong> The curve rises gently from 2y to 10y and more steeply to 30y. 2s10s at 31.2bp is near the bottom of its one-year range (21.8bp on 14 Dec to 87.9bp on 21 Jan) and in the bottom quarter since 2004. The long end moved the other way over three months: 5s30s steepened 19.3bp and 10s30s 17.0bp since 29 Sep, putting 10s30s at the 79th percentile of its five-year range. The fly at −24.8bp is low in its one-year range, so the 5y is rich against 2y and 10y.</p><p><strong>Drivers.</strong> No free official euro area term-premium series is on file, so policy path and term premium are not separated. Long-end steepening with a flatter 2s10s is consistent with a higher long-end term premium (j). Euro area supply data are not on file.</p><p><strong>Caveats.</strong> Spot, continuously compounded: not directly comparable with UST or JGB par slopes. The AAA sample changes with ratings. Daily data start 6 Sep 2004.</p><p><strong>Sources.</strong> ECB Data Portal `YC.B.U2.EUR.4F.G_N_A.SV_C_YM.SR_2Y/5Y/10Y/30Y`, pulled 31 Dec 2026; ECB yield curve technical notes. Attribution: Source: European Central Bank (euro area yield curves, AAA). ECB information that is reproduced must cite the ECB as the source.</p></div>
+<div class="card"><p>EUR 2s10s is scored +1 (d), a steepener. The committed slope is 31.2 bp with a 1y percentile of 11.3 on 2026-12-29 (d). The ECB Staff Desk hold probability is about 80% (d), so the steepener is kept even after the US curve score was cut to 0. Curve objects differ across markets, so the level is not compared one-for-one with the US slope.</p></div><div class="card"><p>Full curve write-up follows. Percentiles are also on the <a href="curve_percentiles.html">curve percentiles</a> page.</p></div><div class="card writeup"><h3>Euro area AAA curve: slopes and butterfly percentiles</h3><p><strong>As of 29 Dec 2026. Staleness 2 days at 31 Dec 2026.</strong> Curve object: ECB euro area AAA government bond curve, Svensson model, zero-coupon spot rates, continuously compounded, % p.a. (V). AAA-rated issuers only; not Bunds. Slopes and percentiles (d).</p><div class="scroll"><table><tr><th>Measure</th><th>Level bp (d)</th><th>1y pct (n)</th><th>5y pct (n)</th><th>Full pct (n, from)</th><th>3m change bp (d)</th></tr><tr><td>2s10s</td><td>31.2</td><td>11.3 (256)</td><td>43.5 (1278)</td><td>21.1 (5705, 2004)</td><td>−8.5</td></tr><tr><td>5s30s</td><td>67.3</td><td>30.9 (256)</td><td>69.2 (1278)</td><td>28.2 (5705, 2004)</td><td>+19.3</td></tr><tr><td>10s30s</td><td>39.3</td><td>34.4 (256)</td><td>78.8 (1278)</td><td>32.7 (5705, 2004)</td><td>+17.0</td></tr><tr><td>2s5s10s fly</td><td>−24.8</td><td>12.9 (256)</td><td>42.2 (1278)</td><td>40.0 (5705, 2004)</td><td>−13.0</td></tr></table></div><p>Spot yields 29 Dec: 2y 3.026, 5y 3.058, 10y 3.338, 30y 3.731 (V).</p><p><strong>Shape.</strong> The curve rises gently from 2y to 10y and more steeply to 30y. 2s10s at 31.2bp is near the bottom of its one-year range (21.8bp on 14 Dec to 87.9bp on 21 Jan) and in the bottom quarter since 2004. The long end moved the other way over three months: 5s30s steepened 19.3bp and 10s30s 17.0bp since 29 Sep, putting 10s30s at the 79th percentile of its five-year range. The fly at −24.8bp is low in its one-year range, so the 5y is rich against 2y and 10y.</p><p><strong>Drivers.</strong> No free official euro area term-premium series is on file, so policy path and term premium are not separated. Long-end steepening with a flatter 2s10s is consistent with a higher long-end term premium (j). Euro area supply data are not on file.</p><p><strong>Caveats.</strong> Spot, continuously compounded: not directly comparable with UST or JGB par slopes. The AAA sample changes with ratings. Daily data start 6 Sep 2004.</p><p><strong>Sources.</strong> ECB Data Portal `YC.B.U2.EUR.4F.G_N_A.SV_C_YM.SR_2Y/5Y/10Y/30Y`, pulled 31 Dec 2026; ECB yield curve technical notes. Attribution: Source: European Central Bank (euro area yield curves, AAA). ECB information that is reproduced must cite the ECB as the source.</p></div>
 </section>
 <section id="score">
 <h2>4 · Score and drivers</h2>
-<div class="scroll stacktbl"><table><thead><tr><th>Input</th><th class="num">Value</th><th>Data date</th><th>Source</th><th>Owner</th></tr></thead><tbody><tr><td>Euro area curve composite score</td><td class="num" data-tile="score_curve_ea" data-status="missing" data-stale="0"><span class="na">n/a</span><span class="conf conf-U">U</span><div class="meta">as of n/a · Not computed in P0 · Rates Strategist</div><div class="meta">P0 ships the foundation only. Composite scores are not computed and mockup example scores are not used.</div></td><td>n/a</td><td>Not computed in P0</td><td>Rates Strategist</td></tr></tbody></table></div>
+<p>Score: <td class="num"><span class="sc">+1</span><span class="conf conf-d">d</span></td></p><p class="small muted">steepener</p>
 </section>
 <section id="links">
 <h2>5 · Detail pages</h2>
 <ul class="small"><li><a href="https://data.ecb.europa.eu/data/datasets/YC">ECB yield curve</a></li><li><a href="../index.html">Cockpit</a></li></ul>
 </section>
 <footer>
-Reasoning page · Euro area curve · data generated 2027-01-01T06:20:00+00:00 · research only, not investment advice.
+Reasoning page · Euro area curve · data generated 2027-01-01T06:20:00+00:00 · Views, not advice.
 </footer>
 </div>
 </body>

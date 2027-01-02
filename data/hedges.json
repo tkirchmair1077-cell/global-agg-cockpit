@@ -1,0 +1,196 @@
+{
+  "schema_version": "1.0",
+  "as_of": "2027-01-02",
+  "note": "Costs and premiums are U unless sourced. No premium is invented. Invalidation refers to the regime triggers or the named duration invalidation.",
+  "note_tag": "d",
+  "regimes": {
+    "neutral": [
+      {
+        "field": "duration",
+        "instrument": "US Treasury futures overlay, short duration bias",
+        "purpose": "Express US duration -1 until the January FOMC without changing the cash book.",
+        "sizing_logic": "DV01-neutral versus the cash duration gap implied by score -1. Percent of risk is U: no risk budget is published.",
+        "sizing_tag": "d",
+        "cost": "U",
+        "cost_tag": "U",
+        "cost_reason": "Futures carry and roll are not sourced.",
+        "invalidation": "UST 10Y close back below 4.85% (V, Treasury), or a flip to risk-off.",
+        "invalidation_tag": "d"
+      },
+      {
+        "field": "curve",
+        "instrument": "EUR 2s10s steepener; US 2s10s not active",
+        "purpose": "Keep the EUR steepener at +1. US 2s10s score is 0 while Fed pricing is still rising.",
+        "sizing_logic": "DV01-neutral steepener on the EUR curve only. US curve hedge size is zero while the score is 0.",
+        "sizing_tag": "d",
+        "cost": "U",
+        "cost_tag": "U",
+        "cost_reason": "Curve carry is not sourced.",
+        "invalidation": "Risk-off trigger, or ECB hold pricing no longer the base case.",
+        "invalidation_tag": "d"
+      },
+      {
+        "field": "credit",
+        "instrument": "CDX HY protection; iTraxx U",
+        "purpose": "Hedge the HY -2 underweight. IG is 0. CDX and iTraxx levels are U.",
+        "sizing_logic": "Size protection to the HY underweight, not to a published spread DV01. Spread DV01 is U because OAS is withheld.",
+        "sizing_tag": "d",
+        "cost": "U",
+        "cost_tag": "U",
+        "cost_reason": "CDX carry and iTraxx levels are not sourced.",
+        "invalidation": "Risk-on trigger: FCI > -0.5 AND MOVE < 90 AND HY OAS < 3.20%.",
+        "invalidation_tag": "d"
+      },
+      {
+        "field": "fx",
+        "instrument": "No directional pair in the neutral regime",
+        "purpose": "Neutral FX score is 0. Valuation z versus CHF is shown as context, not as a hedge.",
+        "sizing_logic": "Zero directional FX overlay while the regime call is NEUTRAL.",
+        "sizing_tag": "d",
+        "cost": "U",
+        "cost_tag": "U",
+        "cost_reason": "No hedge is on, so carry is not applicable; any future carry is U.",
+        "invalidation": "Risk-off or risk-on trigger.",
+        "invalidation_tag": "d"
+      },
+      {
+        "field": "options",
+        "instrument": "USD payer swaptions, or a VIX-style equity-vol hedge",
+        "purpose": "Cover a further bear-rates move while the duration score is -1.",
+        "sizing_logic": "Premium budget as a percent of risk is U. No notional is invented.",
+        "sizing_tag": "d",
+        "cost": "U",
+        "cost_tag": "U",
+        "cost_reason": "Swaption and VIX-style premiums are not sourced.",
+        "invalidation": "UST 10Y close back below 4.85%, or the January FOMC outcome.",
+        "invalidation_tag": "d"
+      }
+    ],
+    "risk_on": [
+      {
+        "field": "duration",
+        "instrument": "US Treasury futures overlay, short bias",
+        "purpose": "Risk-on flip keeps a US duration short bias at -1.",
+        "sizing_logic": "DV01-neutral versus the short-bias gap. Percent of risk U.",
+        "sizing_tag": "d",
+        "cost": "U",
+        "cost_tag": "U",
+        "cost_reason": "Carry not sourced.",
+        "invalidation": "Risk-on trigger fails: FCI > -0.5 AND MOVE < 90 AND HY OAS < 3.20%.",
+        "invalidation_tag": "d"
+      },
+      {
+        "field": "curve",
+        "instrument": "US and EUR 2s10s steepeners",
+        "purpose": "Risk-on flip keeps curve steepeners.",
+        "sizing_logic": "DV01-neutral steepeners. Percent of risk U.",
+        "sizing_tag": "d",
+        "cost": "U",
+        "cost_tag": "U",
+        "cost_reason": "Carry not sourced.",
+        "invalidation": "Risk-on trigger fails.",
+        "invalidation_tag": "d"
+      },
+      {
+        "field": "credit",
+        "instrument": "CDX HY protection reduced to neutral; iTraxx U",
+        "purpose": "Risk-on flip sets HY to 0.",
+        "sizing_logic": "Protection size goes to the neutral HY score. Spread DV01 U.",
+        "sizing_tag": "d",
+        "cost": "U",
+        "cost_tag": "U",
+        "cost_reason": "CDX carry not sourced.",
+        "invalidation": "Risk-on trigger fails.",
+        "invalidation_tag": "d"
+      },
+      {
+        "field": "fx",
+        "instrument": "Long AUD/JPY and long NOK/CHF",
+        "purpose": "Risk-on FX menu from the FX Strategist regime-pair list.",
+        "sizing_logic": "Pair notionals as a percent of risk U. No spot hedge ratio is invented.",
+        "sizing_tag": "d",
+        "cost": "U",
+        "cost_tag": "U",
+        "cost_reason": "FX carry not sourced.",
+        "invalidation": "Risk-on trigger fails.",
+        "invalidation_tag": "d",
+        "source": "FX Strategist regime-pair menu 2026-12-30",
+        "source_tag": "d"
+      },
+      {
+        "field": "options",
+        "instrument": "Receiver swaptions or a short-vol overlay only if separately sourced",
+        "purpose": "Optional risk-on convexity. Not active on the current NEUTRAL call.",
+        "sizing_logic": "Percent of risk U.",
+        "sizing_tag": "d",
+        "cost": "U",
+        "cost_tag": "U",
+        "cost_reason": "Premiums not sourced.",
+        "invalidation": "Risk-on trigger fails.",
+        "invalidation_tag": "d"
+      }
+    ],
+    "risk_off": [
+      {
+        "field": "duration",
+        "instrument": "US and EUR government futures overlay, long duration",
+        "purpose": "Risk-off flip: US duration +2, EUR duration +1.",
+        "sizing_logic": "DV01-neutral versus the long-duration gap. Percent of risk U.",
+        "sizing_tag": "d",
+        "cost": "U",
+        "cost_tag": "U",
+        "cost_reason": "Carry not sourced.",
+        "invalidation": "Risk-off trigger fails: FCI score < -1.5 for 3 sessions AND (MOVE > 120 OR HY OAS widens > +50 bp over 10 sessions OR HY OAS > 4.00%).",
+        "invalidation_tag": "d"
+      },
+      {
+        "field": "curve",
+        "instrument": "US 2s10s bull steepener",
+        "purpose": "Risk-off flip: 2s10s bull steepener +1.",
+        "sizing_logic": "DV01-neutral steepener. Percent of risk U.",
+        "sizing_tag": "d",
+        "cost": "U",
+        "cost_tag": "U",
+        "cost_reason": "Carry not sourced.",
+        "invalidation": "Risk-off trigger fails.",
+        "invalidation_tag": "d"
+      },
+      {
+        "field": "credit",
+        "instrument": "CDX HY and CDX IG protection; iTraxx U",
+        "purpose": "Risk-off flip: government +2, HY -2.",
+        "sizing_logic": "Protection sized to the HY underweight. Spread DV01 U because OAS is withheld.",
+        "sizing_tag": "d",
+        "cost": "U",
+        "cost_tag": "U",
+        "cost_reason": "CDX carry not sourced.",
+        "invalidation": "Risk-off trigger fails.",
+        "invalidation_tag": "d"
+      },
+      {
+        "field": "fx",
+        "instrument": "Long CHF/USD and long JPY/USD; options preferred",
+        "purpose": "Risk-off FX hedge after the revision. CHF/NOK is dropped because NOK tracks oil and risk.",
+        "sizing_logic": "Prefer options. Premium U. Spot notionals as a percent of risk U.",
+        "sizing_tag": "d",
+        "cost": "U",
+        "cost_tag": "U",
+        "cost_reason": "Option premium and FX carry are not sourced.",
+        "invalidation": "Risk-off trigger fails.",
+        "invalidation_tag": "d"
+      },
+      {
+        "field": "options",
+        "instrument": "Receiver swaptions, CHF/USD and JPY/USD options, or a VIX-style hedge",
+        "purpose": "Convex risk-off protection. Options preferred for the FX hedge.",
+        "sizing_logic": "Premium budget as a percent of risk U.",
+        "sizing_tag": "d",
+        "cost": "U",
+        "cost_tag": "U",
+        "cost_reason": "Premiums not sourced.",
+        "invalidation": "Risk-off trigger fails.",
+        "invalidation_tag": "d"
+      }
+    ]
+  }
+}

@@ -1,0 +1,224 @@
+{
+  "schema_version": "1.0",
+  "as_of": "2027-01-02",
+  "active_regime": "neutral",
+  "scale": {
+    "min": -2,
+    "max": 2,
+    "tag": "d",
+    "method": "Scores are discretionary CIO marks on -2..+2. They are not a fitted model and not a backtest."
+  },
+  "sign_convention": {
+    "duration": "+ = long duration",
+    "curve": "+ = steepener",
+    "credit": "+ = overweight the named side; HY score + = overweight HY",
+    "fx": "neutral regime: 0 = no directional pair vs CHF"
+  },
+  "neutral": {
+    "duration": {
+      "US": {
+        "score": -1,
+        "tag": "d",
+        "stance": "short duration until the January FOMC",
+        "inputs": [
+          {"name": "Fed January +25 bp", "value": "~68%", "tag": "d", "source": "Fed Staff Desk 2027-01-02"},
+          {"name": "UST 10Y par", "value": "5.21%", "tag": "V", "source": "US Treasury 2026-12-31"},
+          {"name": "ACM 10Y term premium", "value": "0.712%", "tag": "V", "source": "NY Fed 2026-12-30"},
+          {"name": "ACM 10Y 3m change", "value": "-17.3 bp", "tag": "d", "source": "NY Fed 2026-12-30"}
+        ],
+        "invalidation": "UST 10Y close back below 4.85%",
+        "invalidation_tag": "V",
+        "invalidation_source": "US Treasury Daily Treasury Par Yield Curve",
+        "method": "Revised from 0 to -1 after the counter-case: a hiking Fed and the 31 Dec bear move argue against adding US duration before the January FOMC."
+      },
+      "EUR": {
+        "score": 1,
+        "tag": "d",
+        "stance": "modest long duration",
+        "inputs": [
+          {"name": "ECB February hold", "value": "~80%", "tag": "d", "source": "ECB Staff Desk"},
+          {"name": "EA 10Y AAA", "value": "3.34%", "tag": "V", "source": "ECB 2026-12-29"}
+        ],
+        "method": "ECB hold pricing supports a modest long versus the US short."
+      },
+      "JP": {
+        "score": -1,
+        "tag": "d",
+        "stance": "short duration",
+        "inputs": [
+          {"name": "JGB 10Y", "value": "2.77%", "tag": "V", "source": "Japan MoF 2026-12-25"}
+        ],
+        "method": "Carry and policy-normalisation risk keep Japan duration at -1."
+      },
+      "CH": {
+        "score": 0,
+        "tag": "d",
+        "stance": "neutral duration",
+        "inputs": [
+          {"name": "Swiss 10Y", "value": "0.64%", "tag": "V", "source": "SNB 2026-12-29"}
+        ],
+        "method": "No directional Swiss duration score in the neutral regime."
+      },
+      "UK": {
+        "score": null,
+        "display": "U",
+        "tag": "U",
+        "stance": "unavailable",
+        "reason": "UK duration inputs are stale since 2026-12-17, and UK curve inputs are third-party and internal.",
+        "inputs": [
+          {"name": "UK 10Y", "value": "5.00%", "tag": "V", "source": "Bank of England 2026-12-17", "note": "STALE"}
+        ]
+      }
+    },
+    "curve": {
+      "US_2s10s": {
+        "score": 0,
+        "tag": "d",
+        "stance": "neutral until Fed pricing stops rising",
+        "level_bp": 23.0,
+        "level_tag": "d",
+        "pct_1y": 9.2,
+        "pct_tag": "d",
+        "as_of": "2026-12-30",
+        "inputs": [
+          {"name": "US 2s10s", "value": "23.0 bp", "tag": "d", "source": "repo P3 2026-12-30"},
+          {"name": "US 2s10s 1y percentile", "value": 9.2, "tag": "d", "source": "repo P3 2026-12-30"},
+          {"name": "Fed January +25 bp", "value": "~68%", "tag": "d", "source": "Fed Staff Desk 2027-01-02"}
+        ],
+        "method": "Revised from +1 to 0. The curve is flat on a 1y lookback, but a hiking Fed tends to bear-flatten, so the steepener is not active."
+      },
+      "EUR_2s10s": {
+        "score": 1,
+        "tag": "d",
+        "stance": "steepener",
+        "level_bp": 31.2,
+        "level_tag": "d",
+        "pct_1y": 11.3,
+        "pct_tag": "d",
+        "as_of": "2026-12-29",
+        "inputs": [
+          {"name": "EUR 2s10s", "value": "31.2 bp", "tag": "d", "source": "repo P3 2026-12-29"},
+          {"name": "EUR 2s10s 1y percentile", "value": 11.3, "tag": "d", "source": "repo P3 2026-12-29"},
+          {"name": "ECB February hold", "value": "~80%", "tag": "d", "source": "ECB Staff Desk"}
+        ],
+        "method": "Steepener kept at +1 because ECB hold pricing is the base case, unlike the Fed."
+      },
+      "JP_5s30s": {
+        "score": 0,
+        "tag": "d",
+        "stance": "neutral",
+        "level_bp": 186.8,
+        "level_tag": "d",
+        "as_of": "2026-12-25",
+        "inputs": [
+          {"name": "JP 5s30s", "value": "186.8 bp", "tag": "d", "source": "repo P3 2026-12-25"}
+        ],
+        "method": "No directional Japan 5s30s score in the neutral regime."
+      },
+      "CH": {
+        "score": 0,
+        "tag": "d",
+        "stance": "neutral",
+        "inputs": [
+          {"name": "CH 2s10s", "value": "28.0 bp", "tag": "d", "source": "repo P3 2026-12-29"}
+        ],
+        "method": "No directional Swiss curve score in the neutral regime."
+      }
+    },
+    "credit": {
+      "govt_over_corp": {
+        "score": 1,
+        "tag": "d",
+        "stance": "government over corporate, expressed in the front end (2-5y), not long duration",
+        "inputs": [
+          {"name": "FCI regime", "value": "Tight", "tag": "V", "source": "inflation-nowcast /fci/ 2026-12-31"},
+          {"name": "USD HY OAS vs 4.00%", "value": "below", "tag": "d", "source": "threshold status only; level withheld"}
+        ],
+        "method": "Keep +1, but do not express it as long duration. Front-end governments are the vehicle."
+      },
+      "IG": {
+        "score": 0,
+        "tag": "d",
+        "stance": "neutral IG",
+        "method": "IG is not the underweight. Credit beta is taken in HY."
+      },
+      "HY": {
+        "score": -2,
+        "tag": "d",
+        "stance": "underweight HY credit beta in size",
+        "inputs": [
+          {"name": "USD HY OAS vs 3.20%", "value": "above", "tag": "d", "source": "threshold status only; level withheld"},
+          {"name": "USD HY OAS vs 4.00%", "value": "below", "tag": "d", "source": "threshold status only; level withheld"}
+        ],
+        "method": "Revised from -1 to -2 after the counter-case that a small HY underweight is too timid. OAS level withheld."
+      },
+      "IG_over_HY": {
+        "score": 1,
+        "tag": "d",
+        "stance": "IG over HY",
+        "method": "Follows from IG 0 and HY -2."
+      },
+      "EUR_IG": {"score": null, "display": "U", "tag": "U", "reason": "No public EUR IG spread is committed, and licensed OAS is excluded."},
+      "EUR_HY": {"score": null, "display": "U", "tag": "U", "reason": "No public EUR HY spread is committed, and licensed OAS is excluded."},
+      "CDX": {"score": null, "display": "U", "tag": "U", "reason": "CDX levels are not in the public repo."},
+      "iTraxx": {"score": null, "display": "U", "tag": "U", "reason": "iTraxx levels are not in the public repo."}
+    },
+    "fx": {
+      "vs_chf": {
+        "score": 0,
+        "tag": "d",
+        "stance": "no directional pair",
+        "method": "Neutral regime: no directional FX pair versus CHF.",
+        "valuation_z_vs_chf": [
+          {"ccy": "USD", "z": 0.31, "tag": "d", "source": "P2 composite 2026-11-30"},
+          {"ccy": "EUR", "z": -2.02, "tag": "d", "source": "P2 composite 2026-11-30"},
+          {"ccy": "JPY", "z": -2.33, "tag": "d", "source": "P2 composite 2026-11-30"},
+          {"ccy": "GBP", "z": -0.37, "tag": "d", "source": "P2 composite 2026-11-30"},
+          {"ccy": "CHF", "z": 0.0, "tag": "d", "source": "P2 composite 2026-11-30"},
+          {"ccy": "AUD", "z": -0.71, "tag": "d", "source": "P2 composite 2026-11-30"},
+          {"ccy": "NZD", "z": -1.91, "tag": "d", "source": "P2 composite 2026-11-30"},
+          {"ccy": "CAD", "z": -1.79, "tag": "d", "source": "P2 composite 2026-11-30"},
+          {"ccy": "NOK", "z": -1.06, "tag": "d", "source": "P2 composite 2026-11-30"},
+          {"ccy": "SEK", "z": -1.94, "tag": "d", "source": "P2 composite 2026-11-30"}
+        ]
+      }
+    }
+  },
+  "risk_on_flip": {
+    "duration": {
+      "US": {"score": -1, "tag": "d", "stance": "short bias"}
+    },
+    "curve": {
+      "note": "steepeners kept",
+      "tag": "d",
+      "US_2s10s": {"score": 1, "tag": "d"},
+      "EUR_2s10s": {"score": 1, "tag": "d"}
+    },
+    "credit": {
+      "HY": {"score": 0, "tag": "d", "stance": "neutral"}
+    },
+    "fx": {
+      "pairs": ["long AUD/JPY", "long NOK/CHF"],
+      "tag": "d",
+      "source": "FX Strategist regime-pair menu 2026-12-30"
+    }
+  },
+  "risk_off_flip": {
+    "duration": {
+      "US": {"score": 2, "tag": "d", "stance": "long"},
+      "EUR": {"score": 1, "tag": "d", "stance": "long"}
+    },
+    "curve": {
+      "US_2s10s": {"score": 1, "tag": "d", "stance": "bull steepener"}
+    },
+    "credit": {
+      "govt": {"score": 2, "tag": "d"},
+      "HY": {"score": -2, "tag": "d"}
+    },
+    "fx": {
+      "pairs": ["long CHF/USD", "long JPY/USD"],
+      "tag": "d",
+      "method": "Revised risk-off hedge. CHF/NOK dropped. Options preferred; premium U."
+    }
+  }
+}

@@ -1,17 +1,19 @@
 {
-  "fetched_at": "2026-12-31T06:59:30.513226+00:00",
+  "fetched_at": "2027-01-02T12:00:41.285278+00:00",
   "files": [
     {
       "url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2026/all?type=daily_treasury_yield_curve&field_tdr_date_value=2026&page&_format=csv",
       "file": "data/snapshot/treasury_par_2026.csv",
-      "sha256": "db998b511ab50d8193a9b992c840b936eed09f12ddb7d4d0bf1e340caa9f534c",
-      "bytes": 20279
+      "sha256": "2ca0e9841bcb371989dee08a9734464fbb96f64741e3e222b7c932aadec73ac4",
+      "bytes": 20360,
+      "refreshed_at": "2027-01-02T12:00:41.285278+00:00"
     },
     {
       "url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2026/all?type=daily_treasury_real_yield_curve&field_tdr_date_value=2026&page&_format=csv",
       "file": "data/snapshot/treasury_real_2026.csv",
-      "sha256": "aad3443dc7664c1bd3006bada3b93372a3ada00b2a43b9e4708770d361927387",
-      "bytes": 9006
+      "sha256": "4970867c5ea3545c9a8336d9a6ca39485eca4d7d0a16f20703ae8f707a576541",
+      "bytes": 9042,
+      "refreshed_at": "2027-01-02T12:00:41.285278+00:00"
     },
     {
       "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=T10Y2Y",

@@ -7,12 +7,12 @@
 <link rel="stylesheet" href="../assets/cockpit.css">
 </head>
 <body>
-<nav class="topnav" aria-label="Site"><div class="wrap"><a href="../index.html">Cockpit</a><a href="duration_ch.html" class="cur" aria-current="page">This page</a><a href="../index.html#duration">Duration</a><a href="../index.html#curve">Curve</a><a href="../index.html#fx">FX</a><a href="../index.html#credit">Credit</a><a href="../index.html#risk">Risk</a><a href="../index.html#ideas">Ideas</a><a href="duration_us.html">US duration</a></div></nav>
+<nav class="topnav" aria-label="Site"><div class="wrap"><a href="../index.html">Cockpit</a><a href="duration_ch.html" class="cur" aria-current="page">This page</a><a href="../index.html#regime">Regime</a><a href="../index.html#duration">Duration</a><a href="../index.html#curve">Curve</a><a href="../index.html#fx">FX</a><a href="../index.html#credit">Credit</a><a href="../index.html#risk">Risk</a><a href="../index.html#ideas">Ideas</a><a href="regime.html">Regime note</a><a href="duration_us.html">US duration</a></div></nav>
 <header class="top"><div class="wrap">
 <div class="kicker">Global Agg Cockpit · reasoning page</div>
 <h1>Switzerland duration</h1>
-<div class="sub">P0 · built 2026-12-31 · public sources only</div>
-<span class="draft">SCORE n/a · P0 STUB</span>
+<div class="sub">v1 · built 2026-12-31 · public sources only</div>
+<span class="draft">SCORE 0 · V1</span>
 </div></header>
 <div class="wrap">
 <a class="back" href="../index.html">← Back to the cockpit</a>
@@ -23,22 +23,31 @@
 </section>
 <section id="chart">
 <h2>2 · Chart</h2>
-<p class="muted">No chart on this page.</p>
+<div class="chartbox">
+<svg viewBox="0 0 720 280" width="100%" role="img" aria-label="Swiss 10Y Confederation spot rate" xmlns="http://www.w3.org/2000/svg" font-family="-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif">
+<line x1="46" y1="240.0" x2="704" y2="240.0" stroke="#e3e7ec"/><text x="40" y="244.0" font-size="12" text-anchor="end" fill="#5b6673">0.40</text><line x1="46" y1="130.0" x2="704" y2="130.0" stroke="#e3e7ec"/><text x="40" y="134.0" font-size="12" text-anchor="end" fill="#5b6673">0.55</text><line x1="46" y1="20.0" x2="704" y2="20.0" stroke="#e3e7ec"/><text x="40" y="24.0" font-size="12" text-anchor="end" fill="#5b6673">0.69</text>
+<polyline fill="none" stroke="#1f3a5f" stroke-width="2.2" points="46.0,91.6 82.6,64.7 119.1,69.2 155.7,67.7 192.2,82.6 228.8,82.6 265.3,112.5 301.9,115.5 338.4,169.9 375.0,175.1 411.6,196.7 448.1,202.7 484.7,156.5 521.2,145.3 557.8,111.7 594.3,90.1 630.9,95.3 667.4,79.7 704.0,57.3"/>
+<circle cx="704.0" cy="57.3" r="4" fill="#1f3a5f"/>
+<text x="696.0" y="47.3" font-size="12" text-anchor="end" fill="#1f3a5f">2026-12-29: 0.64</text>
+<text x="46" y="268" font-size="12" fill="#5b6673">Source: committed SNB snapshot. Tag V.</text>
+</svg>
+</div>
+<p class="small muted">Swiss 10Y Confederation spot rate. Drawn from existing repo data. No score is inferred from the chart alone.</p>
 </section>
 <section id="reasoning">
 <h2>3 · Reasoning</h2>
-<div class="card"><p>P0 stub. Live public inputs for this field are in the table above. The composite score is n/a because P0 does not compute scores. A full write-up is P4.</p></div>
+<div class="card"><p>Swiss duration is scored 0 (d). The committed 10Y Confederation spot rate is 0.64% on 2026-12-29 (V, SNB). The neutral regime does not take a Swiss duration view. Source: SNB (data.snb.ch), non-commercial use.</p></div>
 </section>
 <section id="score">
 <h2>4 · Score and drivers</h2>
-<div class="scroll stacktbl"><table><thead><tr><th>Input</th><th class="num">Value</th><th>Data date</th><th>Source</th><th>Owner</th></tr></thead><tbody><tr><td>Switzerland duration composite score</td><td class="num" data-tile="score_duration_ch" data-status="missing" data-stale="0"><span class="na">n/a</span><span class="conf conf-U">U</span><div class="meta">as of n/a · Not computed in P0 · SNB Staff Desk</div><div class="meta">P0 ships the foundation only. Composite scores are not computed and mockup example scores are not used.</div></td><td>n/a</td><td>Not computed in P0</td><td>SNB Staff Desk</td></tr></tbody></table></div>
+<p>Score: <td class="num"><span class="sc">+0</span><span class="conf conf-d">d</span></td></p><p class="small muted">neutral duration</p>
 </section>
 <section id="links">
 <h2>5 · Detail pages</h2>
 <ul class="small"><li><a href="https://tkirchmair1077-cell.github.io/inflation-nowcast/staff-snb/">SNB Staff Desk</a></li><li><a href="../index.html">Cockpit</a></li></ul>
 </section>
 <footer>
-Reasoning page · Switzerland duration · data generated 2027-01-01T06:20:00+00:00 · research only, not investment advice.
+Reasoning page · Switzerland duration · data generated 2027-01-01T06:20:00+00:00 · Views, not advice.
 </footer>
 </div>
 </body>

@@ -81,6 +81,158 @@ def html_pages() -> list[Path]:
     return [p for p in pages if p.name != "template.html"]
 
 
+TAG_KEYS = {
+    "tag",
+    "call_tag",
+    "value_tag",
+    "pct_tag",
+    "level_tag",
+    "change_tag",
+    "threshold_tag",
+    "sessions_tag",
+    "window_tag",
+    "status_tag",
+    "overall_tag",
+    "cost_tag",
+    "sizing_tag",
+    "invalidation_tag",
+    "source_tag",
+    "first_target_tag",
+    "trailing_stop_tag",
+    "pnl_price_tag",
+    "pnl_carry_tag",
+}
+
+
+def _has_tag(obj: dict) -> bool:
+    return any(k in TAG_KEYS or k.endswith("_tag") for k in obj)
+
+
+def _walk_numbers(obj, path: str, errors: list[str]) -> None:
+    if isinstance(obj, dict):
+        numeric_here = [k for k, v in obj.items() if isinstance(v, (int, float)) and not isinstance(v, bool)]
+        if numeric_here and not _has_tag(obj):
+            fail(errors, f"{path}: numeric fields {numeric_here} have no tag")
+        for k, v in obj.items():
+            _walk_numbers(v, f"{path}.{k}", errors)
+    elif isinstance(obj, list):
+        for i, v in enumerate(obj):
+            _walk_numbers(v, f"{path}[{i}]", errors)
+
+
+def check_v1(errors: list[str]) -> None:
+    required = [
+        DATA / "regime.json",
+        DATA / "scores.json",
+        DATA / "hedges.json",
+        DATA / "desk_ideas.json",
+        DATA / "ideas_log.jsonl",
+        ROOT / "reasoning" / "regime.html",
+        ROOT / "reasoning" / "track-record.html",
+    ]
+    for path in required:
+        if not path.exists():
+            fail(errors, f"missing v1 file {path.relative_to(ROOT)}")
+
+    for name in ("regime.json", "scores.json", "hedges.json", "desk_ideas.json"):
+        path = DATA / name
+        if path.exists():
+            _walk_numbers(json.loads(path.read_text(encoding="utf-8")), name, errors)
+
+    log_path = DATA / "ideas_log.jsonl"
+    current_lines = []
+    if log_path.exists():
+        current_lines = [ln for ln in log_path.read_text(encoding="utf-8").splitlines() if ln.strip()]
+        for i, line in enumerate(current_lines, 1):
+            try:
+                row = json.loads(line)
+            except json.JSONDecodeError:
+                fail(errors, f"ideas_log.jsonl line {i} is not JSON")
+                continue
+            _walk_numbers(row, f"ideas_log.jsonl:{i}", errors)
+
+    # Append-only: previously committed rows must remain unchanged and in order.
+    import subprocess
+
+    try:
+        hist = subprocess.check_output(
+            ["git", "log", "--format=%H", "--", "data/ideas_log.jsonl"],
+            cwd=ROOT,
+            text=True,
+        ).split()
+    except Exception:
+        hist = []
+    if hist:
+        try:
+            old = subprocess.check_output(
+                ["git", "show", f"{hist[-1]}:data/ideas_log.jsonl"],
+                cwd=ROOT,
+                text=True,
+            )
+            old_lines = [ln for ln in old.splitlines() if ln.strip()]
+            if current_lines[: len(old_lines)] != old_lines:
+                fail(errors, "ideas_log.jsonl is append-only; an earlier row was modified or removed")
+        except Exception as exc:  # noqa: BLE001
+            fail(errors, f"ideas_log.jsonl history check failed: {exc}")
+
+    regime = json.loads((DATA / "regime.json").read_text(encoding="utf-8"))
+    if regime.get("call") != "NEUTRAL":
+        fail(errors, "regime call must be NEUTRAL")
+    if regime.get("tilt") != "bear-rates / credit-beta risk":
+        fail(errors, "regime tilt must be the revised bear-rates / credit-beta risk")
+    scores = json.loads((DATA / "scores.json").read_text(encoding="utf-8"))
+    if scores["neutral"]["duration"]["US"]["score"] != -1:
+        fail(errors, "US duration score must be -1")
+    if scores["neutral"]["curve"]["US_2s10s"]["score"] != 0:
+        fail(errors, "US 2s10s score must be 0")
+    if scores["neutral"]["credit"]["HY"]["score"] != -2:
+        fail(errors, "HY score must be -2")
+    if scores["neutral"]["duration"]["UK"]["score"] is not None:
+        fail(errors, "UK duration must be U")
+    risk_off_fx = " ".join(scores["risk_off_flip"]["fx"]["pairs"])
+    if "CHF/NOK" in risk_off_fx or "NOK" in risk_off_fx:
+        fail(errors, "risk-off FX must drop CHF/NOK")
+    if "CHF/USD" not in risk_off_fx or "JPY/USD" not in risk_off_fx:
+        fail(errors, "risk-off FX must be long CHF/USD and JPY/USD")
+
+    public_files = [ROOT / "index.html", *sorted((ROOT / "reasoning").glob("*.html"))]
+    public_files += [DATA / n for n in ("regime.json", "scores.json", "hedges.json", "desk_ideas.json", "ideas_log.jsonl")]
+    banned = (
+        "-1.40",
+        "-1.56",
+        "3.56",
+        "100.29",
+        "BAMLH0A0HYM2",
+        "BAMLC0A0CM",
+    )
+    for path in public_files:
+        if not path.exists():
+            continue
+        text = path.read_text(encoding="utf-8", errors="replace")
+        for needle in banned:
+            if needle in text:
+                fail(errors, f"{path.relative_to(ROOT)}: licensed or FCI numeric level {needle} is not allowed")
+        if path.name == "template.html":
+            continue
+        if path.suffix == ".html" and "Views, not advice" not in text:
+            fail(errors, f"{path.relative_to(ROOT)}: missing Views, not advice")
+
+    index = (ROOT / "index.html").read_text(encoding="utf-8")
+    for needle in (
+        "NEUTRAL",
+        "bear-rates / credit-beta risk",
+        "No CIO ideas issued yet",
+        "Desk ideas referenced",
+        "RECEIVED 2027-01-02 from Andy Constan Bot",
+        "reasoning/regime.html",
+        "reasoning/track-record.html",
+    ):
+        if needle not in index:
+            fail(errors, f"index.html missing {needle}")
+    if "CHF/NOK" in (ROOT / "reasoning" / "regime.html").read_text(encoding="utf-8") and "dropped" not in (DATA / "hedges.json").read_text(encoding="utf-8"):
+        fail(errors, "CHF/NOK must not remain the risk-off hedge")
+
+
 def main() -> int:
     errors: list[str] = []
     tiles_doc = json.loads((DATA / "tiles.json").read_text(encoding="utf-8"))
@@ -192,6 +344,8 @@ def main() -> int:
             continue
         text = path.read_text(encoding="utf-8", errors="replace")
         rel = path.relative_to(ROOT)
+        if path.name in {"regime.json", "scores.json", "hedges.json", "desk_ideas.json", "ideas_log.jsonl"}:
+            continue
         if path.name == "curve_table.csv":
             for line in text.splitlines()[1:]:
                 market = line.split(",", 1)[0]
@@ -363,6 +517,8 @@ def main() -> int:
         text = path.read_text(encoding="utf-8", errors="replace")
         if "/workspace/" in text:
             fail(errors, f"{path.relative_to(ROOT)}: site output contains /workspace/")
+
+    check_v1(errors)
 
     if errors:
         print("CONSISTENCY CHECK FAILED")

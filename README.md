@@ -2,7 +2,7 @@
 
 Public decision cockpit for a Global Aggregate fixed-income manager. It covers duration, curve, FX, and government versus corporate credit. Each cockpit field links to a reasoning page.
 
-This repository is the P0 foundation: page skeleton, data contract, builder, consistency check, and GitHub Pages deploy. Composite scores are not computed yet.
+This repository is the public cockpit. v1 adds a regime call, discretionary scores, hedges by regime, and an empty CIO ideas log. Licensed OAS levels and FCI scores stay off the site.
 
 ## Layout
 

@@ -1,0 +1,40 @@
+{
+  "schema_version": "1.0",
+  "section": "Desk ideas referenced",
+  "owner_label": "Rates Strategist desk, not CIO track record",
+  "as_of": "2026-12-31",
+  "ideas": [
+    {
+      "id": "desk-ust-2s10s-steepener",
+      "source": "Rates Strategist",
+      "source_as_of": "2026-12-31",
+      "instrument": "UST 2s10s steepener",
+      "status": "open",
+      "status_tag": "d",
+      "first_target": "hit 23 bp on 2026-12-30",
+      "first_target_tag": "d",
+      "trailing_stop": "close <= 17.6 bp",
+      "trailing_stop_bp": 17.6,
+      "trailing_stop_tag": "d",
+      "pnl_price_bp": 8.0,
+      "pnl_price_tag": "d",
+      "pnl_with_carry_bp": 9.6,
+      "pnl_carry_tag": "d",
+      "pnl_source": "desk mark, Rates Strategist 2026-12-31",
+      "note": "Desk idea referenced for context. Not a CIO track-record row."
+    },
+    {
+      "id": "desk-jgb-fly-watch",
+      "source": "Rates Strategist",
+      "source_as_of": "2026-12-31",
+      "instrument": "JGB 2s5s10s fly",
+      "status": "watch-only",
+      "status_tag": "d",
+      "level_bp": -32.9,
+      "level_tag": "d",
+      "level_as_of": "2026-12-25",
+      "level_source": "repo P3 Japan fly, matches the desk citation",
+      "note": "Watch-only. Not a CIO track-record row."
+    }
+  ]
+}

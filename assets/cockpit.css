@@ -58,6 +58,9 @@ ol.rules{padding-left:22px}
 ol.rules li{margin:4px 0}
 footer{margin-top:34px;border-top:1px solid var(--line);padding-top:12px;color:var(--muted);font-size:15px}
 .legend span{margin-right:10px;white-space:nowrap}
+.banner{background:#fff;border:1px solid var(--line);border-top:4px solid var(--navy);border-radius:8px;padding:12px 14px;margin:14px 0}
+.banner-call{font-size:28px;font-weight:700;color:var(--navy);margin:4px 0}
+.banner-tilt{font-size:18px;margin-bottom:6px}
 @media (max-width:480px){.stances{grid-template-columns:1fr}h1{font-size:23px}}
 @media (max-width:760px){
 .valtbl table{min-width:0;display:block}

@@ -4,8 +4,25 @@ from __future__ import annotations
 
 import html
 import json
+import sys
 from datetime import date, datetime
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+from render_v1 import (
+    chart_for,
+    counter_case_box,
+    hedges_table,
+    load_v1,
+    regime_banner,
+    regime_page_body,
+    score_cell,
+    scores_table,
+    track_record_block,
+    track_record_page_body,
+    writeup_html,
+)
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "data"
@@ -14,12 +31,14 @@ TEMPLATE = (REASONING / "template.html").read_text(encoding="utf-8")
 
 NAV_ITEMS = [
     ("index.html", "Cockpit"),
+    ("index.html#regime", "Regime"),
     ("index.html#duration", "Duration"),
     ("index.html#curve", "Curve"),
     ("index.html#fx", "FX"),
     ("index.html#credit", "Credit"),
     ("index.html#risk", "Risk"),
     ("index.html#ideas", "Ideas"),
+    ("reasoning/regime.html", "Regime note"),
     ("reasoning/duration_us.html", "US duration"),
 ]
 
@@ -299,13 +318,13 @@ def page_shell_index(body: str, build_date: date, generated_at: str) -> str:
 <header class="top"><div class="wrap">
 <div class="kicker">Global aggregate fixed income · decision support</div>
 <h1>Global Agg Cockpit</h1>
-<div class="sub">P0 foundation · built {esc(build_date.isoformat())} · public sources only</div>
-<span class="draft">SCORES NOT COMPUTED · MISSING DATA IS n/a</span>
+<div class="sub">v1 decision cockpit · built {esc(build_date.isoformat())} · public sources only</div>
+<span class="draft">V1 SCORES · MISSING DATA IS n/a OR U</span>
 </div></header>
 <div class="wrap">
 {body}
 <footer>
-Global Agg Cockpit P0 · data generated {esc(generated_at)} · research only, not investment advice. Public sources only: no ICE, Bloomberg or ISM data.
+Global Agg Cockpit v1 · data generated {esc(generated_at)} · Views, not advice. Public sources only: no ICE OAS levels, FCI scores, Bloomberg or ISM data.
 </footer>
 </div>
 </body>
@@ -375,8 +394,35 @@ def curve_percentile_table(tiles: dict, build_date: date, prefix: str, markets: 
     )
 
 
+def v1_score_node(scores: dict, field_id: str) -> dict | None:
+    n = scores["neutral"]
+    mapping = {
+        "duration_us": n["duration"]["US"],
+        "duration_ea": n["duration"]["EUR"],
+        "duration_uk": n["duration"]["UK"],
+        "duration_jp": n["duration"]["JP"],
+        "duration_ch": n["duration"]["CH"],
+        "curve_us": n["curve"]["US_2s10s"],
+        "curve_ea": n["curve"]["EUR_2s10s"],
+        "curve_uk": {"score": None, "tag": "U"},
+        "curve_jp": n["curve"]["JP_5s30s"],
+        "curve_ch": n["curve"]["CH"],
+        "fx_usd": n["fx"]["vs_chf"],
+        "fx_eur": n["fx"]["vs_chf"],
+        "fx_gbp": n["fx"]["vs_chf"],
+        "fx_jpy": n["fx"]["vs_chf"],
+        "credit_usd_ig": n["credit"]["IG"],
+        "credit_usd_hy": n["credit"]["HY"],
+        "credit_eur_ig": n["credit"]["EUR_IG"],
+        "credit_eur_hy": n["credit"]["EUR_HY"],
+    }
+    return mapping.get(field_id)
+
+
 def build_index(tiles: dict, fields: list[dict], build_date: date, generated_at: str) -> str:
     field = {f["id"]: f for f in fields}
+    v1 = load_v1()
+    scores = v1["scores"]
 
     def t(id_):
         return tiles[id_]
@@ -400,7 +446,7 @@ def build_index(tiles: dict, fields: list[dict], build_date: date, generated_at:
         duration_rows.append(
             field_row(
                 field[fid],
-                f"<td>{esc(market)}</td><td>10Y yield</td>{tile_cell(t(yid), build_date)}{tile_cell(t(score_id), build_date)}",
+                f"<td>{esc(market)}</td><td>10Y yield</td>{tile_cell(t(yid), build_date)}{score_cell(v1_score_node(scores, fid))}",
             )
         )
 
@@ -416,7 +462,7 @@ def build_index(tiles: dict, fields: list[dict], build_date: date, generated_at:
         curve_rows.append(
             field_row(
                 field[fid],
-                f"<td>{esc(market)}</td><td>{slope_label}</td>{tile_cell(t(sid), build_date)}{tile_cell(t(score_id), build_date)}",
+                f"<td>{esc(market)}</td><td>{slope_label}</td>{tile_cell(t(sid), build_date)}{score_cell(v1_score_node(scores, fid))}",
             )
         )
 
@@ -430,7 +476,7 @@ def build_index(tiles: dict, fields: list[dict], build_date: date, generated_at:
         fx_rows.append(
             field_row(
                 field[fid],
-                f"<td>{esc(ccy)}</td><td>Spot vs CHF</td>{tile_cell(t(xid), build_date)}{tile_cell(t(score_id), build_date)}",
+                f"<td>{esc(ccy)}</td><td>Spot vs CHF</td>{tile_cell(t(xid), build_date)}{score_cell(v1_score_node(scores, fid))}",
             )
         )
 
@@ -455,23 +501,30 @@ def build_index(tiles: dict, fields: list[dict], build_date: date, generated_at:
         credit_rows.append(
             field_row(
                 field[fid],
-                f"<td>{esc(seg)}</td><td>OAS / score</td>{tile_cell(t(oid), build_date)}{tile_cell(t(score_id), build_date)}",
+                f"<td>{esc(seg)}</td><td>OAS / score</td>{tile_cell(t(oid), build_date)}{score_cell(v1_score_node(scores, fid))}",
             )
         )
 
     body = f"""
-<div class="note"><strong>Read this first.</strong> Market levels are wired to public sources and carry value, unit, as-of date, source, confidence (V / U / d) and owner desk. Decision scores are <strong>n/a</strong>: they are not computed yet. Missing data is n/a and is never imputed. A value older than its max-age shows a <span class="stale">STALE</span> badge. P1 term premium and P3 curve percentiles are live for public markets. The UK curve slot is n/a. P2 FX valuation is live. ICE, Bloomberg and ISM data are excluded.</div>
+{regime_banner(v1)}
+<div class="note"><strong>Read this first.</strong> Market levels are wired to public sources and carry value, unit, as-of date, source, confidence (V / U / d) and owner desk. v1 scores are discretionary marks on -2..+2. Missing data is n/a or U and is never imputed. A value older than its max-age shows a <span class="stale">STALE</span> badge. FCI is shown as a regime label only. ICE OAS levels are not shown; HY OAS appears only as above/below the rule thresholds. Views, not advice.</div>
 
 <section id="scorecard">
 <h2>1 · Decision summary</h2>
-<p class="muted small">One line per decision. Stances stay n/a until scores are computed. Tap a card to jump to its detail.</p>
+<p class="muted small">Active regime is NEUTRAL. Scores below are the neutral-regime marks. Tap a card to jump to its detail.</p>
 <div class="stances">
-<div class="st"><div class="lbl">Duration</div><div class="val"><a href="#duration">n/a</a></div><div class="det">Scores not computed in P0. Live 10Y yields are in the duration table.</div><div class="why"><a href="reasoning/duration_us.html">Why? US duration</a></div></div>
-<div class="st"><div class="lbl">Curve</div><div class="val"><a href="#curve">n/a</a></div><div class="det">Live slopes and percentiles for US, euro area, Japan and Switzerland. UK curve percentiles are n/a.</div><div class="why"><a href="reasoning/curve_percentiles.html">Why? Curve percentiles</a></div></div>
-<div class="st"><div class="lbl">FX &amp; hedging</div><div class="val"><a href="#fx">n/a</a></div><div class="det">Base currency CHF. Live spots vs CHF. Valuation composite z is live: positive = rich.</div><div class="why"><a href="reasoning/fx_valuation.html">Why? FX valuation</a></div></div>
-<div class="st"><div class="lbl">Govt vs Credit</div><div class="val"><a href="#credit">n/a</a></div><div class="det">OAS is licensed (ICE) and is not shown. Credit stays n/a.</div><div class="why"><a href="reasoning/credit_usd_ig.html">Why? USD IG</a></div></div>
-<div class="st" style="grid-column:1/-1;border-top-color:#7a8696"><div class="lbl">Risk &amp; regime overlay</div><div class="val"><a href="#risk">n/a</a></div><div class="det">Published FCI uses licensed inputs and is not copied here.</div><div class="why"><a href="reasoning/risk_overlay.html">Why? Risk overlay</a></div></div>
+<div class="st"><div class="lbl">Duration</div><div class="val"><a href="#duration">US -1 · EUR +1</a></div><div class="det">US short until the January FOMC. UK duration is U.</div><div class="why"><a href="reasoning/duration_us.html">Why? US duration</a></div></div>
+<div class="st"><div class="lbl">Curve</div><div class="val"><a href="#curve">US 0 · EUR +1</a></div><div class="det">US 2s10s steepener is off until Fed pricing stops rising. EUR steepener kept.</div><div class="why"><a href="reasoning/curve_us.html">Why? US curve</a></div></div>
+<div class="st"><div class="lbl">FX &amp; hedging</div><div class="val"><a href="#fx">0</a></div><div class="det">Neutral regime: no directional pair vs CHF. Valuation z is context.</div><div class="why"><a href="reasoning/fx_valuation.html">Why? FX valuation</a></div></div>
+<div class="st"><div class="lbl">Govt vs Credit</div><div class="val"><a href="#credit">Govt +1 · HY -2</a></div><div class="det">Govt over corp in the 2-5y front end. IG 0. OAS levels are not shown.</div><div class="why"><a href="reasoning/credit_usd_hy.html">Why? USD HY</a></div></div>
+<div class="st" style="grid-column:1/-1;border-top-color:#7a8696"><div class="lbl">Risk &amp; regime overlay</div><div class="val"><a href="#regime">NEUTRAL</a></div><div class="det">Tilt: bear-rates / credit-beta risk. FCI regime label Tight. FCI score is not published.</div><div class="why"><a href="reasoning/regime.html">Why? Regime</a></div></div>
 </div>
+</section>
+
+<section id="scores">
+<h2>1a · Computed scores</h2>
+<p class="small muted">Neutral regime is active. Scores are discretionary (d) unless marked U. <a href="reasoning/regime.html">Why? Regime</a></p>
+{scores_table(v1)}
 </section>
 
 <section id="termprem">
@@ -483,7 +536,7 @@ def build_index(tiles: dict, fields: list[dict], build_date: date, generated_at:
 
 <section id="duration">
 <h2>3 · Duration, by market</h2>
-<p class="small muted">Sign convention for later scores: + = long duration. P0 shows the live 10Y yield and leaves the score as n/a.</p>
+<p class="small muted">Sign convention: + = long duration. US Treasury yields are the latest refreshed par print.</p>
 <div class="scroll"><table>
 <thead><tr><th>Market</th><th>Reading</th><th class="num">10Y yield</th><th class="num">Score</th><th>Why?</th></tr></thead>
 <tbody>
@@ -557,16 +610,21 @@ def build_index(tiles: dict, fields: list[dict], build_date: date, generated_at:
 <p class="legend small"><span><span class="conf conf-V">V</span> verified</span><span><span class="conf conf-U">U</span> unverified</span><span><span class="conf conf-d">d</span> derived</span><span><span class="stale">STALE</span> past max-age</span><span><span class="na">n/a</span> missing</span></p>
 </section>
 
-<section id="ideas">
-<h2>9 · Expert trade ideas and track record</h2>
-<div class="card" data-field="trade_ideas">
-<p>No ideas are logged in this repository yet. The append-only tracker is P8. Internal workspace logs are not copied onto this public site.</p>
-<p class="why"><a href="{esc(field['trade_ideas']['reasoning'])}">Why? Trade ideas</a></p>
-</div>
+<section id="hedges">
+<h2>9 · Hedges by regime</h2>
+<p class="small muted">Cost and premium are U unless sourced. No premium is invented. The active regime is NEUTRAL.</p>
+{hedges_table(v1)}
 </section>
 
+<section id="ideas">
+<h2>10 · Expert trade ideas and track record</h2>
+<div data-field="track_record">{track_record_block(v1)}</div>
+</section>
+
+{counter_case_box(v1)}
+
 <section id="links">
-<h2>10 · Detail layer</h2>
+<h2>11 · Detail layer</h2>
 <p class="small">Existing inflation-nowcast pages stay the detail layer. This cockpit does not rebuild them.</p>
 <ul class="small">
 <li><a href="https://tkirchmair1077-cell.github.io/inflation-nowcast/staff-fed/">Fed Staff Desk</a></li>
@@ -586,7 +644,7 @@ REASONING_PAGES = {
         "file": "duration_us.html",
         "title": "Reasoning: US duration",
         "heading": "US duration: what the live inputs show",
-        "badge": "SCORE n/a · LIVE PUBLIC INPUTS",
+        "badge": "SCORE -1 · LIVE PUBLIC INPUTS",
         "tiles": ["ust_2y", "ust_10y", "ust_30y", "tips_10y", "be_10y", "fred_t10y2y", "fred_t10y3m", "fed_lower", "fed_upper", "unrate", "core_pce_yy", "gdpnow", "score_duration_us", "p1_term_premium"],
         "chart": True,
         "links": [
@@ -599,7 +657,7 @@ REASONING_PAGES = {
         "file": "duration_ea.html",
         "title": "Reasoning: Euro area duration",
         "heading": "Euro area duration",
-        "badge": "SCORE n/a · P0 STUB",
+        "badge": "SCORE +1 · V1",
         "tiles": ["ea_2y", "ea_10y", "ea_3m", "ea_2s10s", "ecb_dfr", "score_duration_ea"],
         "links": [("https://tkirchmair1077-cell.github.io/inflation-nowcast/staff-ecb/", "ECB Staff Desk")],
     },
@@ -607,7 +665,7 @@ REASONING_PAGES = {
         "file": "duration_uk.html",
         "title": "Reasoning: UK duration",
         "heading": "UK duration",
-        "badge": "SCORE n/a · P0 STUB",
+        "badge": "SCORE U · STALE INPUTS",
         "tiles": ["uk_5y", "uk_10y", "uk_2y", "boe_bank_rate", "score_duration_uk"],
         "links": [("https://tkirchmair1077-cell.github.io/inflation-nowcast/staff-boe/", "BoE Staff Desk")],
     },
@@ -615,7 +673,7 @@ REASONING_PAGES = {
         "file": "duration_jp.html",
         "title": "Reasoning: Japan duration",
         "heading": "Japan duration",
-        "badge": "SCORE n/a · P0 STUB",
+        "badge": "SCORE -1 · V1",
         "tiles": ["jp_2y", "jp_10y", "jp_2s10s", "score_duration_jp"],
         "links": [("https://tkirchmair1077-cell.github.io/inflation-nowcast/staff-boj/", "BoJ Staff Desk")],
     },
@@ -623,7 +681,7 @@ REASONING_PAGES = {
         "file": "duration_ch.html",
         "title": "Reasoning: Switzerland duration",
         "heading": "Switzerland duration",
-        "badge": "SCORE n/a · P0 STUB",
+        "badge": "SCORE 0 · V1",
         "tiles": ["ch_2y", "ch_10y", "ch_2s10s", "snb_policy", "score_duration_ch"],
         "links": [("https://tkirchmair1077-cell.github.io/inflation-nowcast/staff-snb/", "SNB Staff Desk")],
     },
@@ -631,7 +689,7 @@ REASONING_PAGES = {
         "file": "curve_us.html",
         "title": "Reasoning: US curve",
         "heading": "US curve",
-        "badge": "SCORE n/a · P3 PERCENTILES LIVE",
+        "badge": "SCORE 0 · P3 PERCENTILES LIVE",
         "tiles": ["ust_2y", "ust_10y", "ust_30y", "us_2s10s", "fred_t10y2y", "fred_t10y3m", "score_curve_us", "p3_us_2s10s_bp", "p3_us_2s10s_pct1y", "p3_us_5s30s_bp", "p3_us_10s30s_bp", "p3_us_fly_bp"],
         "links": [("https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_yield_curve", "US Treasury")],
     },
@@ -639,7 +697,7 @@ REASONING_PAGES = {
         "file": "curve_ea.html",
         "title": "Reasoning: Euro area curve",
         "heading": "Euro area curve",
-        "badge": "SCORE n/a · P3 PERCENTILES LIVE",
+        "badge": "SCORE +1 · P3 PERCENTILES LIVE",
         "tiles": ["ea_2y", "ea_10y", "ea_2s10s", "score_curve_ea", "p3_ea_2s10s_bp", "p3_ea_2s10s_pct1y", "p3_ea_5s30s_bp", "p3_ea_10s30s_bp", "p3_ea_fly_bp"],
         "links": [("https://data.ecb.europa.eu/data/datasets/YC", "ECB yield curve")],
     },
@@ -655,7 +713,7 @@ REASONING_PAGES = {
         "file": "curve_jp.html",
         "title": "Reasoning: Japan curve",
         "heading": "Japan curve",
-        "badge": "SCORE n/a · P3 PERCENTILES LIVE",
+        "badge": "SCORE 0 · P3 PERCENTILES LIVE",
         "tiles": ["jp_2y", "jp_10y", "jp_2s10s", "score_curve_jp", "p3_jp_2s10s_bp", "p3_jp_2s10s_pct1y", "p3_jp_5s30s_bp", "p3_jp_10s30s_bp", "p3_jp_fly_bp"],
         "links": [("https://www.mof.go.jp/english/policy/jgbs/reference/interest_rate/index.htm", "Japan MoF JGB yields")],
     },
@@ -663,7 +721,7 @@ REASONING_PAGES = {
         "file": "curve_ch.html",
         "title": "Reasoning: Switzerland curve",
         "heading": "Switzerland curve",
-        "badge": "SCORE n/a · P3 PERCENTILES LIVE",
+        "badge": "SCORE 0 · P3 PERCENTILES LIVE",
         "tiles": ["ch_2y", "ch_10y", "ch_2s10s", "score_curve_ch", "p3_ch_2s10s_bp", "p3_ch_2s10s_pct1y", "p3_ch_5s30s_bp", "p3_ch_10s30s_bp", "p3_ch_fly_bp"],
         "links": [("https://data.snb.ch/en/warehouse/SNB1A/cube/SNB1A@SNB.NSS.KZS.EID", "SNB Confederation curve")],
     },
@@ -671,7 +729,7 @@ REASONING_PAGES = {
         "file": "fx_usd.html",
         "title": "Reasoning: USD vs CHF",
         "heading": "USD vs CHF",
-        "badge": "SCORE n/a · VALUATION LIVE",
+        "badge": "SCORE 0 · VALUATION LIVE",
         "tiles": ["usdchf", "fxval_usd_composite_chf", "fxval_usd_composite_usd", "score_fx_usd"],
         "links": [("https://fred.stlouisfed.org/series/DEXSZUS", "FRED DEXSZUS")],
     },
@@ -679,7 +737,7 @@ REASONING_PAGES = {
         "file": "fx_eur.html",
         "title": "Reasoning: EUR vs CHF",
         "heading": "EUR vs CHF",
-        "badge": "SCORE n/a · P0 STUB",
+        "badge": "SCORE 0 · V1",
         "tiles": ["eurusd", "usdchf", "eurchf", "fxval_eur_composite_chf", "fxval_eur_composite_usd", "score_fx_eur"],
         "links": [("https://fred.stlouisfed.org/series/DEXUSEU", "FRED DEXUSEU")],
     },
@@ -687,7 +745,7 @@ REASONING_PAGES = {
         "file": "fx_gbp.html",
         "title": "Reasoning: GBP vs CHF",
         "heading": "GBP vs CHF",
-        "badge": "SCORE n/a · P0 STUB",
+        "badge": "SCORE 0 · V1",
         "tiles": ["gbpusd", "usdchf", "gbpchf", "fxval_gbp_composite_chf", "fxval_gbp_composite_usd", "score_fx_gbp"],
         "links": [("https://fred.stlouisfed.org/series/DEXUSUK", "FRED DEXUSUK")],
     },
@@ -695,7 +753,7 @@ REASONING_PAGES = {
         "file": "fx_jpy.html",
         "title": "Reasoning: JPY vs CHF",
         "heading": "JPY vs CHF",
-        "badge": "SCORE n/a · P0 STUB",
+        "badge": "SCORE 0 · V1",
         "tiles": ["usdjpy", "usdchf", "chfjpy", "fxval_jpy_composite_chf", "fxval_jpy_composite_usd", "score_fx_jpy"],
         "links": [("https://fred.stlouisfed.org/series/DEXJPUS", "FRED DEXJPUS")],
     },
@@ -703,7 +761,7 @@ REASONING_PAGES = {
         "file": "credit_usd_ig.html",
         "title": "Reasoning: USD IG vs governments",
         "heading": "USD IG vs governments",
-        "badge": "n/a · LICENSED OAS EXCLUDED",
+        "badge": "SCORE 0 · OAS LEVEL WITHHELD",
         "tiles": ["oas_usd_ig", "score_credit_usd_ig"],
         "links": [],
     },
@@ -711,7 +769,7 @@ REASONING_PAGES = {
         "file": "credit_usd_hy.html",
         "title": "Reasoning: USD HY vs governments",
         "heading": "USD HY vs governments",
-        "badge": "n/a · LICENSED OAS EXCLUDED",
+        "badge": "SCORE -2 · OAS LEVEL WITHHELD",
         "tiles": ["oas_usd_hy", "score_credit_usd_hy"],
         "links": [],
     },
@@ -719,7 +777,7 @@ REASONING_PAGES = {
         "file": "credit_eur_ig.html",
         "title": "Reasoning: EUR IG vs governments",
         "heading": "EUR IG vs governments",
-        "badge": "n/a · NO PUBLIC SERIES IN P0",
+        "badge": "SCORE U · NO PUBLIC SERIES",
         "tiles": ["oas_eur_ig", "score_credit_eur_ig"],
         "links": [],
     },
@@ -727,7 +785,7 @@ REASONING_PAGES = {
         "file": "credit_eur_hy.html",
         "title": "Reasoning: EUR HY vs governments",
         "heading": "EUR HY vs governments",
-        "badge": "n/a · NO PUBLIC SERIES IN P0",
+        "badge": "SCORE U · NO PUBLIC SERIES",
         "tiles": ["oas_eur_hy", "score_credit_eur_hy"],
         "links": [],
     },
@@ -779,7 +837,7 @@ REASONING_PAGES = {
         "file": "trade_ideas.html",
         "title": "Reasoning: trade ideas",
         "heading": "Trade ideas and track record",
-        "badge": "P8 NOT BUILT · NO IDEAS LOGGED",
+        "badge": "NO CIO IDEAS ISSUED YET",
         "tiles": [],
         "links": [],
     },
@@ -879,7 +937,37 @@ def market_curve_reasoning(page_id: str) -> str:
 
 
 def reasoning_text(page_id: str, tiles: dict, build_date: date) -> str:
-    if page_id == "duration_us":
+    if page_id in (
+        "duration_us",
+        "duration_ea",
+        "duration_uk",
+        "duration_jp",
+        "duration_ch",
+        "curve_us",
+        "curve_ea",
+        "curve_uk",
+        "curve_jp",
+        "curve_ch",
+        "fx_usd",
+        "fx_eur",
+        "fx_gbp",
+        "fx_jpy",
+        "credit_usd_ig",
+        "credit_usd_hy",
+        "credit_eur_ig",
+        "credit_eur_hy",
+    ):
+        extra = ""
+        if page_id == "duration_us":
+            extra = (
+                "<p>The US 10Y Treasury par yield was "
+                f"{tiles['ust_10y']['value']:.2f}% on {tiles['ust_10y']['as_of']} (V, US Treasury). "
+                "The prior repo snapshot was 5.06% on 2026-12-30 (V).</p>"
+            )
+        if page_id.startswith("curve_") and page_id != "curve_uk":
+            extra = market_curve_reasoning(page_id)
+        return writeup_html(page_id) + extra
+    if page_id == "duration_us_legacy":
         t10 = tiles["ust_10y"]
         real = tiles["tips_10y"]
         be = tiles["be_10y"]
@@ -929,10 +1017,10 @@ def reasoning_text(page_id: str, tiles: dict, build_date: date) -> str:
             "The inputs are third-party and internal, so no UK slope, fly or percentile is shown.</p>"
             "<p>The public UK 5s10s reading above, where present, is the earlier BoE par-yield slope. It is not a P3 percentile.</p></div>"
         )
-    if page_id.startswith("credit_") or page_id == "risk_overlay":
-        return '<div class="card"><p>This field is n/a on the public P0 site. Licensed ICE, Bloomberg or ISM inputs are excluded, and no substitute number is invented.</p></div>'
+    if page_id == "risk_overlay":
+        return '<div class="card"><p>The public site shows the FCI regime label only. The FCI score and its inputs are not published. See <a href="regime.html">regime</a>.</p></div>'
     if page_id == "trade_ideas":
-        return '<div class="card"><p>The trade-ideas tracker is P8. This repository has no append-only ideas log yet, so the track record is empty rather than filled with example rows.</p></div>'
+        return track_record_page_body(load_v1())
     return '<div class="card"><p>P0 stub. Live public inputs for this field are in the table above. The composite score is n/a because P0 does not compute scores. A full write-up is P4.</p></div>'
 
 
@@ -946,7 +1034,10 @@ def build_reasoning(page_id: str, spec: dict, tiles: dict, history: list[dict], 
         numbers = fx_valuation_table(tiles, build_date)
     else:
         numbers = numbers_table(tiles, spec["tiles"], build_date) if spec["tiles"] else '<p class="muted">No numeric tiles on this page.</p>'
-    if spec.get("chart"):
+    v1 = load_v1()
+    if page_id.startswith(("duration_", "curve_", "fx_", "credit_")) and page_id != "fx_valuation":
+        chart = chart_for(page_id, v1)
+    elif spec.get("chart"):
         chart = ust_chart(history)
     elif page_id == "fx_valuation":
         chart = '<p class="muted">No chart. The valuation table above is the reading.</p>'
@@ -960,7 +1051,13 @@ def build_reasoning(page_id: str, spec: dict, tiles: dict, history: list[dict], 
         chart = curve_percentile_table(tiles, build_date, prefix="reasoning")
     else:
         chart = '<p class="muted">No chart on this page.</p>'
-    score = numbers_table(tiles, [tid for tid in spec["tiles"] if tid.startswith("score_")], build_date) if any(tid.startswith("score_") for tid in spec["tiles"]) else '<p>Score: <span class="na">n/a</span>. P0 does not compute composite scores.</p>'
+    node = v1_score_node(v1["scores"], page_id)
+    if node is not None:
+        score = f'<p>Score: {score_cell(node)}</p><p class="small muted">{esc(node.get("stance") or node.get("reason") or node.get("method") or "")}</p>'
+    elif any(tid.startswith("score_") for tid in spec["tiles"]):
+        score = numbers_table(tiles, [tid for tid in spec["tiles"] if tid.startswith("score_")], build_date)
+    else:
+        score = '<p>Score: <span class="na">n/a</span>. This page is not a scored cockpit field.</p>'
     links = spec.get("links") or []
     link_html = "<ul class=\"small\">" + "".join(f'<li><a href="{esc(h)}">{esc(lab)}</a></li>' for h, lab in links)
     link_html += '<li><a href="../index.html">Cockpit</a></li></ul>'
@@ -970,7 +1067,7 @@ def build_reasoning(page_id: str, spec: dict, tiles: dict, history: list[dict], 
             "CSS_HREF": "../assets/cockpit.css",
             "NAV": nav_html(current, "reasoning/"),
             "HEADING": esc(spec["heading"]),
-            "SUBTITLE": f"P0 · built {esc(build_date.isoformat())} · public sources only",
+            "SUBTITLE": f"v1 · built {esc(build_date.isoformat())} · public sources only",
             "BADGE": esc(spec["badge"]),
             "BACK_HREF": "../index.html",
             "NOTE": note,
@@ -979,7 +1076,7 @@ def build_reasoning(page_id: str, spec: dict, tiles: dict, history: list[dict], 
             "REASONING": reasoning_text(page_id, tiles, build_date),
             "SCORE": score,
             "LINKS": link_html,
-            "FOOTER": f"Reasoning page · {esc(spec['heading'])} · data generated {esc(generated_at)} · research only, not investment advice.",
+            "FOOTER": f"Reasoning page · {esc(spec['heading'])} · data generated {esc(generated_at)} · Views, not advice.",
         }
     )
 
@@ -999,7 +1096,42 @@ def main() -> None:
     for page_id, spec in REASONING_PAGES.items():
         html_out = build_reasoning(page_id, spec, tiles, history, build_date, generated_at)
         (REASONING / spec["file"]).write_text(html_out, encoding="utf-8")
-    print(f"built index.html and {len(REASONING_PAGES)} reasoning pages")
+    v1 = load_v1()
+    extra_pages = {
+        "regime.html": (
+            "Reasoning: regime",
+            "Regime call and triggers",
+            "NEUTRAL · BEAR-RATES / CREDIT-BETA RISK",
+            regime_page_body(v1),
+        ),
+        "track-record.html": (
+            "Reasoning: track record",
+            "CIO track record",
+            "NO CIO IDEAS ISSUED YET",
+            track_record_page_body(v1),
+        ),
+    }
+    for filename, (title, heading, badge, body) in extra_pages.items():
+        html_out = render_template(
+            {
+                "TITLE": esc(title),
+                "CSS_HREF": "../assets/cockpit.css",
+                "NAV": nav_html(f"reasoning/{filename}", "reasoning/"),
+                "HEADING": esc(heading),
+                "SUBTITLE": f"v1 · built {esc(build_date.isoformat())} · public sources only",
+                "BADGE": esc(badge),
+                "BACK_HREF": "../index.html",
+                "NOTE": '<div class="note">Every number on this page follows the data contract. Missing data is U. Confidence labels: V verified, U unavailable, d derived. Views, not advice.</div>',
+                "NUMBERS": body,
+                "CHART": chart_for("curve_us", v1) if filename == "regime.html" else '<p class="muted">No chart. The track record is empty.</p>',
+                "REASONING": '<div class="card"><p>See the readings and the counter-case above. No backtest is shown.</p></div>',
+                "SCORE": scores_table(v1) if filename == "regime.html" else "<p>No CIO score is logged, because no CIO idea has been issued.</p>",
+                "LINKS": '<ul class="small"><li><a href="../index.html">Cockpit</a></li><li><a href="regime.html">Regime</a></li><li><a href="track-record.html">Track record</a></li></ul>',
+                "FOOTER": f"Reasoning page · {esc(heading)} · data generated {esc(generated_at)} · Views, not advice.",
+            }
+        )
+        (REASONING / filename).write_text(html_out, encoding="utf-8")
+    print(f"built index.html and {len(REASONING_PAGES) + 2} reasoning pages")
 
 
 if __name__ == "__main__":
