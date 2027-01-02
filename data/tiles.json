@@ -2727,7 +2727,7 @@
     "p3_us_2s10s_bp": {
       "coming_project": null,
       "missing_reason": null,
-      "notes": "US curve refresh to 2026-12-31. Audited P3 package remains the 2026-12-30 snapshot.",
+      "notes": "US curve refresh to 2026-12-31 from the committed yield history.",
       "display": "23.0 bp",
       "id": "p3_us_2s10s_bp",
       "label": "US 2s10s slope",
@@ -2744,7 +2744,7 @@
     "p3_us_2s10s_pct1y": {
       "coming_project": null,
       "missing_reason": null,
-      "notes": "US curve refresh to 2026-12-31. Audited P3 package remains the 2026-12-30 snapshot.",
+      "notes": "US curve refresh to 2026-12-31 from the committed yield history.",
       "display": "9.6",
       "id": "p3_us_2s10s_pct1y",
       "label": "US 2s10s 1y percentile",
@@ -2761,7 +2761,7 @@
     "p3_us_2s10s_pct5y": {
       "coming_project": null,
       "missing_reason": null,
-      "notes": "US curve refresh to 2026-12-31. Audited P3 package remains the 2026-12-30 snapshot.",
+      "notes": "US curve refresh to 2026-12-31 from the committed yield history.",
       "display": "55.7",
       "id": "p3_us_2s10s_pct5y",
       "label": "US 2s10s 5y percentile",
@@ -2778,7 +2778,7 @@
     "p3_us_2s10s_pctfull": {
       "coming_project": null,
       "missing_reason": null,
-      "notes": "US curve refresh to 2026-12-31. Audited P3 package remains the 2026-12-30 snapshot.",
+      "notes": "US curve refresh to 2026-12-31 from the committed yield history.",
       "display": "27.2",
       "id": "p3_us_2s10s_pctfull",
       "label": "US 2s10s full percentile",
@@ -2795,7 +2795,7 @@
     "p3_us_5s30s_bp": {
       "coming_project": null,
       "missing_reason": null,
-      "notes": "US curve refresh to 2026-12-31. Audited P3 package remains the 2026-12-30 snapshot.",
+      "notes": "US curve refresh to 2026-12-31 from the committed yield history.",
       "display": "55.0 bp",
       "id": "p3_us_5s30s_bp",
       "label": "US 5s30s slope",
@@ -2812,7 +2812,7 @@
     "p3_us_5s30s_pct1y": {
       "coming_project": null,
       "missing_reason": null,
-      "notes": "US curve refresh to 2026-12-31. Audited P3 package remains the 2026-12-30 snapshot.",
+      "notes": "US curve refresh to 2026-12-31 from the committed yield history.",
       "display": "19.2",
       "id": "p3_us_5s30s_pct1y",
       "label": "US 5s30s 1y percentile",
@@ -2829,7 +2829,7 @@
     "p3_us_5s30s_pct5y": {
       "coming_project": null,
       "missing_reason": null,
-      "notes": "US curve refresh to 2026-12-31. Audited P3 package remains the 2026-12-30 snapshot.",
+      "notes": "US curve refresh to 2026-12-31 from the committed yield history.",
       "display": "66.0",
       "id": "p3_us_5s30s_pct5y",
       "label": "US 5s30s 5y percentile",
@@ -2846,7 +2846,7 @@
     "p3_us_5s30s_pctfull": {
       "coming_project": null,
       "missing_reason": null,
-      "notes": "US curve refresh to 2026-12-31. Audited P3 package remains the 2026-12-30 snapshot.",
+      "notes": "US curve refresh to 2026-12-31 from the committed yield history.",
       "display": "47.9",
       "id": "p3_us_5s30s_pctfull",
       "label": "US 5s30s full percentile",
@@ -2863,7 +2863,7 @@
     "p3_us_10s30s_bp": {
       "coming_project": null,
       "missing_reason": null,
-      "notes": "US curve refresh to 2026-12-31. Audited P3 package remains the 2026-12-30 snapshot.",
+      "notes": "US curve refresh to 2026-12-31 from the committed yield history.",
       "display": "38.0 bp",
       "id": "p3_us_10s30s_bp",
       "label": "US 10s30s slope",
@@ -2880,7 +2880,7 @@
     "p3_us_10s30s_pct1y": {
       "coming_project": null,
       "missing_reason": null,
-      "notes": "US curve refresh to 2026-12-31. Audited P3 package remains the 2026-12-30 snapshot.",
+      "notes": "US curve refresh to 2026-12-31 from the committed yield history.",
       "display": "22.4",
       "id": "p3_us_10s30s_pct1y",
       "label": "US 10s30s 1y percentile",
@@ -2897,7 +2897,7 @@
     "p3_us_10s30s_pct5y": {
       "coming_project": null,
       "missing_reason": null,
-      "notes": "US curve refresh to 2026-12-31. Audited P3 package remains the 2026-12-30 snapshot.",
+      "notes": "US curve refresh to 2026-12-31 from the committed yield history.",
       "display": "69.3",
       "id": "p3_us_10s30s_pct5y",
       "label": "US 10s30s 5y percentile",
@@ -2914,7 +2914,7 @@
     "p3_us_10s30s_pctfull": {
       "coming_project": null,
       "missing_reason": null,
-      "notes": "US curve refresh to 2026-12-31. Audited P3 package remains the 2026-12-30 snapshot.",
+      "notes": "US curve refresh to 2026-12-31 from the committed yield history.",
       "display": "60.2",
       "id": "p3_us_10s30s_pctfull",
       "label": "US 10s30s full percentile",
@@ -2931,7 +2931,7 @@
     "p3_us_fly_bp": {
       "coming_project": null,
       "missing_reason": null,
-      "notes": "US curve refresh to 2026-12-31. Audited P3 package remains the 2026-12-30 snapshot.",
+      "notes": "US curve refresh to 2026-12-31 from the committed yield history.",
       "display": "-11.0 bp",
       "id": "p3_us_fly_bp",
       "label": "US 2s5s10s fly",
@@ -2948,7 +2948,7 @@
     "p3_us_fly_pct1y": {
       "coming_project": null,
       "missing_reason": null,
-      "notes": "US curve refresh to 2026-12-31. Audited P3 package remains the 2026-12-30 snapshot.",
+      "notes": "US curve refresh to 2026-12-31 from the committed yield history.",
       "display": "76.8",
       "id": "p3_us_fly_pct1y",
       "label": "US fly_2s5s10s 1y percentile",
@@ -2965,7 +2965,7 @@
     "p3_us_fly_pct5y": {
       "coming_project": null,
       "missing_reason": null,
-      "notes": "US curve refresh to 2026-12-31. Audited P3 package remains the 2026-12-30 snapshot.",
+      "notes": "US curve refresh to 2026-12-31 from the committed yield history.",
       "display": "76.4",
       "id": "p3_us_fly_pct5y",
       "label": "US fly_2s5s10s 5y percentile",
@@ -2982,7 +2982,7 @@
     "p3_us_fly_pctfull": {
       "coming_project": null,
       "missing_reason": null,
-      "notes": "US curve refresh to 2026-12-31. Audited P3 package remains the 2026-12-30 snapshot.",
+      "notes": "US curve refresh to 2026-12-31 from the committed yield history.",
       "display": "28.9",
       "id": "p3_us_fly_pctfull",
       "label": "US fly_2s5s10s full percentile",
