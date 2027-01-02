@@ -1,0 +1,84 @@
+"""Allocation-page consistency checks."""
+from __future__ import annotations
+
+import json
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "checks"))
+import consistency_check as cc  # noqa: E402
+
+
+def check_allocation(errors: list[str]) -> None:
+    required = [
+        ROOT / "allocation.html",
+        ROOT / "reasoning" / "allocation.html",
+        ROOT / "data" / "etf_universe.json",
+        ROOT / "data" / "benchmark" / "weights_2026-12.json",
+        ROOT / "data" / "portfolio" / "model_weights.json",
+        ROOT / "data" / "portfolio" / "fx_forwards.json",
+        ROOT / "data" / "portfolio" / "futures_overlay.json",
+        ROOT / "data" / "portfolio" / "rebalance_log.jsonl",
+        ROOT / "data" / "allocation" / "snapshot.json",
+    ]
+    for path in required:
+        if not path.exists():
+            cc.fail(errors, f"missing allocation file {path.relative_to(ROOT)}")
+
+    page = ROOT / "allocation.html"
+    if page.exists():
+        text = page.read_text(encoding="utf-8")
+        if "Risk-control status" not in text:
+            cc.fail(errors, "allocation.html missing risk-control status panel")
+        if "GAC-0003" not in text:
+            cc.fail(errors, "allocation.html must name GAC-0003")
+        if "never counted" not in text:
+            cc.fail(errors, "allocation.html must say superseded calls never counted")
+        if "Live record starts 2027-01-04" not in text:
+            cc.fail(errors, "allocation.html must say Live record starts 2027-01-04")
+        if "Eligible ETF universe" not in text:
+            cc.fail(errors, "allocation.html missing Eligible ETF universe")
+        if "Illustrative backtest (not track record)" not in text:
+            cc.fail(errors, "allocation.html missing illustrative backtest label")
+        if "Views, not advice" not in text:
+            cc.fail(errors, "allocation.html missing Views, not advice")
+
+    snap_path = ROOT / "data" / "allocation" / "snapshot.json"
+    if snap_path.exists():
+        snap = json.loads(snap_path.read_text(encoding="utf-8"))
+        if snap.get("live", {}).get("started") or snap.get("live", {}).get("performance") is not None:
+            cc.fail(errors, "live numbers must not appear before 2027-01-04")
+
+    # Append-only rebalance log versus merge-base, same rule as the ideas log.
+    log_path = ROOT / "data" / "portfolio" / "rebalance_log.jsonl"
+    if log_path.exists():
+        current = log_path.read_text(encoding="utf-8")
+        baseline = ""
+        import subprocess
+        for ref in ("origin/main", "main"):
+            try:
+                base = subprocess.check_output(
+                    ["git", "merge-base", "HEAD", ref], cwd=ROOT, text=True, stderr=subprocess.DEVNULL
+                ).strip()
+                baseline = subprocess.check_output(
+                    ["git", "show", f"{base}:data/portfolio/rebalance_log.jsonl"],
+                    cwd=ROOT, text=True, stderr=subprocess.DEVNULL,
+                )
+                break
+            except Exception:
+                baseline = ""
+        if not cc.ideas_append_only(baseline, current):
+            cc.fail(errors, "rebalance_log.jsonl is append-only; an existing row was modified or removed")
+
+    universe = ROOT / "data" / "etf_universe.json"
+    if universe.exists():
+        doc = json.loads(universe.read_text(encoding="utf-8"))
+        tickers = [row["ticker"] for row in doc.get("funds", [])]
+        expect = [
+            "VDTA.L", "LQDA.L", "IMBS.L", "XGLE.DE", "IEAA.L", "CNYB.AS", "XJSE.DE",
+            "IGLT.L", "XBB.TO", "VAF.AX", "IHYA.L", "IHYG.L", "COCB.L", "AT1.L",
+            "JPEA.L", "SJB", "XTC5.DE",
+        ]
+        if tickers != expect:
+            cc.fail(errors, "etf_universe.json ticker list does not match the eligible universe")

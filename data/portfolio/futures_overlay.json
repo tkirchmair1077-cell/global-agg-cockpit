@@ -1,0 +1,30 @@
+{
+  "as_of": "2027-01-02",
+  "as_of_tag": "V",
+  "margin_treatment": "Unfunded notional overlay. Collateral cash rate is SOFR. Required margin size is U, so SOFR on collateral is not added to TWR.",
+  "margin_treatment_tag": "d",
+  "roll_rule": "Quarterly roll. A continuous-series jump larger than 1.50% (d) is excluded from TWR and the periods are chain-linked.",
+  "roll_rule_tag": "d",
+  "marking_method": {
+    "CBOT_USD": "Yahoo Finance ZN=F close (V)",
+    "CBOT_USD_tag": "V",
+    "non_US": "If used later, mark (d) as -DV01 times the change in the matching public cash yield. Free futures settlement is U.",
+    "non_US_tag": "d"
+  },
+  "positions": [
+    {
+      "contract": "TYH7",
+      "yahoo_ticker": "ZN=F",
+      "contracts": -95,
+      "contracts_tag": "V",
+      "face_usd": 100000,
+      "face_usd_tag": "V",
+      "notional_pct_nav": -9.5,
+      "notional_pct_nav_tag": "d",
+      "roll": "Roll to TYM7 5 business days before first notice. First notice date U.",
+      "roll_tag": "d",
+      "invalidation": "US 10Y close < 4.85%",
+      "invalidation_tag": "d"
+    }
+  ]
+}

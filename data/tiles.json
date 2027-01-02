@@ -975,7 +975,7 @@
     },
     "oas_usd_ig": {
       "coming_project": null,
-      "missing_reason": "Public P0 repo excludes ICE, Bloomberg and ISM. Credit valuation is P12 and stays n/a here.",
+      "missing_reason": "Public P0 repo excludes licensed credit and survey feeds. Credit valuation is P12 and stays n/a here.",
       "notes": null,
       "display": null,
       "id": "oas_usd_ig",
@@ -992,7 +992,7 @@
     },
     "oas_usd_hy": {
       "coming_project": null,
-      "missing_reason": "Public P0 repo excludes ICE, Bloomberg and ISM. Credit valuation is P12 and stays n/a here.",
+      "missing_reason": "Public P0 repo excludes licensed credit and survey feeds. Credit valuation is P12 and stays n/a here.",
       "notes": null,
       "display": null,
       "id": "oas_usd_hy",
@@ -1009,7 +1009,7 @@
     },
     "oas_eur_ig": {
       "coming_project": null,
-      "missing_reason": "Public P0 repo excludes ICE, Bloomberg and ISM. Credit valuation is P12 and stays n/a here.",
+      "missing_reason": "Public P0 repo excludes licensed credit and survey feeds. Credit valuation is P12 and stays n/a here.",
       "notes": null,
       "display": null,
       "id": "oas_eur_ig",
@@ -1026,7 +1026,7 @@
     },
     "oas_eur_hy": {
       "coming_project": null,
-      "missing_reason": "Public P0 repo excludes ICE, Bloomberg and ISM. Credit valuation is P12 and stays n/a here.",
+      "missing_reason": "Public P0 repo excludes licensed credit and survey feeds. Credit valuation is P12 and stays n/a here.",
       "notes": null,
       "display": null,
       "id": "oas_eur_hy",

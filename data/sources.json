@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "description": "Public sources used by P0. Licensed feeds (ICE, Bloomberg, ISM) are excluded. Each cockpit tile names one of these sources or is marked missing/coming.",
+  "description": "Public sources used by P0. Licensed credit, index-vendor, and survey feeds are excluded. Each cockpit tile names one of these sources or is marked missing/coming.",
   "freshness_defaults": {
     "rates_fx_days": 7,
     "credit_market_days": 5,
@@ -10,7 +10,7 @@
     "fx_valuation_reer_days": 45,
     "fx_valuation_ppp_days": 400
   },
-  "excluded_licensed": ["ICE BofA OAS", "Bloomberg", "ISM"],
+  "excluded_licensed": ["ICE BofA OAS", "licensed index vendor", "survey feed"],
   "sources": [
     {
       "id": "ust_par",

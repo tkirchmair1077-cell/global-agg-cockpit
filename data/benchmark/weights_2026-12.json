@@ -1,0 +1,100 @@
+{
+  "as_of": "2026-12-31",
+  "effective_from": "2027-01-04",
+  "status": "live_basis_v1",
+  "source": "Derived (d) from State Street SPDR Bloomberg Global Aggregate Bond UCITS ETF (IE00B43QJJ40) daily holdings XLSX as of 31-Dec-2026 (9,924 holdings), pro-rata scaled over 94.70% covered currencies",
+  "rebalance_frequency": "monthly_last_trading_day",
+  "base_currency": "USD_unhedged",
+  "sleeves": [
+    {
+      "sleeve": "US_TREAS",
+      "ticker": "VDTA.L",
+      "ccy": "USD",
+      "raw_w": 0.2128,
+      "name": "Vanguard USD Treasury Bond UCITS ETF (Acc)",
+      "isin": "IE00BGYWFS63",
+      "weight": 0.224733
+    },
+    {
+      "sleeve": "US_CORP",
+      "ticker": "LQDA.L",
+      "ccy": "USD",
+      "raw_w": 0.1431,
+      "name": "iShares $ Corp Bond UCITS ETF (Acc)",
+      "isin": "IE00BYXYYJ35",
+      "weight": 0.151125
+    },
+    {
+      "sleeve": "US_MBS",
+      "ticker": "IMBS.L",
+      "ccy": "USD",
+      "raw_w": 0.102,
+      "name": "iShares US Mortgage Backed Securities UCITS ETF",
+      "isin": "IE00BZ6V7883",
+      "weight": 0.10772
+    },
+    {
+      "sleeve": "EUR_GOVT",
+      "ticker": "XGLE.DE",
+      "ccy": "EUR",
+      "raw_w": 0.1157,
+      "name": "Xtrackers II Eurozone Govt Bond UCITS ETF 1C (Acc)",
+      "isin": "LU0290355717",
+      "weight": 0.122188
+    },
+    {
+      "sleeve": "EUR_CORP",
+      "ticker": "IEAA.L",
+      "ccy": "EUR",
+      "raw_w": 0.1002,
+      "name": "iShares Core EUR Corp Bond UCITS ETF (Acc)",
+      "isin": "IE00BF11F565",
+      "weight": 0.105819
+    },
+    {
+      "sleeve": "CNY_GOVT",
+      "ticker": "CNYB.AS",
+      "ccy": "USD",
+      "raw_w": 0.1142,
+      "name": "iShares China CNY Bond UCITS ETF (USD)",
+      "isin": "IE00BYPC1H27",
+      "weight": 0.120604
+    },
+    {
+      "sleeve": "JPY_GOVT",
+      "ticker": "XJSE.DE",
+      "ccy": "EUR",
+      "raw_w": 0.0754,
+      "name": "Xtrackers II Japan Govt Bond UCITS ETF 1C (Acc)",
+      "isin": "LU0952581584",
+      "weight": 0.079628
+    },
+    {
+      "sleeve": "GBP_GOVT",
+      "ticker": "IGLT.L",
+      "ccy": "GBP",
+      "raw_w": 0.0399,
+      "name": "iShares Core UK Gilts UCITS ETF",
+      "isin": "IE00B1FZSB30",
+      "weight": 0.042138
+    },
+    {
+      "sleeve": "CAD_UNIV",
+      "ticker": "XBB.TO",
+      "ccy": "CAD",
+      "raw_w": 0.0287,
+      "name": "iShares Core Canadian Universe Bond Index ETF",
+      "isin": "CA46428Q1081",
+      "weight": 0.030309
+    },
+    {
+      "sleeve": "AUD_UNIV",
+      "ticker": "VAF.AX",
+      "ccy": "AUD",
+      "raw_w": 0.0149,
+      "name": "Vanguard Australian Fixed Interest Index ETF",
+      "isin": "AU000000VAF7",
+      "weight": 0.015736
+    }
+  ]
+}

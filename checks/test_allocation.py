@@ -1,0 +1,110 @@
+#!/usr/bin/env python3
+"""Allocation engine and honesty tests."""
+from __future__ import annotations
+
+import importlib.util
+import json
+import sys
+from pathlib import Path
+
+import numpy as np
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def load(name, path):
+    spec = importlib.util.spec_from_file_location(name, path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+ENG = load("allocation_engine", ROOT / "scripts" / "allocation_engine.py")
+CHK = load("consistency_check", ROOT / "checks" / "consistency_check.py")
+
+
+def assert_true(cond, msg):
+    if not cond:
+        raise SystemExit(msg)
+
+
+def test_twr_link():
+    # Two sub-periods: +10% then -5% links to 4.5%, not the arithmetic sum.
+    linked = ENG.link_periods([0.10, -0.05])
+    assert_true(abs(linked - 0.045) < 1e-12, f"TWR link {linked}")
+    assert_true(abs(ENG.chain_twr([0.10, -0.05]) - 0.045) < 1e-12, "chain TWR")
+
+
+def test_te_vs_numpy():
+    rng = np.random.default_rng(7)
+    rets = rng.normal(0, 0.01, size=(300, 4))
+    w = np.array([0.02, -0.03, 0.01, 0.04])
+    cov = np.cov(rets.T, ddof=1)
+    got = ENG.tracking_error(w, cov)
+    ref = float(np.sqrt(w @ cov @ w) * np.sqrt(252.0))
+    assert_true(abs(got - ref) < 1e-12, f"TE {got} != numpy {ref}")
+
+
+def test_weights():
+    bench = json.loads((ROOT / "data" / "benchmark" / "weights_2026-12.json").read_text())
+    total = sum(row["weight"] for row in bench["sleeves"])
+    assert_true(abs(total - 1.0) < 1e-9, f"benchmark weights sum {total}")
+    model = json.loads((ROOT / "data" / "portfolio" / "model_weights.json").read_text())
+    tilt = sum(row["active_pct_nav"] for row in model["funded_tilts"])
+    assert_true(abs(tilt) < 1e-9, f"funded tilts net {tilt}")
+    assert_true(model["id"] == "GAC-0003", "active model must be GAC-0003")
+    assert_true(model["te_cap_pct"] == 1.0 and model["te_target_pct"] == 0.8, "TE mandate")
+    assert_true(model["overlays"][0]["contracts"] == -95, "TYH7 contract count")
+    digest = ENG.sha256_file(ROOT / "data" / "benchmark" / "weights_2026-12.json")
+    assert_true(digest == ENG.FROZEN_SHA256, "frozen hash changed")
+
+
+def test_append_only():
+    previous = '{"event_type":"A"}\n'
+    edited = '{"event_type":"B"}\n'
+    appended = previous + '{"event_type":"C"}\n'
+    assert_true(CHK.ideas_append_only(previous, appended), "append should pass")
+    assert_true(not CHK.ideas_append_only(previous, edited), "edit should fail")
+
+
+def test_no_live_numbers():
+    snap = json.loads((ROOT / "data" / "allocation" / "snapshot.json").read_text())
+    assert_true(snap["live"]["started"] is False, "live record must not start before 2027-01-04")
+    assert_true(snap["live"]["performance"] is None, "live performance must be absent")
+    page = (ROOT / "allocation.html").read_text(encoding="utf-8")
+    assert_true("Live record starts 2027-01-04" in page, "page must say live record starts 2027-01-04")
+    assert_true("Illustrative backtest (not track record)" in page, "backtest must be labelled")
+
+
+def test_leak_shapes():
+    samples = [
+        "<p><span>HY</span><span> 3.1%</span></p>",
+        "<section>HY <span>3.1</span>%</section>",
+        "<details><summary>HY</summary><p>3.1%</p></details>",
+        "<div><div>HY</div><div>3.1%</div></div>",
+        '{"segment": "HY", "level": "3.1%"}',
+        "USD HY OAS 2.95%",
+        "<svg><text>HY 3.1%</text></svg>",
+    ]
+    for sample in samples:
+        assert_true(CHK.leak_hits(sample), f"leak shape not caught: {sample}")
+    assert_true(CHK.vendor_hits("Deutsche Bank research") == ["Deutsche Bank"], "Deutsche Bank")
+    assert_true("DB" in CHK.vendor_hits("DB note"), "standalone DB")
+    assert_true("ISM" in CHK.vendor_hits("ISM print"), "ISM")
+    assert_true(CHK.vendor_hits("Bloomberg Global Aggregate") == [], "index name allowed")
+    assert_true("Bloomberg" in CHK.vendor_hits("Bloomberg terminal"), "bare Bloomberg blocked")
+
+
+def main():
+    test_twr_link()
+    test_te_vs_numpy()
+    test_weights()
+    test_append_only()
+    test_no_live_numbers()
+    test_leak_shapes()
+    print("ALLOCATION TESTS PASSED")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

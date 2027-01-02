@@ -316,7 +316,7 @@ WRITEUPS = {
     "fx_jpy": "The neutral-regime FX score versus CHF is 0 (d). JPY composite z versus CHF is -2.33 (d, P2), the cheapest on that scale. The risk-off menu uses long JPY/USD, not a CHF cross, and that menu is not active while the call is NEUTRAL.",
     "credit_usd_ig": "USD higher-rated credit is scored 0 (d). Government over corporate is +1 (d), expressed in the front end, not as long duration. The licensed level is not shown. CDX higher-rated is U.",
     "credit_usd_hy": "USD lower-rated credit is scored -2 (d), revised from -1 (d), an underweight of credit beta in size. That market is above the risk-on threshold and below the risk-off threshold (d, status only). The licensed level is not published. Higher-rated over lower-rated is +1 (d).",
-    "credit_eur_ig": "EUR IG is U. No public EUR IG spread is committed, and the licensed spread is excluded. No substitute level is invented. The government-over-corporate score is a USD expression and is not copied onto EUR IG.",
+    "credit_eur_ig": "EUR higher-rated credit is U. No public EUR higher-rated level is committed, and the licensed level is excluded. No substitute level is invented. The government-over-corporate score is a USD expression and is not copied onto EUR higher-rated credit.",
     "credit_eur_hy": "EUR lower-rated credit is U. No public EUR lower-rated series is committed, and the licensed level is excluded. iTraxx is U. The USD lower-rated score of -2 (d) is not copied onto EUR lower-rated credit without a public series.",
 }
 
@@ -346,7 +346,7 @@ def chart_for(page_id: str, v1: dict) -> str:
     if page_id.startswith("fx_"):
         return fx_z_chart(v1)
     if page_id.startswith("credit_"):
-        return '<p class="muted">Chart n/a: licensed credit-spread history is not stored in this public repo.</p>'
+        return '<p class="muted">Chart n/a: licensed credit-level history is not stored in this public repo.</p>'
     return '<p class="muted">No chart on this page.</p>'
 
 

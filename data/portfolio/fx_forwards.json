@@ -1,0 +1,35 @@
+{
+  "as_of": "2027-01-02",
+  "as_of_tag": "V",
+  "base_currency": "USD",
+  "pricing_method": "Spot plus covered-interest carry (d) from SOFR, SARON and TONA. Missing carry input makes the forward return U.",
+  "pricing_method_tag": "d",
+  "roll_rule": "Monthly 1M tenor, rolled into daily TWR without an external cash flow",
+  "roll_rule_tag": "d",
+  "positions": [
+    {
+      "pair": "CHF/USD",
+      "direction": "LONG_CHF_SHORT_USD",
+      "notional_usd": 4780000,
+      "notional_usd_tag": "V",
+      "notional_pct_nav": 4.78,
+      "notional_pct_nav_tag": "V",
+      "spot_source": "Yahoo CHF=X",
+      "spot_source_tag": "V",
+      "carry_source": "SARON minus SOFR",
+      "carry_source_tag": "d"
+    },
+    {
+      "pair": "JPY/USD",
+      "direction": "LONG_JPY_SHORT_USD",
+      "notional_usd": 3580000,
+      "notional_usd_tag": "V",
+      "notional_pct_nav": 3.58,
+      "notional_pct_nav_tag": "V",
+      "spot_source": "Yahoo JPY=X",
+      "spot_source_tag": "V",
+      "carry_source": "TONA minus SOFR",
+      "carry_source_tag": "d"
+    }
+  ]
+}

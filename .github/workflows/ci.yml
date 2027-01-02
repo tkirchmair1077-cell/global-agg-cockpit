@@ -20,7 +20,9 @@ jobs:
       - name: Rebuild pages from committed data
         run: python scripts/build.py
       - name: Fail if generated HTML drifted
-        run: git diff --exit-code -- index.html reasoning assets
+        run: git diff --exit-code -- index.html allocation.html reasoning assets
+      - name: Allocation unit tests
+        run: python checks/test_allocation.py
       - name: Consistency check
         run: python checks/consistency_check.py
       - name: Injected-fault tests

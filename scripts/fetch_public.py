@@ -809,7 +809,7 @@ def main() -> None:
             None,
             "Single-Name Credit",
             5,
-            "Public P0 repo excludes ICE, Bloomberg and ISM. Credit valuation is P12 and stays n/a here.",
+            "Public P0 repo excludes licensed credit and survey feeds. Credit valuation is P12 and stays n/a here.",
         )
 
     tiles["fci"] = missing(

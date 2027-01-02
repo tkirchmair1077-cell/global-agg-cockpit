@@ -98,3 +98,6 @@ footer{margin-top:34px;border-top:1px solid var(--line);padding-top:12px;color:v
 }
 .curvetbl td.num{white-space:normal}
 .curvetbl .meta{white-space:normal}
+.alloc-wrap{max-width:1100px}
+.table-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:8px;background:#fff;margin:10px 0}
+.table-scroll table{min-width:1100px}
